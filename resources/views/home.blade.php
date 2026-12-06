@@ -16,11 +16,11 @@
                     </span>
                 </a>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="badge sim-badge-soft rounded-pill d-none d-sm-inline">Sprint 01</span>
+                    <span class="badge sim-badge-soft rounded-pill d-none d-sm-inline">Sprint 03</span>
                     <a href="{{ route('health') }}" class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex" target="_blank" rel="noopener">
                         <i class="bi bi-heart-pulse me-1"></i> Status
                     </a>
-                    <a href="{{ route('dashboard') }}" class="btn btn-sm btn-primary px-3">
+                    <a href="{{ route('login') }}" class="btn btn-sm btn-primary px-3">
                         <i class="bi bi-speedometer2 me-1"></i> Dashboard
                     </a>
                 </div>
@@ -42,8 +42,8 @@
                             penjadwalan, asesmen, keputusan, dan sertifikat digital secara terdokumentasi.
                         </p>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ route('dashboard') }}" class="btn btn-light text-sim-primary fw-semibold px-4">
-                                <i class="bi bi-arrow-right-circle me-1"></i> Mulai dari Dashboard
+                            <a href="{{ route('login') }}" class="btn btn-light text-sim-primary fw-semibold px-4">
+                                <i class="bi bi-arrow-right-circle me-1"></i> Masuk ke Sistem
                             </a>
                             <a href="{{ route('health') }}" class="btn btn-outline-light px-4" target="_blank" rel="noopener">
                                 <i class="bi bi-activity me-1"></i> Cek Kesehatan Sistem
@@ -59,8 +59,8 @@
                         <div class="sim-hero-card p-4">
                             <div class="d-flex justify-content-between align-items-start mb-3">
                                 <div>
-                                    <div class="small text-uppercase text-white-50">Fondasi Sprint 01</div>
-                                    <div class="h5 fw-bold mb-0">Siap untuk Sprint 02</div>
+                                    <div class="small text-uppercase text-white-50">Keamanan Sprint 03</div>
+                                    <div class="h5 fw-bold mb-0">Siap untuk Sprint 04</div>
                                 </div>
                                 <i class="bi bi-stars fs-3 text-warning"></i>
                             </div>
@@ -137,7 +137,7 @@
                         <span class="badge sim-badge-soft rounded-pill mb-2">Roadmap 24 Sprint</span>
                         <h2 class="h3 fw-bold mb-2">Dibangun bertahap, tanpa merusak fondasi</h2>
                         <p class="text-muted mb-0">
-                            Sprint 01 berfokus pada fondasi proyek. Database domain dimulai pada Sprint 02,
+                            Sprint 03 berfokus pada autentikasi, profil, dan manajemen pengguna. RBAC penuh disiapkan untuk Sprint 04,
                             dilanjutkan autentikasi, RBAC, pengelolaan mitra dan TUK, hingga sertifikat digital
                             dan pelaporan.
                         </p>
@@ -146,7 +146,7 @@
                         <div class="row g-2">
                             <div class="col-6">
                                 <div class="border rounded-3 p-3 h-100">
-                                    <div class="small text-muted">Sprint 01</div>
+                                    <div class="small text-muted">Sprint 03</div>
                                     <div class="fw-semibold">Foundation</div>
                                 </div>
                             </div>

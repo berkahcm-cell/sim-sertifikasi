@@ -20,5 +20,10 @@
                 </div>
             @endisset
         </div>
+        @isset($actions)
+            <div class="d-flex flex-wrap justify-content-lg-end gap-2 mt-2">
+                {{ $actions }}
+            </div>
+        @endisset
     </div>
 </div>

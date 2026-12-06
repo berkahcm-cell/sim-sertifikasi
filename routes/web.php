@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\Route;
 | Web routes
 |--------------------------------------------------------------------------
 |
-| Authentication middleware will be introduced in Sprint 03. Until then the
-| dashboard remains visible so the Sprint 01 layout can be reviewed.
+| Public landing and health routes stay open. The dashboard is protected by
+| Laravel's auth middleware from Sprint 03 onward.
 |
 */
 
 Route::get('/', HomeController::class)->name('home');
-Route::get('/dashboard', DashboardController::class)->name('dashboard');
+Route::get('/dashboard', DashboardController::class)
+    ->middleware('auth')
+    ->name('dashboard');

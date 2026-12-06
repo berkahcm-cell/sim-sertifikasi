@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use App\Modules\ApplicantManagement\Models\Applicant;
 use App\Modules\Assessment\Models\AssessmentSchedule;
 use App\Modules\Certification\Models\Certificate;
@@ -12,7 +13,9 @@ use App\Modules\Registration\Models\DocumentVerification;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\TUKManagement\Models\Tuk;
 use App\Modules\UserManagement\Models\Assessor;
+use App\Modules\UserManagement\Models\UserLoginLog;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,11 +23,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -33,11 +37,13 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
         'email',
         'password',
         'mitra_id',
         'tuk_id',
         'phone',
+        'photo_path',
         'position',
         'is_active',
         'last_login_at',
@@ -88,6 +94,11 @@ class User extends Authenticatable
         return $this->hasOne(Applicant::class);
     }
 
+    public function loginLogs(): HasMany
+    {
+        return $this->hasMany(UserLoginLog::class);
+    }
+
     public function verifiedRegistrations(): HasMany
     {
         return $this->hasMany(Registration::class, 'verified_by');
@@ -126,5 +137,58 @@ class User extends Authenticatable
     public function uploadedAttachments(): HasMany
     {
         return $this->hasMany(FileAttachment::class, 'uploaded_by');
+    }
+
+    public function preferredRole(): ?UserRole
+    {
+        $name = $this->roles->first()?->name;
+
+        return $name ? UserRole::tryFrom($name) : null;
+    }
+
+    public function roleLabel(): string
+    {
+        return $this->preferredRole()?->label() ?? 'Tanpa role';
+    }
+
+    public function isSuperadmin(): bool
+    {
+        return $this->hasRole(UserRole::Superadmin->value);
+    }
+
+    public function canManageUsers(): bool
+    {
+        return $this->hasAnyRole([
+            UserRole::Superadmin->value,
+            UserRole::AdminLsp->value,
+        ]);
+    }
+
+    public function profilePhotoUrl(): ?string
+    {
+        if (blank($this->photo_path)) {
+            return null;
+        }
+
+        return route('profile.photo');
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        if (blank($term)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($term): void {
+            $query->where('name', 'ilike', "%{$term}%")
+                ->orWhere('email', 'ilike', "%{$term}%")
+                ->orWhere('username', 'ilike', "%{$term}%")
+                ->orWhere('phone', 'ilike', "%{$term}%");
+        });
     }
 }

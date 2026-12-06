@@ -18,7 +18,7 @@ class HomeTest extends TestCase
             ->assertOk()
             ->assertSee('SIM-SERTI')
             ->assertSee('Sistem Informasi Manajemen Sertifikasi Kompetensi')
-            ->assertSee(route('dashboard'));
+            ->assertSee(route('login'));
     }
 
     public function test_authenticated_user_is_redirected_to_the_dashboard(): void

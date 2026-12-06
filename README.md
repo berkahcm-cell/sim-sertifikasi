@@ -2,73 +2,63 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 02 — Database Design, Migration & Eloquent Models.**
-> Sprint 01 menyiapkan fondasi aplikasi. Sprint 02 menambahkan skema PostgreSQL, relasi, model, factory, seeder, dan pengujian integritas database. Fitur UI/business logic tetap dikerjakan pada sprint berikutnya.
+> **Status saat ini: Sprint 03 — Authentication & User Management.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, dan Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna. Permission granular dan RBAC penuh disiapkan untuk Sprint 04.
 
-## Ringkasan Sprint 01
+## Ringkasan Teknologi
 
 | Komponen | Implementasi |
 | --- | --- |
-| Backend | Laravel 12.75, PHP 8.3 (Docker), PHP 8.2+ kompatibel |
+| Backend | Laravel 12, PHP 8.3 (Docker), PHP 8.2+ kompatibel |
 | Database | PostgreSQL, tanpa SQLite |
-| UI | AdminLTE 4.10.4, Bootstrap 5.3.9, Bootstrap Icons |
+| UI | AdminLTE 4.10, Bootstrap 5.3, Bootstrap Icons |
 | Asset build | Vite 7, Node.js 22 |
 | Web server | Nginx 1.27 + PHP-FPM |
 | Container | Docker multi-stage + Docker Compose |
-| Arsitektur | Modular Monolith, 11 modul inti + PaymentManagement (Sprint 02) |
+| Arsitektur | Modular Monolith |
+| Role | Spatie Laravel Permission 6.25 |
 | Zona waktu | `Asia/Jakarta` |
 | Locale | `id` |
 | Mata uang | `IDR` |
 
-## Ringkasan Sprint 02 — Database Foundation
+## Fitur Sprint 03
 
-| Komponen | Implementasi |
-| --- | --- |
-| Tabel domain | 35 tabel baru + `users` yang diperluas (total 36 tabel inti) |
-| Relasi | Foreign key, unique constraint, index, dan kebijakan `ON DELETE` |
-| One-to-one Mitra–TUK | Dijamin `UNIQUE (tuks.mitra_id)` dan FK `RESTRICT` |
-| Status | 14 PHP enum pada `app/Enums` |
-| Model | Eloquent model per domain di `app/Modules/*/Models`, plus model infrastruktur di `app/Models` |
-| Factory & seeder | Factory untuk entitas utama; seeder idempotent bertanda `DEV` |
-| Pengujian | PostgreSQL: migration, FK, unique, relasi, seeder, dan aturan sertifikat |
-| Dokumentasi | ERD, dictionary, relationship, dan migration guide di `docs/database` |
+- Login menggunakan email atau username, dengan opsi **Ingat saya** dan tombol tampil/sembunyikan password.
+- Logout aman: sesi diinvalidasi dan token CSRF diregenerasi.
+- Lupa password dan reset password berbasis token Laravel (berlaku 60 menit, sekali pakai).
+- Dashboard dan seluruh halaman internal dilindungi middleware `auth`.
+- Manajemen pengguna untuk Superadmin dan Admin LSP:
+  - daftar pengguna dengan pencarian, filter role/status/mitra, sorting, dan pagination;
+  - tambah, edit, detail, dan aktif/nonaktif akun;
+  - penugasan role Spatie dan relasi mitra/TUK dengan validasi konsistensi.
+- Profil pengguna: ubah nama, email, telepon, foto, dan password.
+- Foto profil disimpan privat dan disajikan melalui route terautentikasi.
+- Riwayat login berhasil, gagal, dan akun tidak aktif.
+- Audit log untuk pembuatan pengguna, perubahan data/role, dan perubahan status.
+- Guard: pengguna tidak dapat menonaktifkan diri sendiri; Superadmin aktif terakhir tidak dapat dinonaktifkan atau diturunkan role-nya.
+- Command `app:bootstrap-superadmin` untuk membuat Superadmin pertama tanpa password default.
 
-Dokumentasi database:
+Dokumentasi:
 
-- [ERD (Mermaid)](docs/database/erd.md)
+- [Laporan Sprint 03](docs/sprint-reports/sprint-03-report.md)
+- [Panduan Autentikasi](docs/user-guide/authentication.md)
+- [Laporan Sprint 02](docs/sprint-reports/sprint-02-report.md)
+- [ERD](docs/database/erd.md)
 - [Database Dictionary](docs/database/database-dictionary.md)
 - [Relasi & Integritas](docs/database/database-relationship.md)
 - [Panduan Migration & Seeder](docs/database/database-migration-guide.md)
-- [Laporan Sprint 02](docs/sprint-reports/sprint-02-report.md)
-
-## Fitur yang Tersedia
-
-- Landing page responsif dengan identitas SIM-SERTI KOMSINDO.
-- Dashboard AdminLTE 4 dengan sidebar, navbar, breadcrumb, page header, flash message, content wrapper, dan footer.
-- Placeholder modul sesuai roadmap.
-- `GET /` — landing page, atau redirect ke dashboard jika pengguna sudah terautentikasi.
-- `GET /dashboard` — dashboard awal.
-- `GET /health` — status aplikasi dan database dalam JSON, tanpa kredensial.
-- `GET /api/v1/health` — health endpoint untuk API.
-- Modul auto-discovery melalui `ModuleServiceProvider`.
-- Skema database Sprint 02: mitra, TUK, asesor, skema, kompetensi, asesi, pendaftaran, APL, dokumen, jadwal, asesmen, keputusan, sertifikat, pembayaran, notifikasi, audit, pengaturan, dan berkas.
-- Eloquent model dengan relasi, cast enum, scope, dan soft delete selektif.
-- Factory dan seeder data pengembangan yang idempotent.
-- Security headers, proteksi CSRF bawaan Laravel, konfigurasi Nginx aman, dan feature test.
-- PostgreSQL health check, named volume, retry startup, dan health check Docker.
-- Feature test berjalan dengan PostgreSQL, termasuk pengujian integritas database.
 
 ## Persyaratan
 
-### Menjalankan dengan Docker (disarankan)
+### Docker (disarankan)
 
 - Docker Desktop / Docker Engine 24+
 - Docker Compose v2
 - Git
 
-### Menjalankan tanpa Docker (opsional, untuk pengembangan lokal)
+### Tanpa Docker
 
-- PHP 8.3 dengan ekstensi `pdo_pgsql`, `pgsql`, `mbstring`, `intl`, `zip`, `openssl`, `bcmath`, `fileinfo`
+- PHP 8.3 dengan ekstensi `pdo_pgsql`, `pgsql`, `mbstring`, `intl`, `zip`, `openssl`, `bcmath`, `fileinfo`, `gd`
 - Composer 2
 - PostgreSQL 14+
 - Node.js 22+ dan NPM 10+
@@ -78,19 +68,19 @@ Dokumentasi database:
 
 ## Quick Start dengan Docker
 
-1. Masuk ke direktori proyek dan buat file environment:
+1. Salin environment:
 
    ```bash
    cp .env.example .env
    ```
 
-   Di Windows PowerShell:
+   Windows PowerShell:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-2. Ganti `DB_PASSWORD` pada `.env` dengan password lokal yang kuat. Nilai ini dipakai oleh service PostgreSQL dan aplikasi. **Jangan commit file `.env`.**
+2. Isi `DB_PASSWORD` dengan password lokal yang kuat. Jangan commit `.env`.
 
 3. Generate application key:
 
@@ -98,15 +88,13 @@ Dokumentasi database:
    docker compose run --rm --no-deps -e RUN_MIGRATIONS=false app php artisan key:generate
    ```
 
-4. Build dan jalankan seluruh service:
+4. Build dan jalankan:
 
    ```bash
    docker compose up -d --build
    ```
 
-   Service `assets` akan menjalankan `npm ci` dan `npm run build` satu kali. Service ini berstatus `exited (0)` setelah selesai — ini normal. Aplikasi menunggu service `assets` selesai dan PostgreSQL sehat sebelum start.
-
-5. Periksa status service:
+5. Periksa status dan log:
 
    ```bash
    docker compose ps
@@ -116,11 +104,17 @@ Dokumentasi database:
 6. Buka aplikasi:
 
    - Landing page: <http://localhost:8080>
+   - Login: <http://localhost:8080/login>
    - Dashboard: <http://localhost:8080/dashboard>
    - Health check: <http://localhost:8080/health>
-   - PostgreSQL dari host: `localhost:5433` (dapat diubah melalui `DB_PORT_HOST`)
 
-7. Jalankan test di dalam container:
+7. Buat Superadmin pertama:
+
+   ```bash
+   docker compose exec app php artisan app:bootstrap-superadmin
+   ```
+
+8. Jalankan test:
 
    ```bash
    docker compose exec app php artisan test
@@ -131,17 +125,17 @@ Database test `sim_serti_komsindo_test` dibuat otomatis oleh script inisialisasi
 ### Perintah Docker yang sering dipakai
 
 ```bash
-docker compose up -d                 # start
-docker compose down                  # stop (volume tetap)
-docker compose down -v               # stop dan hapus volume (data hilang!)
-docker compose logs -f app nginx     # lihat log
+docker compose up -d
+docker compose down
+docker compose down -v               # hapus volume (data hilang!)
+docker compose logs -f app nginx
 docker compose exec app php artisan migrate
-docker compose exec app php artisan migrate:fresh --seed   # HANYA database kosong/development
-docker compose exec app php artisan db:seed
 docker compose exec app php artisan test
 docker compose exec app php artisan tinker
-docker compose --profile dev up -d node   # Vite dev server di port 5173
+docker compose --profile dev up -d node
 ```
+
+Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 
 ## Setup Tanpa Docker
 
@@ -153,13 +147,7 @@ docker compose --profile dev up -d node   # Vite dev server di port 5173
    CREATE DATABASE sim_serti_komsindo_test OWNER sim_serti_user;
    ```
 
-2. Salin environment dan sesuaikan untuk host lokal:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   Ubah minimal nilai berikut:
+2. Salin environment dan sesuaikan:
 
    ```dotenv
    APP_URL=http://127.0.0.1:8000
@@ -168,7 +156,7 @@ docker compose --profile dev up -d node   # Vite dev server di port 5173
    DB_PASSWORD=ganti-password-lokal
    ```
 
-3. Install dependency dan siapkan aplikasi:
+3. Install dan siapkan aplikasi:
 
    ```bash
    composer install
@@ -176,21 +164,20 @@ docker compose --profile dev up -d node   # Vite dev server di port 5173
    npm install
    npm run build
    php artisan migrate
+   php artisan db:seed          # opsional: role + data pengembangan
    ```
 
-   Opsional untuk data pengembangan (mitra, TUK, skema contoh bertanda `DEV`):
+4. Buat Superadmin pertama:
 
    ```bash
-   php artisan db:seed
+   php artisan app:bootstrap-superadmin
    ```
 
-4. Jalankan server:
+5. Jalankan server:
 
    ```bash
    php artisan serve
    ```
-
-5. Buka <http://127.0.0.1:8000>.
 
 ## Konfigurasi Environment
 
@@ -199,6 +186,7 @@ docker compose --profile dev up -d node   # Vite dev server di port 5173
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
+| `APP_VERSION` | `1.0.0-sprint03` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |
@@ -210,186 +198,83 @@ docker compose --profile dev up -d node   # Vite dev server di port 5173
 | `SESSION_DRIVER` | `database` | Sesi disimpan di PostgreSQL |
 | `CACHE_STORE` | `database` | Cache disimpan di PostgreSQL |
 | `QUEUE_CONNECTION` | `database` | Antrean disimpan di PostgreSQL |
+| `MAIL_MAILER` | `log` | Gunakan `smtp` di production |
+| `LOGIN_LOG_RETENTION_DAYS` | `180` | Retensi riwayat login |
 
-Docker Compose meng-override `DB_HOST` menjadi `postgres` dan `APP_URL` menjadi `http://localhost:8080` (dapat diubah dengan `DOCKER_APP_URL`).
+### Konfigurasi SMTP produksi
 
-## Struktur Proyek
-
-```text
-.
-├── app/
-│   ├── Enums/                  # 14 enum status domain
-│   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── DashboardController.php
-│   │   │   ├── HealthController.php
-│   │   │   └── HomeController.php
-│   │   └── Middleware/SecurityHeaders.php
-│   ├── Models/                 # User + model infrastruktur (audit, setting, file)
-│   ├── Modules/
-│   │   ├── UserManagement/     # User, Assessor, AssessorScheme
-│   │   ├── PartnerManagement/  # Mitra
-│   │   ├── TUKManagement/      # Tuk
-│   │   ├── SchemeManagement/   # Scheme, CompetencyUnit/Element, KUK, Instrumen
-│   │   ├── ApplicantManagement/# Applicant
-│   │   ├── Registration/       # Registration, APL-01, APL-02, Dokumen
-│   │   ├── Assessment/         # Assessment, item, bukti, hasil, rekomendasi
-│   │   ├── Scheduling/         # Jadwal, pivot peserta/asesor, kehadiran
-│   │   ├── Certification/      # Keputusan, sertifikat, template, verifikasi
-│   │   ├── Reporting/          # Audit log, system setting, file attachment
-│   │   ├── Notification/       # Notification
-│   │   └── PaymentManagement/  # Payment, PaymentTransaction
-│   ├── Providers/
-│   │   ├── AppServiceProvider.php
-│   │   └── ModuleServiceProvider.php
-│   └── Support/Models/ModuleModel.php
-├── bootstrap/
-├── config/
-│   ├── app.php
-│   ├── database.php
-│   └── sim_serti.php
-├── database/
-│   ├── factories/              # Factory entitas utama
-│   ├── migrations/             # Migration bawaan Laravel
-│   └── seeders/                # SystemSettingSeeder, DevelopmentDataSeeder
-├── docs/
-│   ├── database/
-│   │   ├── erd.md
-│   │   ├── database-dictionary.md
-│   │   ├── database-relationship.md
-│   │   └── database-migration-guide.md
-│   └── sprint-reports/
-│       └── sprint-02-report.md
-├── docker/
-│   ├── nginx/default.conf
-│   ├── php/entrypoint.sh
-│   ├── php/php.ini
-│   └── postgres/init/01-create-test-database.sh
-├── public/
-│   └── favicon.svg
-├── resources/
-│   ├── css/app.css
-│   ├── js/
-│   │   ├── app.js
-│   │   └── adminlte.js
-│   └── views/
-│       ├── components/
-│       │   ├── breadcrumb.blade.php
-│       │   ├── content-wrapper.blade.php
-│       │   ├── flash.blade.php
-│       │   ├── footer.blade.php
-│       │   ├── navbar.blade.php
-│       │   ├── page-header.blade.php
-│       │   └── sidebar.blade.php
-│       ├── layouts/
-│       │   ├── app.blade.php
-│       │   └── guest.blade.php
-│       ├── dashboard.blade.php
-│       └── home.blade.php
-├── routes/
-│   ├── api.php
-│   ├── console.php
-│   ├── health.php
-│   └── web.php
-├── tests/
-│   └── Feature/
-│       ├── Database/
-│       │   ├── ConstraintTest.php
-│       │   ├── MigrationTest.php
-│       │   ├── RelationshipTest.php
-│       │   └── SeederTest.php
-│       ├── DashboardTest.php
-│       ├── HealthTest.php
-│       ├── HomeTest.php
-│       └── SecurityHeadersTest.php
-├── .dockerignore
-├── .env.example
-├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
-├── package.json
-├── phpunit.xml
-├── README.md
-└── vite.config.js
+```dotenv
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_ENCRYPTION=tls
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_FROM_ADDRESS="no-reply@domain-resmi.go.id"
+MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-Setiap modul memiliki direktori `Http/Controllers`, `Http/Requests`, `Models`, `Policies`, `Services`, `Database/Migrations`, `Database/Seeders`, dan `routes`. Lihat `app/Modules/README.md` untuk konvensi.
-
-## Arsitektur Modular
-
-`App\Providers\ModuleServiceProvider` memindai `app/Modules` secara otomatis dan:
-
-- Memuat `routes/web.php` modul dengan middleware `web`.
-- Memuat `routes/api.php` modul dengan prefix `/api` dan middleware `api`.
-- Memuat migration dari `Database/Migrations`.
-
-Dengan demikian, Sprint 02 dan seterusnya dapat menambahkan domain tanpa mengubah file routing pusat.
+> Pada `MAIL_MAILER=log`, tautan reset password ditulis ke `storage/logs/laravel.log`; email tidak benar-benar dikirim. Jangan klaim pengiriman email berhasil sebelum SMTP diuji.
 
 ## Routes
 
 | Method | URI | Name | Keterangan |
 | --- | --- | --- | --- |
 | GET | `/` | `home` | Landing page / redirect ke dashboard jika login |
-| GET | `/dashboard` | `dashboard` | Dashboard AdminLTE |
+| GET | `/login` | `login` | Form login |
+| POST | `/login` | `login.store` | Proses login |
+| POST | `/logout` | `logout` | Logout (auth) |
+| GET | `/forgot-password` | `password.request` | Form lupa password |
+| POST | `/forgot-password` | `password.email` | Kirim tautan reset |
+| GET | `/reset-password/{token}` | `password.reset` | Form reset password |
+| POST | `/reset-password` | `password.store` | Simpan password baru |
+| GET | `/dashboard` | `dashboard` | Dashboard AdminLTE (auth) |
+| GET | `/profile` | `profile.show` | Profil pengguna (auth) |
+| GET | `/profile/edit` | `profile.edit` | Form ubah profil (auth) |
+| PUT | `/profile` | `profile.update` | Simpan profil (auth) |
+| PUT | `/profile/password` | `profile.password.update` | Ubah password (auth) |
+| GET | `/profile/photo` | `profile.photo` | Foto profil privat (auth) |
+| GET | `/users` | `users.index` | Daftar pengguna (Superadmin/Admin LSP) |
+| GET | `/users/create` | `users.create` | Form tambah pengguna |
+| POST | `/users` | `users.store` | Simpan pengguna |
+| GET | `/users/{user}` | `users.show` | Detail pengguna |
+| GET | `/users/{user}/edit` | `users.edit` | Form edit pengguna |
+| GET | `/users/{user}/photo` | `users.photo` | Foto pengguna (role berwenang) |
+| PUT | `/users/{user}` | `users.update` | Perbarui pengguna |
+| PATCH | `/users/{user}/status` | `users.status` | Aktif/nonaktif akun |
 | GET | `/health` | `health` | Health check aplikasi + database |
 | GET | `/api/v1/health` | `api.v1.health` | Health check API |
 
-`/health` sengaja didaftarkan di luar middleware `web` agar tetap dapat melaporkan status `503` ketika database atau session store bermasalah. Endpoint ini tidak menampilkan kredensial, host, nama user, atau detail error internal.
+`/health` sengaja berada di luar middleware `web` agar tetap dapat melaporkan `503` saat database bermasalah. Endpoint tidak menampilkan kredensial atau detail error internal.
 
-Contoh respons:
+## Struktur Singkat
 
-```json
-{
-    "status": "ok",
-    "application": "SIM-SERTI KOMSINDO",
-    "version": "1.0.0-sprint02",
-    "environment": "local",
-    "timestamp": "2026-12-06T08:17:15+07:00",
-    "checks": {
-        "database": {
-            "status": "ok",
-            "latency_ms": 39.62
-        }
-    }
-}
+```text
+app/
+  Console/Commands/          # bootstrap-superadmin, prune-login-logs
+  Enums/                     # UserRole, LoginStatus, enum domain
+  Http/Controllers/          # Dashboard, Home, Health
+  Models/                    # User, AuditLog, SystemSetting, FileAttachment
+  Modules/UserManagement/
+    Http/Controllers/        # Auth, Profile, User
+    Http/Requests/           # Validasi form
+    Services/                # LoginHistory, UserManagement, AuditLog
+    Database/Migrations/     # Kolom auth + user_login_logs
+    Models/                  # UserLoginLog, Assessor, AssessorScheme
+    routes/web.php           # Route auth, profil, manajemen pengguna
+  Providers/                 # AppServiceProvider, ModuleServiceProvider
+database/
+  migrations/                # Migration bawaan + Spatie
+  seeders/                   # RoleSeeder, SystemSetting, DevelopmentData
+docs/
+  sprint-reports/
+  user-guide/
+  database/
+resources/views/             # auth, profile, users, dashboard, components
+tests/Feature/               # Auth, Database, Dashboard, Health, Home
 ```
 
-Jika database tidak tersedia, endpoint mengembalikan HTTP `503` dengan `status: degraded` dan `checks.database.status: error`.
-
-## Docker
-
-### Services
-
-| Service | Image | Peran |
-| --- | --- | --- |
-| `app` | build dari `Dockerfile` (`php:8.3-fpm-alpine`) | PHP-FPM, Laravel, Composer, migrasi |
-| `nginx` | `nginx:1.27-alpine` | Web server, reverse proxy ke PHP-FPM |
-| `postgres` | `postgres:16-alpine` | Database utama dan test, persistent volume |
-| `assets` | `node:22-alpine` | `npm ci` + `npm run build` satu kali saat startup |
-| `node` | `node:22-alpine` | Vite dev server opsional (profile `dev`) |
-
-### Alur startup
-
-1. PostgreSQL start dan lolos `pg_isready`.
-2. `assets` membangun aset Vite ke `public/build`.
-3. `app` menunggu PostgreSQL, menjalankan migrasi bila `RUN_MIGRATIONS=true`, lalu start PHP-FPM.
-4. `nginx` start setelah `app` sehat.
-5. Health check Nginx memanggil `/health`.
-
-Tidak ada ketergantungan pada urutan startup yang rapuh: Compose memakai `depends_on` dengan kondisi sehat/selesai, dan entrypoint memiliki retry loop koneksi database.
-
-### Volume
-
-- `pgdata` — data PostgreSQL.
-- `vendor` — dependency Composer agar tidak tertimpa bind mount source.
-- `storage` — log, cache, session, dan file privat Laravel.
-
-### Keamanan Docker
-
-- Tidak ada password produksi di repository; nilai diambil dari `.env`.
-- `.env`, `vendor`, `node_modules`, log, dan build assets tidak masuk image.
-- Nginx memblokir dotfile (termasuk `.env`), tidak mengeksekusi PHP dari direktori writable, dan menyembunyikan versi Nginx.
-- PHP `expose_php=Off`, `display_errors=Off`.
+`App\Providers\ModuleServiceProvider` memuat otomatis `routes/web.php`, `routes/api.php`, dan migration setiap modul. Lihat `app/Modules/README.md` untuk konvensi.
 
 ## Testing
 
@@ -403,57 +288,31 @@ atau di Docker:
 docker compose exec app php artisan test
 ```
 
-Test menggunakan PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCase.php` mematikan resolusi Vite agar test tidak bergantung pada hasil build frontend.
+Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCase.php` mematikan Vite agar test tidak bergantung pada build frontend.
 
-Cakupan test Sprint 01:
+**Hasil verifikasi Sprint 03 (lokal):**
 
-- Landing page untuk guest.
-- Redirect pengguna terautentikasi ke dashboard.
-- Dashboard memakai layout AdminLTE dan menampilkan placeholder modul.
-- Health endpoint normal, struktur JSON, timezone `+07:00`, dan tidak membocorkan kredensial.
-- Health endpoint mengembalikan `503` saat database tidak tersedia.
-- API health endpoint.
-- Security headers pada respons web dan health.
+- `php artisan test`: **82 passed, 311 assertions**.
+- `vendor/bin/pint --test`: passed.
+- `npm run build`: berhasil.
+- Migrasi Sprint 03 dan Spatie berhasil dijalankan pada database pengembangan dengan `migrate`, tanpa `migrate:fresh`.
 
-**Hasil verifikasi Sprint 01 (lingkungan lokal):**
+> **Catatan verifikasi Docker:** Docker tidak terpasang pada mesin pengembangan Sprint 03, sehingga `docker compose up`, `ps`, dan eksekusi test di container belum dapat dijalankan. Konfigurasi Docker dipertahankan dari Sprint 01–02 dan harus diverifikasi pada mesin dengan Docker. Verifikasi fungsional dilakukan langsung dengan PHP 8.2.29 (Laragon), PostgreSQL 14.5, dan Node.js.
 
-- `php artisan test`: **11 passed, 68 assertions**.
-- `GET /`, `GET /dashboard`, `GET /health`: HTTP 200.
-- Lighthouse dashboard: Accessibility 100, Best Practices 100, SEO 100.
-- Lighthouse landing page: Accessibility 100, Best Practices 100, SEO 100.
-- `php artisan route:list`: 4 route terdaftar.
-- Migration bawaan Laravel berhasil di PostgreSQL.
-- Build Vite berhasil.
+## Keamanan
 
-> **Catatan verifikasi:** Docker tidak terpasang pada mesin implementasi Sprint 01 ini, sehingga `docker compose build/up` belum dapat dieksekusi. Konfigurasi Docker telah disusun dan diperiksa secara statis, tetapi harus diverifikasi pada mesin dengan Docker sebelum diterima sebagai lolos uji Docker. Verifikasi fungsional Laravel, PostgreSQL, Vite, dan UI dilakukan langsung menggunakan PHP 8.2.29, PostgreSQL 14.5, dan Node.js 26 yang tersedia di lingkungan tersebut. Runtime Docker tetap PHP 8.3 dan PostgreSQL 16.
-
-## Security Foundation
-
-- CSRF middleware Laravel tetap aktif.
-- `SecurityHeaders` middleware menambahkan `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan `Cross-Origin-Opener-Policy`. HSTS hanya ditambahkan saat `APP_ENV=production`.
-- `.env` diabaikan Git dan tidak dimasukkan ke image Docker.
-- Debug detail tidak ditampilkan saat production (`APP_DEBUG=false`).
-- Health endpoint hanya mengembalikan status, versi, timestamp, dan latency database.
-- Nginx menolak akses ke dotfile dan tidak mengeksekusi PHP dari `storage` atau `bootstrap/cache`.
-- Tidak ada kredensial yang ditulis di source code, README, atau file konfigurasi yang di-commit.
-
-## Acceptance Criteria Sprint 01
-
-| Kriteria | Status | Catatan |
-| --- | --- | --- |
-| Laravel 12 berjalan | ✅ | Diverifikasi lokal |
-| Dockerfile tersedia | ✅ | Build belum dieksekusi (Docker tidak tersedia) |
-| Docker Compose berjalan tanpa error | ⚠️ | Konfigurasi tersedia, belum dieksekusi |
-| PostgreSQL terkoneksi | ✅ | Diverifikasi lokal |
-| Nginx melayani aplikasi | ⚠️ | Konfigurasi tersedia, belum dieksekusi |
-| AdminLTE 4 terintegrasi | ✅ | Diverifikasi melalui render dan Lighthouse |
-| Dashboard awal tampil | ✅ | Diverifikasi HTTP dan browser |
-| Struktur modular tersedia | ✅ | 11 modul |
-| Environment configuration tersedia | ✅ | `.env.example` |
-| Health endpoint berjalan | ✅ | 200 normal, 503 saat DB down |
-| Testing berhasil | ✅ | 11 passed, 68 assertions |
-| README lengkap | ✅ | Dokumen ini |
-| Tidak ada credential sensitif | ✅ | `.env` diabaikan Git |
+- CSRF aktif; logout menggunakan POST.
+- Session diregenerasi setelah login dan perubahan password; session diinvalidasi saat logout.
+- Password di-hash; tidak pernah disimpan atau dicatat dalam plaintext.
+- Login throttling 5 percobaan per identifier + IP.
+- Validasi server-side melalui Form Request; mass assignment dibatasi `$fillable`.
+- Blade escaping untuk mencegah XSS.
+- Upload foto divalidasi MIME, ekstensi, dan ukuran; nama file acak; penyimpanan privat.
+- Akun nonaktif tidak dapat login.
+- Respons lupa password bersifat generik agar keberadaan akun tidak terungkap.
+- Audit log append-only dan tidak menyimpan password/token.
+- `.env` diabaikan Git; `.env.example` hanya placeholder.
+- `SecurityHeaders` menambahkan `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan `Cross-Origin-Opener-Policy`. HSTS hanya saat production.
 
 ## Troubleshooting
 
@@ -463,69 +322,30 @@ Pastikan PostgreSQL berjalan dan `DB_HOST` benar. Di Docker gunakan `postgres`; 
 
 ### `could not find driver` untuk PostgreSQL
 
-Aktifkan `pdo_pgsql` dan `pgsql` pada `php.ini`, lalu restart PHP/Nginx.
+Aktifkan `pdo_pgsql` dan `pgsql`, lalu restart PHP.
 
 ### `Vite manifest not found`
-
-Jalankan:
 
 ```bash
 npm install
 npm run build
 ```
 
-Di Docker, pastikan service `assets` selesai tanpa error:
-
-```bash
-docker compose logs assets
-```
-
 ### Port 8080 atau 5433 sudah dipakai
 
-Ubah pada `.env`:
+Ubah `APP_PORT` atau `DB_PORT_HOST` pada `.env`, lalu jalankan ulang `docker compose up -d`.
 
-```dotenv
-APP_PORT=8081
-DB_PORT_HOST=5434
-```
+### Tidak bisa login setelah seeding
 
-lalu jalankan ulang `docker compose up -d`.
-
-### Test gagal karena database test tidak ada
-
-Buat database test:
-
-```sql
-CREATE DATABASE sim_serti_komsindo_test OWNER sim_serti_user;
-```
-
-Atau reset volume Docker (data akan hilang):
+Seeder tidak membuat akun default. Jalankan:
 
 ```bash
-docker compose down -v
-docker compose up -d --build
+php artisan app:bootstrap-superadmin
 ```
 
-### Perubahan CSS/JS tidak terlihat di Docker
+### Lupa password tetapi email tidak masuk
 
-Jalankan ulang build aset:
-
-```bash
-docker compose run --rm assets
-```
-
-atau untuk mode development gunakan profile `dev` dan Vite dev server.
-
-## Rekomendasi Sprint 02
-
-1. Susun ERD final dan migration PostgreSQL untuk `users`, `mitras`, `tuks`, `assessors`, `schemes`, unit kompetensi, dan entitas pendukung.
-2. Terapkan constraint penting sejak awal, terutama `tuks.mitra_id` unik dan foreign key.
-3. Tambahkan index untuk kolom filter (`status`, tanggal, `mitra_id`, `tuk_id`, `scheme_id`).
-4. Gunakan enum/domain status terpisah untuk pendaftaran, jadwal, asesmen, rekomendasi, keputusan, dan sertifikat.
-5. Buat seeder data referensi minimal dan factory untuk pengujian.
-6. Tambahkan integration test migration dan constraint database.
-7. Verifikasi `docker compose up -d --build`, restart container, dan persistensi data pada mesin dengan Docker sebelum memulai Sprint 02.
-8. Siapkan keputusan final mengenai format nomor registrasi, nomor sertifikat, dan masa berlaku sertifikat bersama LSP.
+Pada lokal, periksa `storage/logs/laravel.log` karena `MAIL_MAILER=log`. Untuk produksi, konfigurasikan SMTP dan uji pengiriman.
 
 ## Lisensi
 

@@ -11,11 +11,24 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint02'),
+    'version' => env('APP_VERSION', '1.0.0-sprint03'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
     'currency' => env('APP_CURRENCY', 'IDR'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication and audit
+    |--------------------------------------------------------------------------
+    |
+    | Login history is retained for a limited period and pruned on demand by
+    | the scheduled command. Password reset tokens use Laravel's broker with
+    | the expiry configured in config/auth.php.
+    |
+    */
+
+    'login_log_retention_days' => (int) env('LOGIN_LOG_RETENTION_DAYS', 180),
 
     'module_namespace' => 'App\\Modules',
 
