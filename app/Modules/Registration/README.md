@@ -4,9 +4,9 @@
 
 Pendaftaran, APL-01, APL-02, verifikasi dokumen, dan status administrasi.
 
-## Status Sprint 01
+## Status Sprint 02
 
-Modul ini hanya berupa batas arsitektur. Belum ada model, migration, controller, route, atau business logic yang diimplementasikan.
+Sprint 02 menambahkan migration, Eloquent model, factory, dan/atau seeder database untuk domain ini. Route, controller, tampilan, dan business logic fitur belum diimplementasikan.
 
 ## Konvensi
 

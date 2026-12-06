@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint01'),
+    'version' => env('APP_VERSION', '1.0.0-sprint02'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -24,8 +24,9 @@ return [
     | Module roadmap
     |--------------------------------------------------------------------------
     |
-    | Sprint 01 only registers the module boundaries. Business behaviour is
-    | intentionally deferred to the sprint listed next to each module.
+    | Sprint 01 registered the module boundaries. Sprint 02 adds the database
+    | foundation. Business behaviour remains deferred to the sprint listed
+    | next to each module.
     |
     */
 

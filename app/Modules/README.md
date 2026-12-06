@@ -17,6 +17,7 @@ Aplikasi menggunakan **Modular Monolith**. Semua modul berada dalam satu deploym
 | `Certification`      | Keputusan, sertifikat digital, QR, verifikasi publik      | 19 - 20      |
 | `Reporting`          | Laporan, ekspor, audit log, pengaturan                    | 22           |
 | `Notification`       | Notifikasi internal/email dan riwayat pengiriman          | 21           |
+| `PaymentManagement`  | Tagihan, transaksi, dan status pembayaran                 | 02 (skema)   |
 
 ## Struktur Modul
 

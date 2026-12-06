@@ -2,8 +2,8 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 01 — Project Foundation & Environment Setup.**
-> Sprint 01 hanya menyiapkan fondasi. Fitur bisnis belum diimplementasikan dan akan dikerjakan bertahap pada sprint berikutnya.
+> **Status saat ini: Sprint 02 — Database Design, Migration & Eloquent Models.**
+> Sprint 01 menyiapkan fondasi aplikasi. Sprint 02 menambahkan skema PostgreSQL, relasi, model, factory, seeder, dan pengujian integritas database. Fitur UI/business logic tetap dikerjakan pada sprint berikutnya.
 
 ## Ringkasan Sprint 01
 
@@ -15,24 +15,48 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 | Asset build | Vite 7, Node.js 22 |
 | Web server | Nginx 1.27 + PHP-FPM |
 | Container | Docker multi-stage + Docker Compose |
-| Arsitektur | Modular Monolith, 11 batas modul |
+| Arsitektur | Modular Monolith, 11 modul inti + PaymentManagement (Sprint 02) |
 | Zona waktu | `Asia/Jakarta` |
 | Locale | `id` |
 | Mata uang | `IDR` |
+
+## Ringkasan Sprint 02 — Database Foundation
+
+| Komponen | Implementasi |
+| --- | --- |
+| Tabel domain | 35 tabel baru + `users` yang diperluas (total 36 tabel inti) |
+| Relasi | Foreign key, unique constraint, index, dan kebijakan `ON DELETE` |
+| One-to-one Mitra–TUK | Dijamin `UNIQUE (tuks.mitra_id)` dan FK `RESTRICT` |
+| Status | 14 PHP enum pada `app/Enums` |
+| Model | Eloquent model per domain di `app/Modules/*/Models`, plus model infrastruktur di `app/Models` |
+| Factory & seeder | Factory untuk entitas utama; seeder idempotent bertanda `DEV` |
+| Pengujian | PostgreSQL: migration, FK, unique, relasi, seeder, dan aturan sertifikat |
+| Dokumentasi | ERD, dictionary, relationship, dan migration guide di `docs/database` |
+
+Dokumentasi database:
+
+- [ERD (Mermaid)](docs/database/erd.md)
+- [Database Dictionary](docs/database/database-dictionary.md)
+- [Relasi & Integritas](docs/database/database-relationship.md)
+- [Panduan Migration & Seeder](docs/database/database-migration-guide.md)
+- [Laporan Sprint 02](docs/sprint-reports/sprint-02-report.md)
 
 ## Fitur yang Tersedia
 
 - Landing page responsif dengan identitas SIM-SERTI KOMSINDO.
 - Dashboard AdminLTE 4 dengan sidebar, navbar, breadcrumb, page header, flash message, content wrapper, dan footer.
-- Placeholder 11 modul sesuai roadmap.
+- Placeholder modul sesuai roadmap.
 - `GET /` — landing page, atau redirect ke dashboard jika pengguna sudah terautentikasi.
 - `GET /dashboard` — dashboard awal.
 - `GET /health` — status aplikasi dan database dalam JSON, tanpa kredensial.
 - `GET /api/v1/health` — health endpoint untuk API.
 - Modul auto-discovery melalui `ModuleServiceProvider`.
-- Security headers, proteksi CSRF bawaan Laravel, konfigurasi Nginx aman, dan testfitur.
+- Skema database Sprint 02: mitra, TUK, asesor, skema, kompetensi, asesi, pendaftaran, APL, dokumen, jadwal, asesmen, keputusan, sertifikat, pembayaran, notifikasi, audit, pengaturan, dan berkas.
+- Eloquent model dengan relasi, cast enum, scope, dan soft delete selektif.
+- Factory dan seeder data pengembangan yang idempotent.
+- Security headers, proteksi CSRF bawaan Laravel, konfigurasi Nginx aman, dan feature test.
 - PostgreSQL health check, named volume, retry startup, dan health check Docker.
-- Feature test berjalan dengan PostgreSQL.
+- Feature test berjalan dengan PostgreSQL, termasuk pengujian integritas database.
 
 ## Persyaratan
 
@@ -112,7 +136,8 @@ docker compose down                  # stop (volume tetap)
 docker compose down -v               # stop dan hapus volume (data hilang!)
 docker compose logs -f app nginx     # lihat log
 docker compose exec app php artisan migrate
-docker compose exec app php artisan migrate:fresh --seed
+docker compose exec app php artisan migrate:fresh --seed   # HANYA database kosong/development
+docker compose exec app php artisan db:seed
 docker compose exec app php artisan test
 docker compose exec app php artisan tinker
 docker compose --profile dev up -d node   # Vite dev server di port 5173
@@ -153,6 +178,12 @@ docker compose --profile dev up -d node   # Vite dev server di port 5173
    php artisan migrate
    ```
 
+   Opsional untuk data pengembangan (mitra, TUK, skema contoh bertanda `DEV`):
+
+   ```bash
+   php artisan db:seed
+   ```
+
 4. Jalankan server:
 
    ```bash
@@ -187,33 +218,48 @@ Docker Compose meng-override `DB_HOST` menjadi `postgres` dan `APP_URL` menjadi 
 ```text
 .
 ├── app/
+│   ├── Enums/                  # 14 enum status domain
 │   ├── Http/
 │   │   ├── Controllers/
 │   │   │   ├── DashboardController.php
 │   │   │   ├── HealthController.php
 │   │   │   └── HomeController.php
 │   │   └── Middleware/SecurityHeaders.php
+│   ├── Models/                 # User + model infrastruktur (audit, setting, file)
 │   ├── Modules/
-│   │   ├── UserManagement/
-│   │   ├── PartnerManagement/
-│   │   ├── TUKManagement/
-│   │   ├── SchemeManagement/
-│   │   ├── ApplicantManagement/
-│   │   ├── Registration/
-│   │   ├── Assessment/
-│   │   ├── Scheduling/
-│   │   ├── Certification/
-│   │   ├── Reporting/
-│   │   └── Notification/
-│   └── Providers/
-│       ├── AppServiceProvider.php
-│       └── ModuleServiceProvider.php
+│   │   ├── UserManagement/     # User, Assessor, AssessorScheme
+│   │   ├── PartnerManagement/  # Mitra
+│   │   ├── TUKManagement/      # Tuk
+│   │   ├── SchemeManagement/   # Scheme, CompetencyUnit/Element, KUK, Instrumen
+│   │   ├── ApplicantManagement/# Applicant
+│   │   ├── Registration/       # Registration, APL-01, APL-02, Dokumen
+│   │   ├── Assessment/         # Assessment, item, bukti, hasil, rekomendasi
+│   │   ├── Scheduling/         # Jadwal, pivot peserta/asesor, kehadiran
+│   │   ├── Certification/      # Keputusan, sertifikat, template, verifikasi
+│   │   ├── Reporting/          # Audit log, system setting, file attachment
+│   │   ├── Notification/       # Notification
+│   │   └── PaymentManagement/  # Payment, PaymentTransaction
+│   ├── Providers/
+│   │   ├── AppServiceProvider.php
+│   │   └── ModuleServiceProvider.php
+│   └── Support/Models/ModuleModel.php
 ├── bootstrap/
 ├── config/
 │   ├── app.php
 │   ├── database.php
 │   └── sim_serti.php
 ├── database/
+│   ├── factories/              # Factory entitas utama
+│   ├── migrations/             # Migration bawaan Laravel
+│   └── seeders/                # SystemSettingSeeder, DevelopmentDataSeeder
+├── docs/
+│   ├── database/
+│   │   ├── erd.md
+│   │   ├── database-dictionary.md
+│   │   ├── database-relationship.md
+│   │   └── database-migration-guide.md
+│   └── sprint-reports/
+│       └── sprint-02-report.md
 ├── docker/
 │   ├── nginx/default.conf
 │   ├── php/entrypoint.sh
@@ -247,6 +293,11 @@ Docker Compose meng-override `DB_HOST` menjadi `postgres` dan `APP_URL` menjadi 
 │   └── web.php
 ├── tests/
 │   └── Feature/
+│       ├── Database/
+│       │   ├── ConstraintTest.php
+│       │   ├── MigrationTest.php
+│       │   ├── RelationshipTest.php
+│       │   └── SeederTest.php
 │       ├── DashboardTest.php
 │       ├── HealthTest.php
 │       ├── HomeTest.php
@@ -291,7 +342,7 @@ Contoh respons:
 {
     "status": "ok",
     "application": "SIM-SERTI KOMSINDO",
-    "version": "1.0.0-sprint01",
+    "version": "1.0.0-sprint02",
     "environment": "local",
     "timestamp": "2026-12-06T08:17:15+07:00",
     "checks": {
