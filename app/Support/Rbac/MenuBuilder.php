@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Support\Rbac;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+
+class MenuBuilder
+{
+    /**
+     * Build the sidebar menu for a user. Items are hidden when the user lacks
+     * the required permission, and placeholder items stay disabled until the
+     * corresponding module route exists.
+     *
+     * @return array<int, array{label: string, items: array<int, array<string, mixed>>}>
+     */
+    public function for(User $user): array
+    {
+        $role = $user->preferredRole();
+
+        $sections = [
+            [
+                'label' => 'MENU UTAMA',
+                'items' => [
+                    $this->item($this->dashboardLabel($role), 'bi-speedometer2', 'dashboard', 'dashboard.view', 'dashboard'),
+                    $this->item('Profil Saya', 'bi-person-circle', 'profile.show', null, 'profile.*'),
+                ],
+            ],
+            [
+                'label' => 'ADMINISTRASI AKSES',
+                'items' => [
+                    $this->item('Pengguna', 'bi-people', 'users.index', 'users.view', 'users.*'),
+                    $this->item('Role', 'bi-person-badge', 'roles.index', 'roles.view', 'roles.*'),
+                    $this->item('Permission', 'bi-shield-lock', 'permissions.index', 'permissions.view', 'permissions.*'),
+                ],
+            ],
+            [
+                'label' => 'OPERASIONAL',
+                'items' => [
+                    $this->item($this->label($role, ['admin_mitra' => 'Profil Mitra Saya', 'direktur' => 'Data Mitra'], 'Mitra'), 'bi-building', null, 'mitras.view'),
+                    $this->item($this->label($role, ['admin_tuk' => 'Profil TUK Saya'], 'TUK'), 'bi-geo-alt', null, 'tuks.view'),
+                    $this->item('Asesor', 'bi-person-badge', null, 'assessors.view'),
+                    $this->item('Skema Sertifikasi', 'bi-journal-check', null, 'schemes.view'),
+                    $this->item($this->label($role, ['admin_mitra' => 'Data Peserta', 'asesi' => 'Data Saya', 'asesor' => 'Daftar Asesi'], 'Asesi / Peserta'), 'bi-person-vcard', null, 'applicants.view'),
+                    $this->item($this->label($role, ['admin_mitra' => 'Pendaftaran Peserta', 'asesi' => 'Pendaftaran Saya'], 'Pendaftaran'), 'bi-clipboard-plus', null, 'registrations.view'),
+                    $this->item($this->label($role, ['asesor' => 'Jadwal Penugasan'], 'Jadwal'), 'bi-calendar3', null, 'schedules.view'),
+                    $this->item($this->label($role, ['asesor' => 'Instrumen Asesmen'], 'Asesmen'), 'bi-clipboard2-check', null, 'assessments.view'),
+                    $this->item($this->label($role, ['asesi' => 'Hasil Saya'], 'Hasil Asesmen'), 'bi-clipboard-data', null, 'assessment_results.view'),
+                    $this->item('Keputusan Sertifikasi', 'bi-check2-square', null, 'certification_decisions.view'),
+                    $this->item('Sertifikat', 'bi-award', null, 'certificates.view'),
+                ],
+            ],
+            [
+                'label' => 'LAPORAN & SISTEM',
+                'items' => [
+                    $this->item('Laporan', 'bi-bar-chart-line', null, 'reports.view'),
+                    $this->item('Pengaturan', 'bi-gear', null, 'settings.view'),
+                    $this->item('Audit Log', 'bi-clock-history', null, 'audit_logs.view'),
+                ],
+            ],
+        ];
+
+        foreach ($sections as $sectionIndex => $section) {
+            $sections[$sectionIndex]['items'] = array_values(array_filter(
+                $section['items'],
+                fn (array $item): bool => $item['permission'] === null || $user->can($item['permission']),
+            ));
+        }
+
+        return array_values(array_filter($sections, fn (array $section): bool => $section['items'] !== []));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function item(
+        string $label,
+        string $icon,
+        ?string $routeName,
+        ?string $permission,
+        ?string $active = null,
+    ): array {
+        return [
+            'label' => $label,
+            'icon' => $icon,
+            'url' => $routeName && Route::has($routeName) ? route($routeName) : '#',
+            'active' => $active,
+            'permission' => $permission,
+            'disabled' => ! ($routeName && Route::has($routeName)),
+            'badge' => $routeName && Route::has($routeName) ? null : 'Modul berikutnya',
+        ];
+    }
+
+    private function dashboardLabel(?UserRole $role): string
+    {
+        return match ($role) {
+            UserRole::Direktur => 'Dashboard Eksekutif',
+            UserRole::AdminMitra => 'Dashboard Mitra',
+            UserRole::AdminTuk => 'Dashboard TUK',
+            UserRole::Asesor => 'Dashboard Asesor',
+            UserRole::Asesi => 'Dashboard Asesi',
+            default => 'Dashboard',
+        };
+    }
+
+    /**
+     * @param  array<string, string>  $overrides
+     */
+    private function label(?UserRole $role, array $overrides, string $default): string
+    {
+        return $overrides[$role?->value] ?? $default;
+    }
+}

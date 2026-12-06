@@ -13,7 +13,10 @@ class UpdateUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->canManageUsers() ?? false;
+        /** @var User $user */
+        $user = $this->route('user');
+
+        return $this->user()?->can('update', $user) ?? false;
     }
 
     /**
@@ -79,6 +82,19 @@ class UpdateUserRequest extends FormRequest
 
                 if ($role->requiresTuk() && ! $this->filled('tuk_id')) {
                     $validator->errors()->add('tuk_id', 'Role Admin TUK wajib dihubungkan dengan TUK.');
+                }
+
+                $actor = $this->user();
+                /** @var User $target */
+                $target = $this->route('user');
+                $roleChanged = $target->preferredRole() !== $role;
+
+                if ($roleChanged && ! $actor?->can('users.assign_role')) {
+                    $validator->errors()->add('role', 'Anda tidak memiliki kewenangan mengubah role pengguna.');
+                }
+
+                if ($roleChanged && $role === UserRole::Superadmin && ! $actor?->isSuperadmin()) {
+                    $validator->errors()->add('role', 'Hanya Superadmin yang boleh memberikan role Superadmin.');
                 }
 
                 if ($this->filled('tuk_id') && $this->filled('mitra_id')) {

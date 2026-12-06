@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\Route;
 | Web routes
 |--------------------------------------------------------------------------
 |
-| Public landing and health routes stay open. The dashboard is protected by
-| Laravel's auth middleware from Sprint 03 onward.
+| Public landing and health routes stay open. The dashboard requires both an
+| authenticated session and the dashboard.view permission from Sprint 04.
 |
 */
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/dashboard', DashboardController::class)
-    ->middleware('auth')
+    ->middleware(['auth', 'permission:dashboard.view'])
     ->name('dashboard');

@@ -4,13 +4,13 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use App\Modules\ApplicantManagement\Models\Applicant;
-use App\Modules\Assessment\Models\AssessmentSchedule;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Apl01Document;
 use App\Modules\Registration\Models\DocumentVerification;
 use App\Modules\Registration\Models\Registration;
+use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\TUKManagement\Models\Tuk;
 use App\Modules\UserManagement\Models\Assessor;
 use App\Modules\UserManagement\Models\UserLoginLog;

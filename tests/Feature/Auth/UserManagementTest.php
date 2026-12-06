@@ -7,7 +7,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\TUKManagement\Models\Tuk;
-use Database\Seeders\RoleSeeder;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -20,7 +20,7 @@ class UserManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
+        $this->seed(RbacSeeder::class);
     }
 
     public function test_guest_cannot_access_user_management(): void
@@ -171,21 +171,38 @@ class UserManagementTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('users.status', $admin), ['is_active' => 0])
-            ->assertSessionHasErrors('is_active');
+            ->assertForbidden();
 
         $this->assertTrue($admin->fresh()->is_active);
     }
 
-    public function test_last_active_superadmin_cannot_be_deactivated(): void
+    public function test_admin_lsp_cannot_deactivate_a_superadmin(): void
     {
         $actor = User::factory()->withRole(UserRole::AdminLsp)->create();
         $superadmin = User::factory()->withRole(UserRole::Superadmin)->create();
 
         $this->actingAs($actor)
             ->patch(route('users.status', $superadmin), ['is_active' => 0])
-            ->assertSessionHasErrors('is_active');
+            ->assertForbidden();
 
         $this->assertTrue($superadmin->fresh()->is_active);
+    }
+
+    public function test_admin_lsp_cannot_assign_superadmin_role(): void
+    {
+        $actor = User::factory()->withRole(UserRole::AdminLsp)->create();
+
+        $this->actingAs($actor)
+            ->post(route('users.store'), [
+                'name' => 'Superadmin Palsu',
+                'email' => 'palsu@example.test',
+                'role' => UserRole::Superadmin->value,
+                'password' => 'Secret123!',
+                'password_confirmation' => 'Secret123!',
+            ])
+            ->assertSessionHasErrors('role');
+
+        $this->assertDatabaseMissing('users', ['email' => 'palsu@example.test']);
     }
 
     public function test_admin_can_deactivate_user_and_that_user_cannot_login(): void

@@ -1,0 +1,281 @@
+<?php
+
+namespace App\Support\Rbac;
+
+use App\Enums\UserRole;
+use App\Models\User;
+use App\Modules\ApplicantManagement\Models\Applicant;
+use App\Modules\Assessment\Models\Assessment;
+use App\Modules\Certification\Models\Certificate;
+use App\Modules\PartnerManagement\Models\Mitra;
+use App\Modules\Registration\Models\Registration;
+use App\Modules\Scheduling\Models\AssessmentSchedule;
+use App\Modules\TUKManagement\Models\Tuk;
+use App\Modules\UserManagement\Models\Assessor;
+use Illuminate\Database\Eloquent\Builder;
+
+/**
+ * Server-side data scoping for tenant-bound roles.
+ *
+ * Every query that exposes operational data must start from these builders
+ * (or an equivalent explicit constraint). Policies use the same scopes so an
+ * ID supplied by the browser can never widen access.
+ */
+class DataScope
+{
+    public function registrations(User $user): Builder
+    {
+        $query = Registration::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->where('mitra_id', $user->mitra_id)
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->where('tuk_id', $user->tuk_id)
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->where(function (Builder $query) use ($assessorId): void {
+                    $query->whereHas('assessments', fn (Builder $q) => $q->where('assessor_id', $assessorId))
+                        ->orWhereHas('scheduleApplicants.schedule.scheduleAssessors', fn (Builder $q) => $q->where('assessor_id', $assessorId));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->whereHas('applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()));
+        }
+
+        return $this->deny($query);
+    }
+
+    public function assessments(User $user): Builder
+    {
+        $query = Assessment::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->whereHas('registration', fn (Builder $q) => $q->where('mitra_id', $user->mitra_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->whereHas('registration', fn (Builder $q) => $q->where('tuk_id', $user->tuk_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->where(function (Builder $query) use ($assessorId): void {
+                    $query->where('assessor_id', $assessorId)
+                        ->orWhereHas('schedule.scheduleAssessors', fn (Builder $q) => $q->where('assessor_id', $assessorId));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->whereHas('registration.applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()));
+        }
+
+        return $this->deny($query);
+    }
+
+    public function certificates(User $user): Builder
+    {
+        $query = Certificate::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->whereHas('registration', fn (Builder $q) => $q->where('mitra_id', $user->mitra_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->whereHas('registration', fn (Builder $q) => $q->where('tuk_id', $user->tuk_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->where(function (Builder $query) use ($user): void {
+                $query->whereHas('applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()))
+                    ->orWhereHas('registration.applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()));
+            });
+        }
+
+        return $this->deny($query);
+    }
+
+    public function applicants(User $user): Builder
+    {
+        $query = Applicant::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->whereHas('registrations', fn (Builder $q) => $q->where('mitra_id', $user->mitra_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->whereHas('registrations', fn (Builder $q) => $q->where('tuk_id', $user->tuk_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->whereHas('registrations', function (Builder $q) use ($assessorId): void {
+                    $q->whereHas('assessments', fn (Builder $a) => $a->where('assessor_id', $assessorId))
+                        ->orWhereHas('scheduleApplicants.schedule.scheduleAssessors', fn (Builder $s) => $s->where('assessor_id', $assessorId));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->where('user_id', $user->getKey());
+        }
+
+        return $this->deny($query);
+    }
+
+    public function schedules(User $user): Builder
+    {
+        $query = AssessmentSchedule::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->whereHas('scheduleApplicants.registration', fn (Builder $q) => $q->where('mitra_id', $user->mitra_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->where('tuk_id', $user->tuk_id)
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->whereHas('scheduleAssessors', fn (Builder $q) => $q->where('assessor_id', $assessorId))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->whereHas('scheduleApplicants.registration.applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()));
+        }
+
+        return $this->deny($query);
+    }
+
+    public function mitras(User $user): Builder
+    {
+        $query = Mitra::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value) && $user->mitra_id) {
+            return $query->whereKey($user->mitra_id);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value) && $user->tuk_id) {
+            $mitraId = $user->tuk?->mitra_id;
+
+            return $mitraId ? $query->whereKey($mitraId) : $this->deny($query);
+        }
+
+        return $this->deny($query);
+    }
+
+    public function tuks(User $user): Builder
+    {
+        $query = Tuk::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value) && $user->tuk_id) {
+            return $query->whereKey($user->tuk_id);
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value) && $user->mitra_id) {
+            return $query->where('mitra_id', $user->mitra_id);
+        }
+
+        return $this->deny($query);
+    }
+
+    public function assessors(User $user): Builder
+    {
+        $query = Assessor::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value) && $user->mitra_id) {
+            return $query->where('mitra_id', $user->mitra_id);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value) && $user->tuk_id) {
+            return $query->where('tuk_id', $user->tuk_id);
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            return $query->where('user_id', $user->getKey());
+        }
+
+        return $this->deny($query);
+    }
+
+    private function hasLspWideAccess(User $user): bool
+    {
+        return $user->hasAnyRole([
+            UserRole::Superadmin->value,
+            UserRole::AdminLsp->value,
+            UserRole::Direktur->value,
+        ]);
+    }
+
+    private function deny(Builder $query): Builder
+    {
+        return $query->whereRaw('1 = 0');
+    }
+}

@@ -2,8 +2,8 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 03 — Authentication & User Management.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, dan Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna. Permission granular dan RBAC penuh disiapkan untuk Sprint 04.
+> **Status saat ini: Sprint 04 — Role-Based Access Control (RBAC).**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, dan Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission.
 
 ## Ringkasan Teknologi
 
@@ -21,25 +21,42 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 | Locale | `id` |
 | Mata uang | `IDR` |
 
-## Fitur Sprint 03
+## Fitur Sprint 04
 
-- Login menggunakan email atau username, dengan opsi **Ingat saya** dan tombol tampil/sembunyikan password.
-- Logout aman: sesi diinvalidasi dan token CSRF diregenerasi.
-- Lupa password dan reset password berbasis token Laravel (berlaku 60 menit, sekali pakai).
-- Dashboard dan seluruh halaman internal dilindungi middleware `auth`.
-- Manajemen pengguna untuk Superadmin dan Admin LSP:
-  - daftar pengguna dengan pencarian, filter role/status/mitra, sorting, dan pagination;
-  - tambah, edit, detail, dan aktif/nonaktif akun;
-  - penugasan role Spatie dan relasi mitra/TUK dengan validasi konsistensi.
-- Profil pengguna: ubah nama, email, telepon, foto, dan password.
-- Foto profil disimpan privat dan disajikan melalui route terautentikasi.
-- Riwayat login berhasil, gagal, dan akun tidak aktif.
-- Audit log untuk pembuatan pengguna, perubahan data/role, dan perubahan status.
-- Guard: pengguna tidak dapat menonaktifkan diri sendiri; Superadmin aktif terakhir tidak dapat dinonaktifkan atau diturunkan role-nya.
-- Command `app:bootstrap-superadmin` untuk membuat Superadmin pertama tanpa password default.
+- Tujuh role inti dengan guard `web`: `superadmin`, `admin_lsp`, `direktur`, `admin_mitra`, `admin_tuk`, `asesor`, dan `asesi`.
+- 51 permission dengan pola `module.action`, dikelola melalui `PermissionCatalog`.
+- Halaman pengelolaan role dan permission:
+  - `/roles` — daftar role, jumlah permission, dan jumlah pengguna;
+  - `/roles/{role}` — detail role dan daftar pengguna;
+  - `/roles/{role}/permissions` — checkbox permission per modul;
+  - `/permissions` — katalog permission dengan pencarian dan filter modul.
+- Middleware granular `permission` pada dashboard, pengguna, role, dan permission.
+- Policy untuk User, Mitra, TUK, Registration, Assessment, AssessmentSchedule, Certificate, dan Applicant.
+- Data scope backend:
+  - Admin Mitra hanya data `mitra_id` miliknya;
+  - Admin TUK hanya data `tuk_id` miliknya;
+  - Asesor hanya asesmen/jadwal yang ditugaskan;
+  - Asesi hanya data pribadi miliknya.
+- Sidebar dinamis berdasarkan permission dengan label dashboard per role.
+- Proteksi role inti: tidak dapat diganti nama atau dihapus; Superadmin selalu memegang seluruh permission.
+- Guard penugasan role: hanya pemegang `users.assign_role`; hanya Superadmin yang boleh memberikan role Superadmin.
+- Audit log untuk pembuatan/perubahan/penghapusan role dan perubahan permission.
+- Seeder idempoten: `RoleSeeder`, `PermissionSeeder`, `RolePermissionSeeder`, dan agregator `RbacSeeder`.
+
+### Fitur Sprint 03 yang Dipertahankan
+
+- Login email/username, logout aman, lupa/reset password.
+- Manajemen pengguna dengan pencarian, filter, sorting, pagination, dan validasi mitra/TUK.
+- Profil pengguna dan foto privat.
+- Riwayat login dan audit log pengguna.
+- Command `app:bootstrap-superadmin`.
 
 Dokumentasi:
 
+- [Laporan Sprint 04](docs/sprint-reports/sprint-04-report.md)
+- [Arsitektur RBAC](docs/security/rbac-architecture.md)
+- [Matriks Role & Permission](docs/security/role-permission-matrix.md)
+- [Panduan Pengelolaan Role & Permission](docs/user-guide/role-permission-management.md)
 - [Laporan Sprint 03](docs/sprint-reports/sprint-03-report.md)
 - [Panduan Autentikasi](docs/user-guide/authentication.md)
 - [Laporan Sprint 02](docs/sprint-reports/sprint-02-report.md)
@@ -186,7 +203,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint03` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint04` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |
@@ -228,20 +245,30 @@ MAIL_FROM_NAME="${APP_NAME}"
 | POST | `/forgot-password` | `password.email` | Kirim tautan reset |
 | GET | `/reset-password/{token}` | `password.reset` | Form reset password |
 | POST | `/reset-password` | `password.store` | Simpan password baru |
-| GET | `/dashboard` | `dashboard` | Dashboard AdminLTE (auth) |
+| GET | `/dashboard` | `dashboard` | Dashboard AdminLTE (auth + `dashboard.view`) |
 | GET | `/profile` | `profile.show` | Profil pengguna (auth) |
 | GET | `/profile/edit` | `profile.edit` | Form ubah profil (auth) |
 | PUT | `/profile` | `profile.update` | Simpan profil (auth) |
 | PUT | `/profile/password` | `profile.password.update` | Ubah password (auth) |
 | GET | `/profile/photo` | `profile.photo` | Foto profil privat (auth) |
-| GET | `/users` | `users.index` | Daftar pengguna (Superadmin/Admin LSP) |
-| GET | `/users/create` | `users.create` | Form tambah pengguna |
-| POST | `/users` | `users.store` | Simpan pengguna |
-| GET | `/users/{user}` | `users.show` | Detail pengguna |
-| GET | `/users/{user}/edit` | `users.edit` | Form edit pengguna |
-| GET | `/users/{user}/photo` | `users.photo` | Foto pengguna (role berwenang) |
-| PUT | `/users/{user}` | `users.update` | Perbarui pengguna |
-| PATCH | `/users/{user}/status` | `users.status` | Aktif/nonaktif akun |
+| GET | `/users` | `users.index` | Daftar pengguna (`users.view`) |
+| GET | `/users/create` | `users.create` | Form tambah pengguna (`users.create`) |
+| POST | `/users` | `users.store` | Simpan pengguna (`users.create`) |
+| GET | `/users/{user}` | `users.show` | Detail pengguna (`users.view` + policy) |
+| GET | `/users/{user}/edit` | `users.edit` | Form edit pengguna (`users.update` + policy) |
+| GET | `/users/{user}/photo` | `users.photo` | Foto pengguna (`users.view` + policy) |
+| PUT | `/users/{user}` | `users.update` | Perbarui pengguna (`users.update` + `users.assign_role` bila role berubah) |
+| PATCH | `/users/{user}/status` | `users.status` | Aktif/nonaktif akun (`users.update` + policy) |
+| GET | `/roles` | `roles.index` | Daftar role (`roles.view`) |
+| GET | `/roles/create` | `roles.create` | Form tambah role (`roles.create`) |
+| POST | `/roles` | `roles.store` | Simpan role (`roles.create`) |
+| GET | `/roles/{role}` | `roles.show` | Detail role (`roles.view`) |
+| GET | `/roles/{role}/edit` | `roles.edit` | Edit role (`roles.update`) |
+| PUT | `/roles/{role}` | `roles.update` | Perbarui role (`roles.update`) |
+| GET | `/roles/{role}/permissions` | `roles.permissions.edit` | Atur permission role (`roles.update`) |
+| PUT | `/roles/{role}/permissions` | `roles.permissions.update` | Simpan permission role (`roles.update`) |
+| DELETE | `/roles/{role}` | `roles.destroy` | Hapus role kustom (`roles.delete`) |
+| GET | `/permissions` | `permissions.index` | Katalog permission (`permissions.view`) |
 | GET | `/health` | `health` | Health check aplikasi + database |
 | GET | `/api/v1/health` | `api.v1.health` | Health check API |
 
@@ -255,23 +282,26 @@ app/
   Enums/                     # UserRole, LoginStatus, enum domain
   Http/Controllers/          # Dashboard, Home, Health
   Models/                    # User, AuditLog, SystemSetting, FileAttachment
+  Policies/                  # User, Mitra, TUK, Registration, Assessment, dll.
+  Support/Rbac/              # PermissionCatalog, RolePermissionMatrix, DataScope, MenuBuilder
   Modules/UserManagement/
-    Http/Controllers/        # Auth, Profile, User
-    Http/Requests/           # Validasi form
-    Services/                # LoginHistory, UserManagement, AuditLog
+    Http/Controllers/        # Auth, Profile, User, Role, Permission
+    Http/Requests/           # Validasi form dan role/permission
+    Services/                # LoginHistory, UserManagement, RoleManagement, AuditLog
     Database/Migrations/     # Kolom auth + user_login_logs
     Models/                  # UserLoginLog, Assessor, AssessorScheme
-    routes/web.php           # Route auth, profil, manajemen pengguna
+    routes/web.php           # Route auth, profil, pengguna, role, permission
   Providers/                 # AppServiceProvider, ModuleServiceProvider
 database/
   migrations/                # Migration bawaan + Spatie
-  seeders/                   # RoleSeeder, SystemSetting, DevelopmentData
+  seeders/                   # Role, Permission, RolePermission, Rbac, SystemSetting, DevelopmentData
 docs/
   sprint-reports/
+  security/
   user-guide/
   database/
-resources/views/             # auth, profile, users, dashboard, components
-tests/Feature/               # Auth, Database, Dashboard, Health, Home
+resources/views/             # auth, profile, users, roles, permissions, dashboard, components
+tests/Feature/               # Auth, Database, Dashboard, Health, Home, Rbac
 ```
 
 `App\Providers\ModuleServiceProvider` memuat otomatis `routes/web.php`, `routes/api.php`, dan migration setiap modul. Lihat `app/Modules/README.md` untuk konvensi.
@@ -290,14 +320,16 @@ docker compose exec app php artisan test
 
 Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCase.php` mematikan Vite agar test tidak bergantung pada build frontend.
 
-**Hasil verifikasi Sprint 03 (lokal):**
+**Hasil verifikasi Sprint 04 (lokal):**
 
-- `php artisan test`: **82 passed, 311 assertions**.
+- `php artisan test`: **114 passed, 486 assertions**.
 - `vendor/bin/pint --test`: passed.
 - `npm run build`: berhasil.
-- Migrasi Sprint 03 dan Spatie berhasil dijalankan pada database pengembangan dengan `migrate`, tanpa `migrate:fresh`.
+- `php artisan db:seed --class=RbacSeeder --force`: berhasil; 7 role, 51 permission, tanpa duplikasi.
+- `php artisan route:list --except-vendor`: 34 route terdaftar.
+- Tidak memakai `migrate:fresh`.
 
-> **Catatan verifikasi Docker:** Docker tidak terpasang pada mesin pengembangan Sprint 03, sehingga `docker compose up`, `ps`, dan eksekusi test di container belum dapat dijalankan. Konfigurasi Docker dipertahankan dari Sprint 01–02 dan harus diverifikasi pada mesin dengan Docker. Verifikasi fungsional dilakukan langsung dengan PHP 8.2.29 (Laragon), PostgreSQL 14.5, dan Node.js.
+> **Catatan verifikasi Docker:** Docker tidak terpasang pada mesin pengembangan Sprint 04, sehingga `docker compose up`, `ps`, dan eksekusi test di container belum dapat dijalankan. Konfigurasi Docker dipertahankan dari Sprint 01–03 dan harus diverifikasi pada mesin dengan Docker. Verifikasi fungsional dilakukan langsung dengan PHP 8.2.29 (Laragon), PostgreSQL 14.5, dan Node.js.
 
 ## Keamanan
 
@@ -311,6 +343,9 @@ Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCa
 - Akun nonaktif tidak dapat login.
 - Respons lupa password bersifat generik agar keberadaan akun tidak terungkap.
 - Audit log append-only dan tidak menyimpan password/token.
+- RBAC berbasis Spatie: route dijaga middleware `permission`, record dijaga policy, dan query dibatasi `DataScope`.
+- Akses lintas mitra/TUK/penugasan/akun ditolak dengan 403, termasuk melalui manipulasi ID (IDOR).
+- Role inti tidak dapat diganti nama atau dihapus; Superadmin selalu memegang seluruh permission.
 - `.env` diabaikan Git; `.env.example` hanya placeholder.
 - `SecurityHeaders` menambahkan `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan `Cross-Origin-Opener-Policy`. HSTS hanya saat production.
 

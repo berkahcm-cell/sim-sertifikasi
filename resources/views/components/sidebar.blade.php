@@ -1,5 +1,6 @@
 @php
     $currentUser = auth()->user();
+    $menuSections = $currentUser ? app(\App\Support\Rbac\MenuBuilder::class)->for($currentUser) : [];
 @endphp
 
 <aside class="app-sidebar shadow" data-bs-theme="dark">
@@ -15,40 +16,27 @@
     <div class="sidebar-wrapper">
         <nav class="mt-2" id="navigation" aria-label="Navigasi utama">
             <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false">
-                <li class="nav-header">MENU UTAMA</li>
-                <li class="nav-item">
-                    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
-                        <i class="nav-icon bi bi-speedometer2"></i>
-                        <p>Dashboard</p>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('profile.show') }}" class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" @if (request()->routeIs('profile.*')) aria-current="page" @endif>
-                        <i class="nav-icon bi bi-person-circle"></i>
-                        <p>Profil Saya</p>
-                    </a>
-                </li>
-                @if ($currentUser?->canManageUsers())
-                    <li class="nav-item">
-                        <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" @if (request()->routeIs('users.*')) aria-current="page" @endif>
-                            <i class="nav-icon bi bi-people"></i>
-                            <p>Manajemen Pengguna</p>
-                        </a>
-                    </li>
-                @endif
-
-                <li class="nav-header">MODUL APLIKASI</li>
-                @foreach (config('sim_serti.modules') as $module)
-                    @continue ($module['directory'] === 'UserManagement')
-                    <li class="nav-item">
-                        <a href="#" class="nav-link disabled" aria-disabled="true" tabindex="-1" title="Tersedia pada Sprint {{ $module['sprint'] }}">
-                            <i class="nav-icon bi {{ $module['icon'] }}"></i>
-                            <p>
-                                {{ $module['name'] }}
-                                <span class="badge rounded-pill text-bg-secondary ms-auto fw-normal">S{{ Str::before($module['sprint'], ' ') }}</span>
-                            </p>
-                        </a>
-                    </li>
+                @foreach ($menuSections as $section)
+                    <li class="nav-header">{{ $section['label'] }}</li>
+                    @foreach ($section['items'] as $item)
+                        @php
+                            $isActive = $item['active'] && request()->routeIs($item['active']);
+                        @endphp
+                        <li class="nav-item">
+                            <a href="{{ $item['url'] }}"
+                               class="nav-link {{ $isActive ? 'active' : '' }} {{ $item['disabled'] ? 'disabled' : '' }}"
+                               @if ($isActive) aria-current="page" @endif
+                               @if ($item['disabled']) aria-disabled="true" tabindex="-1" title="Modul berikutnya" @endif>
+                                <i class="nav-icon bi {{ $item['icon'] }}"></i>
+                                <p>
+                                    {{ $item['label'] }}
+                                    @if ($item['badge'])
+                                        <span class="badge rounded-pill text-bg-secondary ms-auto fw-normal">{{ $item['badge'] }}</span>
+                                    @endif
+                                </p>
+                            </a>
+                        </li>
+                    @endforeach
                 @endforeach
 
                 <li class="nav-header">SISTEM</li>
@@ -70,6 +58,6 @@
 
     <div class="sidebar-footer border-top border-light border-opacity-10 px-3 py-2 small text-white-50">
         <span class="d-block">v{{ config('sim_serti.version') }}</span>
-        <span>Sprint 03 &middot; Autentikasi</span>
+        <span>Sprint 04 &middot; RBAC</span>
     </div>
 </aside>

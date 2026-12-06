@@ -4,10 +4,13 @@ namespace App\Console\Commands;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\Rbac\PermissionCatalog;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class BootstrapSuperadminCommand extends Command
 {
@@ -21,7 +24,16 @@ class BootstrapSuperadminCommand extends Command
 
     public function handle(): int
     {
-        Role::findOrCreate(UserRole::Superadmin->value, 'web');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        foreach (PermissionCatalog::all() as $permission) {
+            Permission::findOrCreate($permission, 'web');
+        }
+
+        $superadminRole = Role::findOrCreate(UserRole::Superadmin->value, 'web');
+        $superadminRole->syncPermissions(PermissionCatalog::all());
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $name = $this->option('name') ?: $this->ask('Nama lengkap Superadmin');
         $email = $this->option('email') ?: $this->ask('Email Superadmin');

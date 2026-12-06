@@ -12,7 +12,9 @@
             ]" />
         </x-slot:breadcrumb>
         <x-slot:actions>
-            <a href="{{ route('users.edit', $user) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i> Edit Pengguna</a>
+            @can('update', $user)
+                <a href="{{ route('users.edit', $user) }}" class="btn btn-primary"><i class="bi bi-pencil me-1"></i> Edit Pengguna</a>
+            @endcan
             <a href="{{ route('users.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
         </x-slot:actions>
     </x-page-header>

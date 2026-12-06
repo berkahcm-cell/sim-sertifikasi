@@ -21,6 +21,8 @@ class UserManagementService
     {
         $role = UserRole::from($data['role']);
 
+        $this->guardRoleAssignment($actor, $role, false);
+
         return DB::transaction(function () use ($data, $actor, $role, $request): User {
             $user = User::create([
                 'name' => $data['name'],
@@ -58,6 +60,16 @@ class UserManagementService
         $role = UserRole::from($data['role']);
         $oldRole = $user->preferredRole();
         $oldValues = $this->auditValues($user);
+
+        $roleChanged = $oldRole !== $role;
+
+        if ($user->isSuperadmin() && ! $actor->isSuperadmin()) {
+            throw ValidationException::withMessages([
+                'role' => 'Akun Superadmin hanya dapat dikelola oleh Superadmin.',
+            ]);
+        }
+
+        $this->guardRoleAssignment($actor, $role, $roleChanged);
 
         if ($oldRole === UserRole::Superadmin
             && $role !== UserRole::Superadmin
@@ -147,6 +159,21 @@ class UserManagementService
         );
 
         return $user;
+    }
+
+    private function guardRoleAssignment(User $actor, UserRole $role, bool $roleChanged): void
+    {
+        if ($roleChanged && ! $actor->can('users.assign_role')) {
+            throw ValidationException::withMessages([
+                'role' => 'Anda tidak memiliki kewenangan mengubah role pengguna.',
+            ]);
+        }
+
+        if ($role === UserRole::Superadmin && ! $actor->isSuperadmin()) {
+            throw ValidationException::withMessages([
+                'role' => 'Hanya Superadmin yang boleh memberikan role Superadmin.',
+            ]);
+        }
     }
 
     public function activeSuperadminCount(?User $excluding = null): int

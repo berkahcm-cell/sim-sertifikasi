@@ -11,9 +11,11 @@
             ]" />
         </x-slot:breadcrumb>
         <x-slot:actions>
-            <a href="{{ route('users.create') }}" class="btn btn-primary">
-                <i class="bi bi-person-plus me-1"></i> Tambah Pengguna
-            </a>
+            @can('create', \App\Models\User::class)
+                <a href="{{ route('users.create') }}" class="btn btn-primary">
+                    <i class="bi bi-person-plus me-1"></i> Tambah Pengguna
+                </a>
+            @endcan
         </x-slot:actions>
     </x-page-header>
 @endsection
@@ -116,7 +118,9 @@
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
                                     <a href="{{ route('users.show', $user) }}" class="btn btn-outline-secondary" title="Detail"><i class="bi bi-eye"></i></a>
-                                    <a href="{{ route('users.edit', $user) }}" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    @can('update', $user)
+                                        <a href="{{ route('users.edit', $user) }}" class="btn btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

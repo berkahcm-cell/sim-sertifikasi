@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\UserRole;
 use App\Models\User;
-use Database\Seeders\RoleSeeder;
+use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -16,7 +16,7 @@ class DashboardTest extends TestCase
     {
         parent::setUp();
 
-        $this->seed(RoleSeeder::class);
+        $this->seed(RbacSeeder::class);
     }
 
     public function test_guest_is_redirected_to_login(): void
@@ -44,7 +44,7 @@ class DashboardTest extends TestCase
 
     public function test_dashboard_lists_module_placeholders(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withRole(UserRole::AdminLsp)->create();
 
         $response = $this->actingAs($user)->get(route('dashboard'));
 

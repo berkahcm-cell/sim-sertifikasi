@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Support\Rbac;
+
+/**
+ * Single source of truth for permission names and human readable labels.
+ *
+ * Permissions follow the `module.action` convention so the UI can group them
+ * by module without an extra database column.
+ */
+class PermissionCatalog
+{
+    /**
+     * @return array<string, array{label: string, permissions: array<string, string>}>
+     */
+    public static function groups(): array
+    {
+        return [
+            'dashboard' => [
+                'label' => 'Dashboard',
+                'permissions' => [
+                    'dashboard.view' => 'Melihat dashboard',
+                ],
+            ],
+            'users' => [
+                'label' => 'Pengguna',
+                'permissions' => [
+                    'users.view' => 'Melihat pengguna',
+                    'users.create' => 'Menambah pengguna',
+                    'users.update' => 'Mengubah pengguna',
+                    'users.delete' => 'Menghapus pengguna',
+                    'users.assign_role' => 'Memberikan atau mengubah role pengguna',
+                ],
+            ],
+            'roles' => [
+                'label' => 'Role',
+                'permissions' => [
+                    'roles.view' => 'Melihat role',
+                    'roles.create' => 'Menambah role',
+                    'roles.update' => 'Mengubah role dan permission',
+                    'roles.delete' => 'Menghapus role',
+                ],
+            ],
+            'permissions' => [
+                'label' => 'Permission',
+                'permissions' => [
+                    'permissions.view' => 'Melihat daftar permission',
+                ],
+            ],
+            'mitras' => [
+                'label' => 'Mitra',
+                'permissions' => [
+                    'mitras.view' => 'Melihat mitra',
+                    'mitras.create' => 'Menambah mitra',
+                    'mitras.update' => 'Mengubah mitra',
+                    'mitras.delete' => 'Menghapus mitra',
+                ],
+            ],
+            'tuks' => [
+                'label' => 'TUK',
+                'permissions' => [
+                    'tuks.view' => 'Melihat TUK',
+                    'tuks.create' => 'Menambah TUK',
+                    'tuks.update' => 'Mengubah TUK',
+                    'tuks.delete' => 'Menghapus TUK',
+                ],
+            ],
+            'assessors' => [
+                'label' => 'Asesor',
+                'permissions' => [
+                    'assessors.view' => 'Melihat asesor',
+                    'assessors.create' => 'Menambah asesor',
+                    'assessors.update' => 'Mengubah asesor',
+                    'assessors.delete' => 'Menghapus asesor',
+                ],
+            ],
+            'schemes' => [
+                'label' => 'Skema Sertifikasi',
+                'permissions' => [
+                    'schemes.view' => 'Melihat skema',
+                    'schemes.create' => 'Menambah skema',
+                    'schemes.update' => 'Mengubah skema',
+                    'schemes.delete' => 'Menghapus skema',
+                ],
+            ],
+            'applicants' => [
+                'label' => 'Asesi / Peserta',
+                'permissions' => [
+                    'applicants.view' => 'Melihat data asesi',
+                    'applicants.create' => 'Menambah data asesi',
+                    'applicants.update' => 'Mengubah data asesi',
+                ],
+            ],
+            'registrations' => [
+                'label' => 'Pendaftaran',
+                'permissions' => [
+                    'registrations.view' => 'Melihat pendaftaran',
+                    'registrations.create' => 'Membuat pendaftaran',
+                    'registrations.update' => 'Mengubah pendaftaran',
+                    'registrations.verify' => 'Memverifikasi pendaftaran',
+                ],
+            ],
+            'schedules' => [
+                'label' => 'Jadwal',
+                'permissions' => [
+                    'schedules.view' => 'Melihat jadwal',
+                    'schedules.create' => 'Membuat jadwal',
+                    'schedules.update' => 'Mengubah jadwal',
+                ],
+            ],
+            'assessments' => [
+                'label' => 'Asesmen',
+                'permissions' => [
+                    'assessments.view' => 'Melihat asesmen',
+                    'assessments.manage' => 'Mengelola pelaksanaan asesmen',
+                ],
+            ],
+            'assessment_results' => [
+                'label' => 'Hasil Asesmen',
+                'permissions' => [
+                    'assessment_results.view' => 'Melihat hasil asesmen',
+                    'assessment_results.submit' => 'Mengirim hasil asesmen',
+                ],
+            ],
+            'certification_decisions' => [
+                'label' => 'Keputusan Sertifikasi',
+                'permissions' => [
+                    'certification_decisions.view' => 'Melihat keputusan sertifikasi',
+                    'certification_decisions.manage' => 'Mengelola keputusan sertifikasi',
+                ],
+            ],
+            'certificates' => [
+                'label' => 'Sertifikat',
+                'permissions' => [
+                    'certificates.view' => 'Melihat sertifikat',
+                    'certificates.issue' => 'Menerbitkan sertifikat',
+                    'certificates.revoke' => 'Mencabut sertifikat',
+                ],
+            ],
+            'reports' => [
+                'label' => 'Laporan',
+                'permissions' => [
+                    'reports.view' => 'Melihat laporan',
+                    'reports.export' => 'Mengekspor laporan',
+                ],
+            ],
+            'settings' => [
+                'label' => 'Pengaturan Sistem',
+                'permissions' => [
+                    'settings.view' => 'Melihat pengaturan',
+                    'settings.update' => 'Mengubah pengaturan',
+                ],
+            ],
+            'audit_logs' => [
+                'label' => 'Audit Log',
+                'permissions' => [
+                    'audit_logs.view' => 'Melihat audit log',
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function all(): array
+    {
+        $permissions = [];
+
+        foreach (self::groups() as $group) {
+            foreach (array_keys($group['permissions']) as $permission) {
+                $permissions[] = $permission;
+            }
+        }
+
+        return $permissions;
+    }
+
+    public static function groupFor(string $permission): string
+    {
+        return explode('.', $permission)[0];
+    }
+
+    public static function labelFor(string $permission): string
+    {
+        foreach (self::groups() as $group) {
+            if (isset($group['permissions'][$permission])) {
+                return $group['permissions'][$permission];
+            }
+        }
+
+        return $permission;
+    }
+
+    public static function moduleLabel(string $module): string
+    {
+        return self::groups()[$module]['label'] ?? ucfirst(str_replace('_', ' ', $module));
+    }
+}

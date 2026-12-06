@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint03'),
+    'version' => env('APP_VERSION', '1.0.0-sprint04'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 

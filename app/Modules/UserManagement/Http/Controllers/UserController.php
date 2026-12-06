@@ -12,6 +12,7 @@ use App\Modules\UserManagement\Services\UserManagementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -74,6 +75,8 @@ class UserController extends Controller
 
     public function show(Request $request, User $user): View
     {
+        Gate::authorize('view', $user);
+
         return view('users.show', [
             'user' => $user->load(['roles', 'mitra', 'tuk', 'assessor', 'applicant']),
             'loginLogs' => $user->loginLogs()->latest('created_at')->limit(10)->get(),
@@ -84,6 +87,8 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
+        Gate::authorize('update', $user);
+
         return view('users.edit', array_merge(
             $this->formData(),
             ['user' => $user->load(['roles', 'mitra', 'tuk'])],
@@ -103,6 +108,8 @@ class UserController extends Controller
 
     public function photo(Request $request, User $user): StreamedResponse
     {
+        Gate::authorize('view', $user);
+
         abort_if(blank($user->photo_path), 404);
 
         $disk = Storage::disk('local');
@@ -117,6 +124,8 @@ class UserController extends Controller
 
     public function updateStatus(Request $request, User $user): RedirectResponse
     {
+        Gate::authorize('updateStatus', $user);
+
         $validated = $request->validate([
             'is_active' => ['required', 'boolean'],
         ]);

@@ -3,6 +3,7 @@
 namespace App\Modules\UserManagement\Http\Requests;
 
 use App\Enums\UserRole;
+use App\Models\User;
 use App\Modules\TUKManagement\Models\Tuk;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -12,7 +13,7 @@ class StoreUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->canManageUsers() ?? false;
+        return $this->user()?->can('create', User::class) ?? false;
     }
 
     /**
@@ -77,6 +78,16 @@ class StoreUserRequest extends FormRequest
 
                 if ($role->requiresTuk() && ! $this->filled('tuk_id')) {
                     $validator->errors()->add('tuk_id', 'Role Admin TUK wajib dihubungkan dengan TUK.');
+                }
+
+                $actor = $this->user();
+
+                if (! $actor?->can('users.assign_role')) {
+                    $validator->errors()->add('role', 'Anda tidak memiliki kewenangan memberikan role.');
+                }
+
+                if ($role === UserRole::Superadmin && ! $actor?->isSuperadmin()) {
+                    $validator->errors()->add('role', 'Hanya Superadmin yang boleh memberikan role Superadmin.');
                 }
 
                 if ($this->filled('tuk_id') && $this->filled('mitra_id')) {

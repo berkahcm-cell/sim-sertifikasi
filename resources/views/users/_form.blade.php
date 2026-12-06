@@ -40,6 +40,7 @@
         <select class="form-select @error('role') is-invalid @enderror" id="role" name="role" required data-role-select>
             <option value="">Pilih role</option>
             @foreach ($roles as $role)
+                @continue ($role === \App\Enums\UserRole::Superadmin && ! auth()->user()?->isSuperadmin())
                 <option value="{{ $role->value }}" data-requires-mitra="{{ $role->requiresMitra() ? '1' : '0' }}"
                         data-requires-tuk="{{ $role->requiresTuk() ? '1' : '0' }}"
                         @selected($selectedRole === $role->value)>{{ $role->label() }}</option>
