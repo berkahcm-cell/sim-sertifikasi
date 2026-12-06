@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SIM-SERTI KOMSINDO">
+    <rect width="64" height="64" rx="14" fill="#1d4ed8"/>
+    <path d="M32 11l17 6v13c0 11-7 19-17 23-10-4-17-12-17-23V17l17-6z" fill="#ffffff" opacity=".18"/>
+    <path d="M32 14l14 5v11c0 9-5.7 15.8-14 19.4C23.7 45.8 18 39 18 30V19l14-5z" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 31.5l5.5 5.5L41 25.5" fill="none" stroke="#93c5fd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

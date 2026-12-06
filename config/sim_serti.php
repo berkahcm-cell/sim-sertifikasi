@@ -1,0 +1,45 @@
+<?php
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | SIM-SERTI KOMSINDO application metadata
+    |--------------------------------------------------------------------------
+    |
+    | Values that describe the product but do not belong to Laravel's core
+    | configuration live here so they can be reused by views and services.
+    |
+    */
+
+    'version' => env('APP_VERSION', '1.0.0-sprint01'),
+
+    'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
+
+    'currency' => env('APP_CURRENCY', 'IDR'),
+
+    'module_namespace' => 'App\\Modules',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Module roadmap
+    |--------------------------------------------------------------------------
+    |
+    | Sprint 01 only registers the module boundaries. Business behaviour is
+    | intentionally deferred to the sprint listed next to each module.
+    |
+    */
+
+    'modules' => [
+        ['name' => 'User Management', 'directory' => 'UserManagement', 'icon' => 'bi-people', 'sprint' => '03 - 04'],
+        ['name' => 'Partner Management', 'directory' => 'PartnerManagement', 'icon' => 'bi-building', 'sprint' => '06'],
+        ['name' => 'TUK Management', 'directory' => 'TUKManagement', 'icon' => 'bi-geo-alt', 'sprint' => '07'],
+        ['name' => 'Scheme Management', 'directory' => 'SchemeManagement', 'icon' => 'bi-journal-check', 'sprint' => '09 - 10'],
+        ['name' => 'Applicant Management', 'directory' => 'ApplicantManagement', 'icon' => 'bi-person-vcard', 'sprint' => '11'],
+        ['name' => 'Registration', 'directory' => 'Registration', 'icon' => 'bi-clipboard-plus', 'sprint' => '11 - 14'],
+        ['name' => 'Assessment', 'directory' => 'Assessment', 'icon' => 'bi-clipboard2-check', 'sprint' => '17 - 18'],
+        ['name' => 'Scheduling', 'directory' => 'Scheduling', 'icon' => 'bi-calendar3', 'sprint' => '15 - 16'],
+        ['name' => 'Certification', 'directory' => 'Certification', 'icon' => 'bi-award', 'sprint' => '19 - 20'],
+        ['name' => 'Reporting', 'directory' => 'Reporting', 'icon' => 'bi-bar-chart-line', 'sprint' => '22'],
+        ['name' => 'Notification', 'directory' => 'Notification', 'icon' => 'bi-bell', 'sprint' => '21'],
+    ],
+];

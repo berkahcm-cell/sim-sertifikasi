@@ -1,0 +1,187 @@
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+@import 'admin-lte/dist/css/adminlte.css';
+
+:root {
+    --sim-primary: #1d4ed8;
+    --sim-primary-dark: #1e3a8a;
+    --sim-primary-soft: #e8f0ff;
+    --sim-surface: #f4f7fb;
+    --sim-text-muted: #5f6b7a;
+    --sim-border: #e2e8f0;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    color: #1f2937;
+}
+
+.app-sidebar {
+    background: linear-gradient(180deg, var(--sim-primary-dark) 0%, #172554 100%) !important;
+}
+
+.app-sidebar .sidebar-brand {
+    border-bottom: 1px solid rgb(255 255 255 / 12%);
+}
+
+.app-sidebar .brand-link,
+.app-sidebar .brand-text,
+.app-sidebar .nav-link,
+.app-sidebar .nav-header {
+    color: #eef4ff !important;
+}
+
+.app-sidebar .brand-text {
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.app-sidebar .nav-header {
+    color: #93b4f5 !important;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+}
+
+.app-sidebar .nav-link {
+    border-radius: 0.5rem;
+    margin: 0.12rem 0.6rem;
+    padding: 0.6rem 0.8rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-sidebar .nav-link:hover,
+.app-sidebar .nav-link.active {
+    background-color: rgb(255 255 255 / 14%) !important;
+    color: #ffffff !important;
+}
+
+.app-sidebar .nav-link.disabled {
+    color: #9fb3d9 !important;
+    opacity: 0.85;
+}
+
+.app-sidebar .nav-icon {
+    width: 1.35rem;
+}
+
+.app-header {
+    border-bottom: 1px solid var(--sim-border);
+    box-shadow: 0 1px 10px rgb(15 23 42 / 4%);
+}
+
+.app-content-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--sim-border);
+}
+
+.sim-page-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.sim-breadcrumb .breadcrumb {
+    margin-bottom: 0;
+    font-size: 0.82rem;
+}
+
+.sim-stat-card {
+    border: 1px solid var(--sim-border);
+    border-radius: 0.85rem;
+    box-shadow: 0 6px 24px rgb(15 23 42 / 5%);
+    height: 100%;
+}
+
+.sim-stat-card .sim-stat-icon {
+    align-items: center;
+    border-radius: 0.75rem;
+    display: inline-flex;
+    font-size: 1.4rem;
+    height: 2.8rem;
+    justify-content: center;
+    width: 2.8rem;
+}
+
+.sim-stat-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.sim-stat-label {
+    color: var(--sim-text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.sim-card {
+    border: 1px solid var(--sim-border);
+    border-radius: 0.85rem;
+    box-shadow: 0 6px 24px rgb(15 23 42 / 5%);
+}
+
+.sim-card .card-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--sim-border);
+    font-weight: 700;
+}
+
+.sim-module-item {
+    border: 1px solid var(--sim-border);
+    border-radius: 0.65rem;
+    padding: 0.85rem 1rem;
+}
+
+.sim-badge-soft {
+    background-color: var(--sim-primary-soft);
+    color: var(--sim-primary);
+    font-weight: 600;
+}
+
+.text-sim-primary {
+    color: var(--sim-primary) !important;
+}
+
+.sim-footer {
+    background-color: #ffffff;
+    border-top: 1px solid var(--sim-border);
+    color: var(--sim-text-muted);
+    font-size: 0.82rem;
+}
+
+.sim-hero {
+    background:
+        radial-gradient(circle at 82% 15%, rgb(96 165 250 / 28%), transparent 32%),
+        radial-gradient(circle at 8% 88%, rgb(59 130 246 / 22%), transparent 34%),
+        linear-gradient(135deg, #0f2a6b 0%, #1d4ed8 58%, #2563eb 100%);
+    color: #ffffff;
+}
+
+.sim-hero-card {
+    background: rgb(255 255 255 / 12%);
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 1rem;
+    backdrop-filter: blur(8px);
+}
+
+.sim-login-note {
+    background-color: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 0.75rem;
+}
+
+@media (max-width: 991.98px) {
+    .sim-page-title {
+        font-size: 1.15rem;
+    }
+}
+
+@media print {
+    .app-header,
+    .app-sidebar,
+    .app-footer,
+    .sim-breadcrumb {
+        display: none !important;
+    }
+}
