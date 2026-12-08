@@ -34,15 +34,16 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('SIM-SERTI KOMSINDO')
             ->assertSee('Sistem Informasi Manajemen Sertifikasi Kompetensi')
-            ->assertSee('Selamat datang, Pengguna Dashboard')
-            ->assertSee('Admin LSP')
+            ->assertSee('Dashboard Admin LSP')
+            ->assertSee('Pendaftaran Baru')
+            ->assertSee('Periode')
+            ->assertSee('Navigasi Cepat')
             ->assertSee('layout-fixed', false)
             ->assertSee('app-sidebar', false)
-            ->assertSee('Dashboard')
             ->assertSee(route('health'));
     }
 
-    public function test_dashboard_lists_module_placeholders(): void
+    public function test_dashboard_renders_empty_states_when_source_data_is_missing(): void
     {
         $user = User::factory()->withRole(UserRole::AdminLsp)->create();
 
@@ -50,16 +51,7 @@ class DashboardTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('User Management')
-            ->assertSee('Partner Management')
-            ->assertSee('TUK Management')
-            ->assertSee('Scheme Management')
-            ->assertSee('Applicant Management')
-            ->assertSee('Registration')
-            ->assertSee('Assessment')
-            ->assertSee('Scheduling')
-            ->assertSee('Certification')
-            ->assertSee('Reporting')
-            ->assertSee('Notification');
+            ->assertSee('Data belum tersedia')
+            ->assertSee('Belum ada hasil asesmen pada periode ini.');
     }
 }

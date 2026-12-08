@@ -2,8 +2,8 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 04 — Role-Based Access Control (RBAC).**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, dan Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission.
+> **Status saat ini: Sprint 05 — Dashboard Multi-Role.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, dan Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, dan Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role.
 
 ## Ringkasan Teknologi
 
@@ -21,7 +21,20 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 | Locale | `id` |
 | Mata uang | `IDR` |
 
-## Fitur Sprint 04
+## Fitur Sprint 05
+
+- Tujuh dashboard role: `superadmin`, `admin_lsp`, `direktur`, `admin_mitra`, `admin_tuk`, `asesor`, dan `asesi`.
+- `/dashboard` menjadi pintu masuk tunggal yang memilih dashboard sesuai role; route `/dashboard/{role}` dilindungi middleware `role`.
+- KPI, grafik, dan tabel dihitung dari PostgreSQL dengan SQL agregasi; tanpa angka hardcoded.
+- Filter tanggal: hari ini, 7 hari, 30 hari, bulan ini, tahun ini, dan rentang khusus tervalidasi (`Asia/Jakarta`).
+- Grafik Chart.js: tren pendaftaran/asesmen/sertifikat, distribusi status, hasil K/BK, produktivitas mitra/TUK, dan rekomendasi asesor.
+- Tabel aktivitas terbaru, jadwal terdekat, peserta, asesor, keputusan, sertifikat, dan progres sertifikasi asesi.
+- Navigasi cepat berbasis permission; item tanpa route tampil nonaktif “Modul berikutnya”.
+- Isolasi data: Admin Mitra (`mitra_id`), Admin TUK (`tuk_id`), Asesor (penugasan), dan Asesi (akun pribadi).
+- Cache dashboard per role + scope + rentang dengan invalidasi otomatis saat data sumber berubah.
+- Empty state “Data belum tersedia” tanpa membuat tabel duplikat.
+
+### Fitur Sprint 04 yang Dipertahankan
 
 - Tujuh role inti dengan guard `web`: `superadmin`, `admin_lsp`, `direktur`, `admin_mitra`, `admin_tuk`, `asesor`, dan `asesi`.
 - 51 permission dengan pola `module.action`, dikelola melalui `PermissionCatalog`.
@@ -53,6 +66,10 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 
 Dokumentasi:
 
+- [Laporan Sprint 05](docs/sprint-reports/sprint-05-report.md)
+- [Arsitektur Dashboard](docs/dashboard/dashboard-architecture.md)
+- [Spesifikasi Dashboard per Role](docs/dashboard/dashboard-role-specification.md)
+- [Kamus Data Dashboard](docs/dashboard/dashboard-data-dictionary.md)
 - [Laporan Sprint 04](docs/sprint-reports/sprint-04-report.md)
 - [Arsitektur RBAC](docs/security/rbac-architecture.md)
 - [Matriks Role & Permission](docs/security/role-permission-matrix.md)
@@ -203,7 +220,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint04` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint05` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |
@@ -217,6 +234,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `QUEUE_CONNECTION` | `database` | Antrean disimpan di PostgreSQL |
 | `MAIL_MAILER` | `log` | Gunakan `smtp` di production |
 | `LOGIN_LOG_RETENTION_DAYS` | `180` | Retensi riwayat login |
+| `DASHBOARD_CACHE_TTL` | `300` | TTL cache dashboard (detik) |
 
 ### Konfigurasi SMTP produksi
 
@@ -245,7 +263,14 @@ MAIL_FROM_NAME="${APP_NAME}"
 | POST | `/forgot-password` | `password.email` | Kirim tautan reset |
 | GET | `/reset-password/{token}` | `password.reset` | Form reset password |
 | POST | `/reset-password` | `password.store` | Simpan password baru |
-| GET | `/dashboard` | `dashboard` | Dashboard AdminLTE (auth + `dashboard.view`) |
+| GET | `/dashboard` | `dashboard` | Dashboard sesuai role (auth + `dashboard.view`) |
+| GET | `/dashboard/superadmin` | `dashboard.superadmin` | Dashboard Superadmin (`role:superadmin`) |
+| GET | `/dashboard/admin-lsp` | `dashboard.admin-lsp` | Dashboard Admin LSP (`role:admin_lsp`) |
+| GET | `/dashboard/direktur` | `dashboard.direktur` | Dashboard Direktur (`role:direktur`) |
+| GET | `/dashboard/admin-mitra` | `dashboard.admin-mitra` | Dashboard Admin Mitra (`role:admin_mitra`) |
+| GET | `/dashboard/admin-tuk` | `dashboard.admin-tuk` | Dashboard Admin TUK (`role:admin_tuk`) |
+| GET | `/dashboard/asesor` | `dashboard.asesor` | Dashboard Asesor (`role:asesor`) |
+| GET | `/dashboard/asesi` | `dashboard.asesi` | Dashboard Asesi (`role:asesi`) |
 | GET | `/profile` | `profile.show` | Profil pengguna (auth) |
 | GET | `/profile/edit` | `profile.edit` | Form ubah profil (auth) |
 | PUT | `/profile` | `profile.update` | Simpan profil (auth) |
@@ -280,9 +305,11 @@ MAIL_FROM_NAME="${APP_NAME}"
 app/
   Console/Commands/          # bootstrap-superadmin, prune-login-logs
   Enums/                     # UserRole, LoginStatus, enum domain
-  Http/Controllers/          # Dashboard, Home, Health
+  Http/Controllers/          # Home, Health, Dashboard dispatch
+  Http/Controllers/Dashboard/ # Tujuh controller dashboard role
   Models/                    # User, AuditLog, SystemSetting, FileAttachment
   Policies/                  # User, Mitra, TUK, Registration, Assessment, dll.
+  Services/Dashboard/        # DateRange, DashboardCache, tujuh service role
   Support/Rbac/              # PermissionCatalog, RolePermissionMatrix, DataScope, MenuBuilder
   Modules/UserManagement/
     Http/Controllers/        # Auth, Profile, User, Role, Permission
@@ -297,10 +324,11 @@ database/
   seeders/                   # Role, Permission, RolePermission, Rbac, SystemSetting, DevelopmentData
 docs/
   sprint-reports/
+  dashboard/
   security/
   user-guide/
   database/
-resources/views/             # auth, profile, users, roles, permissions, dashboard, components
+resources/views/             # auth, profile, users, roles, permissions, dashboards, components
 tests/Feature/               # Auth, Database, Dashboard, Health, Home, Rbac
 ```
 
@@ -320,16 +348,16 @@ docker compose exec app php artisan test
 
 Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCase.php` mematikan Vite agar test tidak bergantung pada build frontend.
 
-**Hasil verifikasi Sprint 04 (lokal):**
+**Hasil verifikasi Sprint 05 (lokal):**
 
-- `php artisan test`: **114 passed, 486 assertions**.
-- `vendor/bin/pint --test`: passed.
-- `npm run build`: berhasil.
+- `php artisan test`: **128 passed, 540 assertions**.
+- `vendor/bin/pint` pada file Sprint 05: berhasil.
+- `npm run build`: berhasil; chunk `dashboard-charts` dihasilkan.
 - `php artisan db:seed --class=RbacSeeder --force`: berhasil; 7 role, 51 permission, tanpa duplikasi.
-- `php artisan route:list --except-vendor`: 34 route terdaftar.
+- `php artisan route:list --except-vendor`: 41 route terdaftar, termasuk 8 route dashboard.
 - Tidak memakai `migrate:fresh`.
 
-> **Catatan verifikasi Docker:** Docker tidak terpasang pada mesin pengembangan Sprint 04, sehingga `docker compose up`, `ps`, dan eksekusi test di container belum dapat dijalankan. Konfigurasi Docker dipertahankan dari Sprint 01–03 dan harus diverifikasi pada mesin dengan Docker. Verifikasi fungsional dilakukan langsung dengan PHP 8.2.29 (Laragon), PostgreSQL 14.5, dan Node.js.
+> **Catatan verifikasi Docker:** Docker tidak terpasang pada mesin pengembangan Sprint 05, sehingga `docker compose up`, `ps`, dan eksekusi test di container belum dapat dijalankan. Konfigurasi Docker dipertahankan dari Sprint 01–04 dan harus diverifikasi pada mesin dengan Docker. Verifikasi fungsional dilakukan langsung dengan PHP 8.2.29 (Laragon), PostgreSQL 14.5, dan Node.js.
 
 ## Keamanan
 
@@ -344,7 +372,9 @@ Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCa
 - Respons lupa password bersifat generik agar keberadaan akun tidak terungkap.
 - Audit log append-only dan tidak menyimpan password/token.
 - RBAC berbasis Spatie: route dijaga middleware `permission`, record dijaga policy, dan query dibatasi `DataScope`.
-- Akses lintas mitra/TUK/penugasan/akun ditolak dengan 403, termasuk melalui manipulasi ID (IDOR).
+- Dashboard memakai `DataScope` yang sama; filter tanggal tidak dapat memperluas cakupan data.
+- Cache dashboard memakai key berisi role, scope tenant, rentang, dan versi data; perubahan sumber meminvalidasi cache.
+- Akses lintas mitra/TUK/penugasan/akun ditolak dengan 403, termasuk melalui manipulasi ID (IDOR) dan URL dashboard role lain.
 - Role inti tidak dapat diganti nama atau dihapus; Superadmin selalu memegang seluruh permission.
 - `.env` diabaikan Git; `.env.example` hanya placeholder.
 - `SecurityHeaders` menambahkan `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan `Cross-Origin-Opener-Policy`. HSTS hanya saat production.

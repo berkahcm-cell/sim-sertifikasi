@@ -11,11 +11,13 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint04'),
+    'version' => env('APP_VERSION', '1.0.0-sprint05'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
     'currency' => env('APP_CURRENCY', 'IDR'),
+
+    'dashboard_cache_ttl' => (int) env('DASHBOARD_CACHE_TTL', 300),
 
     /*
     |--------------------------------------------------------------------------

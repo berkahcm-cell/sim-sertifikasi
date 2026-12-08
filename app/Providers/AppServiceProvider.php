@@ -5,11 +5,22 @@ namespace App\Providers;
 use App\Models\User;
 use App\Modules\ApplicantManagement\Models\Applicant;
 use App\Modules\Assessment\Models\Assessment;
+use App\Modules\Assessment\Models\AssessmentResult;
+use App\Modules\Assessment\Models\AssessorRecommendation;
 use App\Modules\Certification\Models\Certificate;
+use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\PartnerManagement\Models\Mitra;
+use App\Modules\Registration\Models\Apl01Document;
+use App\Modules\Registration\Models\Apl01Form;
+use App\Modules\Registration\Models\Apl02Form;
+use App\Modules\Registration\Models\DocumentVerification;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
+use App\Modules\Scheduling\Models\ScheduleApplicant;
+use App\Modules\Scheduling\Models\ScheduleAssessor;
+use App\Modules\SchemeManagement\Models\Scheme;
 use App\Modules\TUKManagement\Models\Tuk;
+use App\Modules\UserManagement\Models\Assessor;
 use App\Policies\ApplicantPolicy;
 use App\Policies\AssessmentPolicy;
 use App\Policies\AssessmentSchedulePolicy;
@@ -18,6 +29,7 @@ use App\Policies\MitraPolicy;
 use App\Policies\RegistrationPolicy;
 use App\Policies\TukPolicy;
 use App\Policies\UserPolicy;
+use App\Services\Dashboard\DashboardCache;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -49,5 +61,41 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);
         Gate::policy(Certificate::class, CertificatePolicy::class);
         Gate::policy(Applicant::class, ApplicantPolicy::class);
+
+        $this->registerDashboardCacheInvalidation();
+    }
+
+    /**
+     * Bump the dashboard cache version whenever a dashboard source model is
+     * written. This keeps role-scoped statistics fresh without shared keys.
+     */
+    private function registerDashboardCacheInvalidation(): void
+    {
+        $models = [
+            User::class,
+            Mitra::class,
+            Tuk::class,
+            Scheme::class,
+            Assessor::class,
+            Applicant::class,
+            Registration::class,
+            Apl01Form::class,
+            Apl01Document::class,
+            DocumentVerification::class,
+            Apl02Form::class,
+            AssessmentSchedule::class,
+            ScheduleApplicant::class,
+            ScheduleAssessor::class,
+            Assessment::class,
+            AssessmentResult::class,
+            AssessorRecommendation::class,
+            CertificationDecision::class,
+            Certificate::class,
+        ];
+
+        foreach ($models as $model) {
+            $model::saved(static fn () => app(DashboardCache::class)->touch());
+            $model::deleted(static fn () => app(DashboardCache::class)->touch());
+        }
     }
 }

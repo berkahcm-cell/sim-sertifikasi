@@ -4,9 +4,9 @@ namespace App\Modules\TUKManagement\Models;
 
 use App\Enums\EntityStatus;
 use App\Models\User;
-use App\Modules\Assessment\Models\AssessmentSchedule;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Registration;
+use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\UserManagement\Models\Assessor;
 use App\Support\Models\ModuleModel;
 use Illuminate\Database\Eloquent\Builder;
