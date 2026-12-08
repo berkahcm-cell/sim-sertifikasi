@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\EntityStatus;
+use App\Enums\MitraStatus;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\SchemeManagement\Models\AssessmentInstrument;
 use App\Modules\SchemeManagement\Models\CompetencyElement;
@@ -34,7 +35,8 @@ class DevelopmentDataSeeder extends Seeder
                 'province' => 'DKI Jakarta',
                 'postal_code' => '10110',
                 'contact_person' => 'Kontak Demo Satu',
-                'status' => EntityStatus::Active,
+                'institution_type' => 'PT',
+                'status' => MitraStatus::Active,
                 'cooperation_started_at' => now()->subYear()->toDateString(),
                 'notes' => 'DATA PENGEMBANGAN - bukan data nyata.',
                 'is_active' => true,
@@ -53,7 +55,8 @@ class DevelopmentDataSeeder extends Seeder
                 'province' => 'Jawa Barat',
                 'postal_code' => '40111',
                 'contact_person' => 'Kontak Demo Dua',
-                'status' => EntityStatus::Active,
+                'institution_type' => 'PT',
+                'status' => MitraStatus::Active,
                 'cooperation_started_at' => now()->subMonths(8)->toDateString(),
                 'notes' => 'DATA PENGEMBANGAN - bukan data nyata.',
                 'is_active' => true,

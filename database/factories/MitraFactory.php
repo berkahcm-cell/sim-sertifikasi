@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\EntityStatus;
+use App\Enums\MitraStatus;
 use App\Modules\PartnerManagement\Models\Mitra;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -27,7 +27,8 @@ class MitraFactory extends Factory
             'postal_code' => fake()->postcode(),
             'contact_person' => fake()->name(),
             'contact_phone' => fake()->phoneNumber(),
-            'status' => EntityStatus::Active,
+            'institution_type' => 'PT',
+            'status' => MitraStatus::Active,
             'cooperation_started_at' => now()->subYear()->toDateString(),
             'is_active' => true,
         ];

@@ -54,6 +54,11 @@ class PermissionCatalog
                     'mitras.create' => 'Menambah mitra',
                     'mitras.update' => 'Mengubah mitra',
                     'mitras.delete' => 'Menghapus mitra',
+                    'mitras.activate' => 'Mengaktifkan mitra',
+                    'mitras.suspend' => 'Menangguhkan mitra',
+                    'mitras.archive' => 'Menonaktifkan atau mengarsipkan mitra',
+                    'mitras.manage_documents' => 'Mengelola dokumen mitra',
+                    'mitras.manage_admin_users' => 'Mengelola akun Admin Mitra',
                 ],
             ],
             'tuks' => [

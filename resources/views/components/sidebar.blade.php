@@ -58,6 +58,6 @@
 
     <div class="sidebar-footer border-top border-light border-opacity-10 px-3 py-2 small text-white-50">
         <span class="d-block">v{{ config('sim_serti.version') }}</span>
-        <span>Sprint 05 &middot; Dashboard</span>
+        <span>Sprint 06 &middot; Manajemen Mitra</span>
     </div>
 </aside>

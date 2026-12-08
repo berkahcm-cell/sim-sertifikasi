@@ -11,13 +11,39 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint05'),
+    'version' => env('APP_VERSION', '1.0.0-sprint06'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
     'currency' => env('APP_CURRENCY', 'IDR'),
 
     'dashboard_cache_ttl' => (int) env('DASHBOARD_CACHE_TTL', 300),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mitra management
+    |--------------------------------------------------------------------------
+    |
+    | Documents are always stored on the private "local" disk. The upload
+    | rules below are enforced by the document request and are intentionally
+    | configurable so operations can tighten them without code changes.
+    |
+    */
+
+    'mitra_institution_types' => [
+        'PT' => 'Perseroan Terbatas (PT)',
+        'CV' => 'Commanditaire Vennootschap (CV)',
+        'Yayasan' => 'Yayasan',
+        'Koperasi' => 'Koperasi',
+        'Perkumpulan' => 'Perkumpulan',
+        'Institusi Pendidikan' => 'Institusi Pendidikan',
+        'Lembaga Pemerintah' => 'Lembaga Pemerintah',
+        'Lainnya' => 'Lainnya',
+    ],
+
+    'mitra_document_max_kb' => (int) env('MITRA_DOCUMENT_MAX_KB', 5120),
+
+    'mitra_document_mimes' => env('MITRA_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
 
     /*
     |--------------------------------------------------------------------------

@@ -38,7 +38,7 @@ class MenuBuilder
             [
                 'label' => 'OPERASIONAL',
                 'items' => [
-                    $this->item($this->label($role, ['admin_mitra' => 'Profil Mitra Saya', 'direktur' => 'Data Mitra'], 'Mitra'), 'bi-building', null, 'mitras.view'),
+                    $this->item($this->label($role, ['admin_mitra' => 'Profil Mitra Saya', 'direktur' => 'Data Mitra'], 'Mitra'), 'bi-building', 'mitras.index', 'mitras.view', 'mitras.*'),
                     $this->item($this->label($role, ['admin_tuk' => 'Profil TUK Saya'], 'TUK'), 'bi-geo-alt', null, 'tuks.view'),
                     $this->item('Asesor', 'bi-person-badge', null, 'assessors.view'),
                     $this->item('Skema Sertifikasi', 'bi-journal-check', null, 'schemes.view'),

@@ -19,6 +19,16 @@ enum DocumentStatus: string
         };
     }
 
+    public function badgeClass(): string
+    {
+        return match ($this) {
+            self::Pending => 'warning',
+            self::Valid => 'success',
+            self::Invalid => 'danger',
+            self::NeedsRevision => 'info',
+        };
+    }
+
     /** @return list<string> */
     public static function values(): array
     {

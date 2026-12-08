@@ -24,6 +24,8 @@ class RolePermissionMatrix
                 'users.view', 'users.create', 'users.update', 'users.assign_role',
                 'roles.view', 'permissions.view',
                 'mitras.view', 'mitras.create', 'mitras.update',
+                'mitras.activate', 'mitras.suspend', 'mitras.archive',
+                'mitras.manage_documents', 'mitras.manage_admin_users',
                 'tuks.view', 'tuks.create', 'tuks.update',
                 'assessors.view', 'assessors.create', 'assessors.update',
                 'schemes.view', 'schemes.create', 'schemes.update',

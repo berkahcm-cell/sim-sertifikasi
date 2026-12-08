@@ -2,8 +2,8 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 05 — Dashboard Multi-Role.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, dan Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, dan Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role.
+> **Status saat ini: Sprint 06 — Manajemen Mitra LSP.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra.
 
 ## Ringkasan Teknologi
 
@@ -21,7 +21,20 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 | Locale | `id` |
 | Mata uang | `IDR` |
 
-## Fitur Sprint 05
+## Fitur Sprint 06 — Manajemen Mitra
+
+- CRUD mitra dengan pencarian nama/kode/email/legalitas/PIC, filter status dan jenis lembaga, sorting tervalidasi, pagination, badge status, dan empty state.
+- Data kelembagaan, alamat lengkap, kontak/PIC, pimpinan, legalitas, dan periode kerja sama.
+- Kode mitra unik dengan pembuatan otomatis bila dikosongkan.
+- Status `draft`, `menunggu_verifikasi`, `aktif`, `ditangguhkan`, `nonaktif`, `ditolak` dengan transisi terkontrol; alasan wajib untuk penangguhan, penolakan, dan penonaktifan.
+- Dokumen legalitas/kerja sama pada penyimpanan privat (`storage/app/private`) dengan validasi MIME/ekstensi/ukuran, path acak, unduhan terotorisasi, verifikasi, dan audit.
+- Relasi satu mitra satu TUK ditegakkan service dan unique constraint `tuks.mitra_id`; mitra boleh belum memiliki TUK.
+- Akun Admin Mitra dengan role RBAC, password acak, tautan reset/aktivasi via email, serta aktivasi/nonaktivasi akun.
+- Admin Mitra hanya dapat melihat mitra, dokumen, dan riwayat miliknya; tidak dapat mengubah data, status, dokumen, atau akun.
+- Riwayat aktivitas mitra berbasis `audit_logs` append-only.
+- 56 permission (51 Sprint 04 + 5 permission mitra) dan Policy `MitraPolicy` yang memeriksa permission, role LSP, serta DataScope.
+
+### Fitur Sprint 05 yang Dipertahankan
 
 - Tujuh dashboard role: `superadmin`, `admin_lsp`, `direktur`, `admin_mitra`, `admin_tuk`, `asesor`, dan `asesi`.
 - `/dashboard` menjadi pintu masuk tunggal yang memilih dashboard sesuai role; route `/dashboard/{role}` dilindungi middleware `role`.
@@ -37,7 +50,7 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 ### Fitur Sprint 04 yang Dipertahankan
 
 - Tujuh role inti dengan guard `web`: `superadmin`, `admin_lsp`, `direktur`, `admin_mitra`, `admin_tuk`, `asesor`, dan `asesi`.
-- 51 permission dengan pola `module.action`, dikelola melalui `PermissionCatalog`.
+- 56 permission dengan pola `module.action`, dikelola melalui `PermissionCatalog`.
 - Halaman pengelolaan role dan permission:
   - `/roles` — daftar role, jumlah permission, dan jumlah pengguna;
   - `/roles/{role}` — detail role dan daftar pengguna;
@@ -66,6 +79,10 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 
 Dokumentasi:
 
+- [Laporan Sprint 06](docs/sprint-reports/sprint-06-report.md)
+- [Panduan Manajemen Mitra](docs/mitras/mitra-management.md)
+- [Kamus Data Mitra](docs/mitras/mitra-data-dictionary.md)
+- [Alur Status Mitra](docs/mitras/mitra-status-workflow.md)
 - [Laporan Sprint 05](docs/sprint-reports/sprint-05-report.md)
 - [Arsitektur Dashboard](docs/dashboard/dashboard-architecture.md)
 - [Spesifikasi Dashboard per Role](docs/dashboard/dashboard-role-specification.md)
@@ -220,7 +237,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint05` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint06` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |
@@ -294,6 +311,24 @@ MAIL_FROM_NAME="${APP_NAME}"
 | PUT | `/roles/{role}/permissions` | `roles.permissions.update` | Simpan permission role (`roles.update`) |
 | DELETE | `/roles/{role}` | `roles.destroy` | Hapus role kustom (`roles.delete`) |
 | GET | `/permissions` | `permissions.index` | Katalog permission (`permissions.view`) |
+| GET | `/mitras` | `mitras.index` | Daftar mitra (`mitras.view` + DataScope) |
+| GET | `/mitras/create` | `mitras.create` | Form tambah mitra (`mitras.create`) |
+| POST | `/mitras` | `mitras.store` | Simpan mitra sebagai draft (`mitras.create`) |
+| GET | `/mitras/{mitra}` | `mitras.show` | Detail mitra (`mitras.view` + policy) |
+| GET | `/mitras/{mitra}/edit` | `mitras.edit` | Form edit mitra (`mitras.update` + policy) |
+| PUT | `/mitras/{mitra}` | `mitras.update` | Perbarui mitra (`mitras.update` + policy) |
+| PATCH | `/mitras/{mitra}/status` | `mitras.status` | Ubah status dengan transisi tervalidasi |
+| GET | `/mitras/{mitra}/activity` | `mitras.activity` | Riwayat aktivitas mitra (`mitras.view`) |
+| GET | `/mitras/{mitra}/documents` | `mitras.documents.index` | Daftar dokumen mitra (`mitras.view`) |
+| POST | `/mitras/{mitra}/documents` | `mitras.documents.store` | Unggah dokumen privat (`mitras.manage_documents`) |
+| GET | `/mitras/{mitra}/documents/{document}/download` | `mitras.documents.download` | Unduh dokumen terotorisasi |
+| PATCH | `/mitras/{mitra}/documents/{document}/verify` | `mitras.documents.verify` | Verifikasi dokumen (`mitras.manage_documents`) |
+| DELETE | `/mitras/{mitra}/documents/{document}` | `mitras.documents.destroy` | Hapus dokumen + audit (`mitras.manage_documents`) |
+| GET | `/mitras/{mitra}/admin-users` | `mitras.admin-users.index` | Daftar akun Admin Mitra |
+| POST | `/mitras/{mitra}/admin-users` | `mitras.admin-users.store` | Buat akun Admin Mitra |
+| POST | `/mitras/{mitra}/admin-users/{user}/reset-password` | `mitras.admin-users.reset-password` | Kirim tautan reset password |
+| PATCH | `/mitras/{mitra}/admin-users/{user}/status` | `mitras.admin-users.status` | Aktif/nonaktif akun Admin Mitra |
+| POST | `/mitras/{mitra}/tuk` | `mitras.tuk.store` | Buat dan hubungkan TUK pertama (`tuks.create`) |
 | GET | `/health` | `health` | Health check aplikasi + database |
 | GET | `/api/v1/health` | `api.v1.health` | Health check API |
 
@@ -318,6 +353,13 @@ app/
     Database/Migrations/     # Kolom auth + user_login_logs
     Models/                  # UserLoginLog, Assessor, AssessorScheme
     routes/web.php           # Route auth, profil, pengguna, role, permission
+  Modules/PartnerManagement/
+    Http/Controllers/        # Mitra, dokumen, akun Admin Mitra, TUK
+    Http/Requests/           # Validasi mitra, status, dokumen, akun, TUK
+    Services/                # MitraManagement, MitraDocument
+    Database/Migrations/     # Kolom manajemen mitra (Sprint 06)
+    Models/                  # Mitra
+    routes/web.php           # Route manajemen mitra
   Providers/                 # AppServiceProvider, ModuleServiceProvider
 database/
   migrations/                # Migration bawaan + Spatie
@@ -328,8 +370,9 @@ docs/
   security/
   user-guide/
   database/
-resources/views/             # auth, profile, users, roles, permissions, dashboards, components
-tests/Feature/               # Auth, Database, Dashboard, Health, Home, Rbac
+  mitras/
+resources/views/             # auth, profile, users, roles, permissions, dashboards, mitras, components
+tests/Feature/               # Auth, Database, Dashboard, Health, Home, Mitra, Rbac
 ```
 
 `App\Providers\ModuleServiceProvider` memuat otomatis `routes/web.php`, `routes/api.php`, dan migration setiap modul. Lihat `app/Modules/README.md` untuk konvensi.
@@ -348,16 +391,17 @@ docker compose exec app php artisan test
 
 Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCase.php` mematikan Vite agar test tidak bergantung pada build frontend.
 
-**Hasil verifikasi Sprint 05 (lokal):**
+**Hasil verifikasi Sprint 06 (lokal):**
 
-- `php artisan test`: **128 passed, 540 assertions**.
-- `vendor/bin/pint` pada file Sprint 05: berhasil.
-- `npm run build`: berhasil; chunk `dashboard-charts` dihasilkan.
-- `php artisan db:seed --class=RbacSeeder --force`: berhasil; 7 role, 51 permission, tanpa duplikasi.
-- `php artisan route:list --except-vendor`: 41 route terdaftar, termasuk 8 route dashboard.
+- `php artisan test`: **146 passed, 661 assertions**.
+- Test modul Mitra: **18 passed, 116 assertions**.
+- `vendor/bin/pint` pada file Sprint 06: berhasil.
+- `php artisan db:seed --class=RbacSeeder --force`: berhasil; 7 role, 56 permission, tanpa duplikasi.
+- `php artisan migrate --force`: berhasil; hanya migration baru `2026_12_08_000001_add_management_fields_to_mitras_table`.
+- `php artisan route:list --except-vendor --json`: 18 route `mitras.*` terdaftar.
 - Tidak memakai `migrate:fresh`.
 
-> **Catatan verifikasi Docker:** Docker tidak terpasang pada mesin pengembangan Sprint 05, sehingga `docker compose up`, `ps`, dan eksekusi test di container belum dapat dijalankan. Konfigurasi Docker dipertahankan dari Sprint 01–04 dan harus diverifikasi pada mesin dengan Docker. Verifikasi fungsional dilakukan langsung dengan PHP 8.2.29 (Laragon), PostgreSQL 14.5, dan Node.js.
+> **Catatan verifikasi Docker:** Docker CLI tidak tersedia pada mesin pengembangan Sprint 06, sehingga `docker compose up`, `ps`, dan eksekusi test di container belum dapat dijalankan. Konfigurasi Docker dipertahankan dari Sprint 01–05 dan harus diverifikasi pada mesin dengan Docker. Verifikasi fungsional dilakukan langsung dengan PHP 8.2.29 (Laragon) dan PostgreSQL 14.5.
 
 ## Keamanan
 
@@ -375,6 +419,10 @@ Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCa
 - Dashboard memakai `DataScope` yang sama; filter tanggal tidak dapat memperluas cakupan data.
 - Cache dashboard memakai key berisi role, scope tenant, rentang, dan versi data; perubahan sumber meminvalidasi cache.
 - Akses lintas mitra/TUK/penugasan/akun ditolak dengan 403, termasuk melalui manipulasi ID (IDOR) dan URL dashboard role lain.
+- Dokumen mitra disimpan privat di `storage/app/private`; unduhan hanya melalui route yang memeriksa permission, Policy, dan kepemilikan mitra. Path file tidak pernah diambil dari request dan URL storage privat tidak ditampilkan.
+- Upload dokumen memvalidasi MIME/ekstensi/ukuran, memakai nama file acak, dan mencatat unggah/verifikasi/penghapusan ke audit log.
+- Status mitra hanya berubah melalui transisi tervalidasi; alasan wajib untuk penangguhan, penolakan, dan penonaktifan. Perubahan status tidak menghapus riwayat pendaftaran, asesmen, atau sertifikat.
+- Akun Admin Mitra dibuat dengan password acak ter-hash; password tidak pernah ditampilkan, role diberikan melalui RBAC, dan `mitra_id` berasal dari route yang diperiksa Policy.
 - Role inti tidak dapat diganti nama atau dihapus; Superadmin selalu memegang seluruh permission.
 - `.env` diabaikan Git; `.env.example` hanya placeholder.
 - `SecurityHeaders` menambahkan `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan `Cross-Origin-Opener-Policy`. HSTS hanya saat production.
