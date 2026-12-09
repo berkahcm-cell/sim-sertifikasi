@@ -82,6 +82,10 @@ class PermissionCatalog
                     'assessors.create' => 'Menambah asesor',
                     'assessors.update' => 'Mengubah asesor',
                     'assessors.delete' => 'Menghapus asesor',
+                    'assessors.change_status' => 'Mengubah status asesor',
+                    'assessors.manage_qualifications' => 'Mengelola kualifikasi dan kompetensi asesor',
+                    'assessors.manage_schemes' => 'Mengelola kewenangan skema asesor',
+                    'assessors.manage_documents' => 'Mengelola dokumen asesor',
                 ],
             ],
             'schemes' => [

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AssessorStatus;
 use App\Enums\EntityStatus;
 use App\Enums\MitraStatus;
 use App\Enums\TukStatus;
@@ -172,7 +173,7 @@ class DevelopmentDataSeeder extends Seeder
                 'certificate_number' => 'SERT-ASR-DEV-001',
                 'certified_at' => now()->subYear()->toDateString(),
                 'certificate_expires_at' => now()->addYears(2)->toDateString(),
-                'status' => EntityStatus::Active,
+                'status' => AssessorStatus::Active,
                 'notes' => 'DATA PENGEMBANGAN - bukan data nyata.',
                 'is_active' => true,
             ]

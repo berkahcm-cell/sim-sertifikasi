@@ -30,6 +30,8 @@ class RolePermissionMatrix
                 'tuks.verify', 'tuks.activate', 'tuks.suspend',
                 'tuks.manage_facilities', 'tuks.manage_documents',
                 'assessors.view', 'assessors.create', 'assessors.update',
+                'assessors.change_status', 'assessors.manage_qualifications',
+                'assessors.manage_schemes', 'assessors.manage_documents',
                 'schemes.view', 'schemes.create', 'schemes.update',
                 'applicants.view', 'applicants.create', 'applicants.update',
                 'registrations.view', 'registrations.create', 'registrations.update', 'registrations.verify',

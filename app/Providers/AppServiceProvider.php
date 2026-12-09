@@ -24,6 +24,7 @@ use App\Modules\UserManagement\Models\Assessor;
 use App\Policies\ApplicantPolicy;
 use App\Policies\AssessmentPolicy;
 use App\Policies\AssessmentSchedulePolicy;
+use App\Policies\AssessorPolicy;
 use App\Policies\CertificatePolicy;
 use App\Policies\MitraPolicy;
 use App\Policies\RegistrationPolicy;
@@ -56,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Mitra::class, MitraPolicy::class);
         Gate::policy(Tuk::class, TukPolicy::class);
+        Gate::policy(Assessor::class, AssessorPolicy::class);
         Gate::policy(Registration::class, RegistrationPolicy::class);
         Gate::policy(Assessment::class, AssessmentPolicy::class);
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);

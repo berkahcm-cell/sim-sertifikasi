@@ -1,5 +1,9 @@
 <?php
 
+use App\Modules\UserManagement\Http\Controllers\AssessorController;
+use App\Modules\UserManagement\Http\Controllers\AssessorDocumentController;
+use App\Modules\UserManagement\Http\Controllers\AssessorQualificationController;
+use App\Modules\UserManagement\Http\Controllers\AssessorSchemeController;
 use App\Modules\UserManagement\Http\Controllers\Auth\ForgotPasswordController;
 use App\Modules\UserManagement\Http\Controllers\Auth\LoginController;
 use App\Modules\UserManagement\Http\Controllers\Auth\ResetPasswordController;
@@ -89,4 +93,85 @@ Route::middleware(['auth', 'permission:roles.delete'])->group(function (): void 
 
 Route::middleware(['auth', 'permission:permissions.view'])->group(function (): void {
     Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Assessor management routes
+|--------------------------------------------------------------------------
+|
+| Semua route memakai permission middleware. Controller tetap memanggil
+| Gate/Policy dan DataScope sehingga ID asesor dari URL tidak dapat
+| memperluas akses lintas mitra/TUK.
+|
+*/
+
+Route::middleware(['auth', 'permission:assessors.create'])->group(function (): void {
+    Route::get('/assessors/create', [AssessorController::class, 'create'])->name('assessors.create');
+    Route::post('/assessors', [AssessorController::class, 'store'])->name('assessors.store');
+});
+
+Route::middleware(['auth', 'permission:assessors.view'])->group(function (): void {
+    Route::get('/assessors', [AssessorController::class, 'index'])->name('assessors.index');
+    Route::get('/assessors/{assessor}', [AssessorController::class, 'show'])->name('assessors.show');
+    Route::get('/assessors/{assessor}/activity', [AssessorController::class, 'activity'])->name('assessors.activity');
+
+    Route::get('/assessors/{assessor}/qualifications', [AssessorQualificationController::class, 'index'])
+        ->name('assessors.qualifications.index');
+
+    Route::get('/assessors/{assessor}/schemes', [AssessorSchemeController::class, 'index'])
+        ->name('assessors.schemes.index');
+
+    Route::get('/assessors/{assessor}/documents', [AssessorDocumentController::class, 'index'])
+        ->name('assessors.documents.index');
+    Route::get('/assessors/{assessor}/documents/{document}/download', [AssessorDocumentController::class, 'download'])
+        ->whereNumber('document')
+        ->name('assessors.documents.download');
+});
+
+Route::middleware(['auth', 'permission:assessors.update'])->group(function (): void {
+    Route::get('/assessors/{assessor}/edit', [AssessorController::class, 'edit'])->name('assessors.edit');
+    Route::put('/assessors/{assessor}', [AssessorController::class, 'update'])->name('assessors.update');
+});
+
+Route::middleware(['auth', 'permission:assessors.delete'])->group(function (): void {
+    Route::delete('/assessors/{assessor}', [AssessorController::class, 'destroy'])->name('assessors.destroy');
+});
+
+Route::middleware(['auth', 'permission:assessors.change_status'])->group(function (): void {
+    Route::patch('/assessors/{assessor}/status', [AssessorController::class, 'updateStatus'])
+        ->name('assessors.status');
+});
+
+Route::middleware(['auth', 'permission:assessors.manage_qualifications'])->group(function (): void {
+    Route::post('/assessors/{assessor}/qualifications', [AssessorQualificationController::class, 'store'])
+        ->name('assessors.qualifications.store');
+    Route::put('/assessors/{assessor}/qualifications/{qualification}', [AssessorQualificationController::class, 'update'])
+        ->whereNumber('qualification')
+        ->name('assessors.qualifications.update');
+    Route::delete('/assessors/{assessor}/qualifications/{qualification}', [AssessorQualificationController::class, 'destroy'])
+        ->whereNumber('qualification')
+        ->name('assessors.qualifications.destroy');
+});
+
+Route::middleware(['auth', 'permission:assessors.manage_schemes'])->group(function (): void {
+    Route::post('/assessors/{assessor}/schemes', [AssessorSchemeController::class, 'store'])
+        ->name('assessors.schemes.store');
+    Route::put('/assessors/{assessor}/schemes/{scheme}', [AssessorSchemeController::class, 'update'])
+        ->whereNumber('scheme')
+        ->name('assessors.schemes.update');
+    Route::delete('/assessors/{assessor}/schemes/{scheme}', [AssessorSchemeController::class, 'destroy'])
+        ->whereNumber('scheme')
+        ->name('assessors.schemes.destroy');
+});
+
+Route::middleware(['auth', 'permission:assessors.manage_documents'])->group(function (): void {
+    Route::post('/assessors/{assessor}/documents', [AssessorDocumentController::class, 'store'])
+        ->name('assessors.documents.store');
+    Route::patch('/assessors/{assessor}/documents/{document}/verify', [AssessorDocumentController::class, 'verify'])
+        ->whereNumber('document')
+        ->name('assessors.documents.verify');
+    Route::delete('/assessors/{assessor}/documents/{document}', [AssessorDocumentController::class, 'destroy'])
+        ->whereNumber('document')
+        ->name('assessors.documents.destroy');
 });

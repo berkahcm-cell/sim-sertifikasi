@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint07'),
+    'version' => env('APP_VERSION', '1.0.0-sprint08'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -78,6 +78,29 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Assessor management
+    |--------------------------------------------------------------------------
+    |
+    | Qualification types are configuration so LSP operations can extend the
+    | list without a migration. Assessor documents reuse the private local disk
+    | and the same validation approach as mitra and TUK documents.
+    |
+    */
+
+    'assessor_qualification_types' => [
+        'sertifikasi' => 'Sertifikat Kompetensi',
+        'lisensi' => 'Lisensi Asesor',
+        'pelatihan' => 'Pelatihan Asesor',
+        'pendidikan' => 'Pendidikan Formal',
+        'lainnya' => 'Lainnya',
+    ],
+
+    'assessor_document_max_kb' => (int) env('ASSESSOR_DOCUMENT_MAX_KB', 5120),
+
+    'assessor_document_mimes' => env('ASSESSOR_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication and audit
     |--------------------------------------------------------------------------
     |
@@ -103,7 +126,7 @@ return [
     */
 
     'modules' => [
-        ['name' => 'User Management', 'directory' => 'UserManagement', 'icon' => 'bi-people', 'sprint' => '03 - 04'],
+        ['name' => 'User Management', 'directory' => 'UserManagement', 'icon' => 'bi-people', 'sprint' => '03 - 04, 08'],
         ['name' => 'Partner Management', 'directory' => 'PartnerManagement', 'icon' => 'bi-building', 'sprint' => '06'],
         ['name' => 'TUK Management', 'directory' => 'TUKManagement', 'icon' => 'bi-geo-alt', 'sprint' => '07'],
         ['name' => 'Scheme Management', 'directory' => 'SchemeManagement', 'icon' => 'bi-journal-check', 'sprint' => '09 - 10'],

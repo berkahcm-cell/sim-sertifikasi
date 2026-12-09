@@ -2,8 +2,8 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 07 — Manajemen TUK.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi.
+> **Status saat ini: Sprint 08 — Manajemen Asesor.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas.
 
 ## Ringkasan Teknologi
 
@@ -21,6 +21,20 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 | Locale | `id` |
 | Mata uang | `IDR` |
 
+## Fitur Sprint 08 — Manajemen Asesor
+
+- CRUD profil asesor dengan pencarian nama/gelar/nomor registrasi/sertifikat/NIK/email/telepon, filter status/mitra/TUK, sorting tervalidasi, pagination, badge status, dan empty state.
+- Identitas lengkap (nama, gelar, NIK, nomor registrasi unik, nomor sertifikat, masa berlaku), kontak, alamat, relasi mitra/TUK, akun pengguna tertaut, dan catatan internal.
+- Kualifikasi/kompetensi pada tabel `assessor_qualifications` (jenis, nama, nomor dokumen, penerbit, tanggal terbit/kedaluwarsa, status aktif, catatan).
+- Kewenangan skema pada pivot `assessor_schemes` dengan tanggal pemberian/berakhir dan status aktif; penonaktifan tidak menghapus riwayat.
+- Dokumen privat asesor (`storage/app/private/assessors/{id}/documents`) dengan validasi MIME/ukuran, unduhan terotorisasi, verifikasi, penghapusan, dan audit.
+- Status `active`, `suspended`, `inactive`, `expired`, `archived` dengan transisi terkontrol; alasan wajib untuk penangguhan, penonaktifan, kedaluwarsa, dan pengarsipan.
+- Status hanya berubah melalui aksi transisi resmi; form edit tidak dapat mengubah status.
+- Pengarsipan memakai soft delete dan hanya untuk Superadmin tanpa riwayat operasional (jadwal/asesmen/rekomendasi).
+- DataScope: Admin LSP/Direktur melihat semua; Admin Mitra hanya asesor mitranya; Admin TUK hanya asesor TUK-nya; Asesor hanya profil miliknya.
+- 65 permission (61 Sprint 07 + 4 asesor) dan `AssessorPolicy` untuk view/create/update/delete/status/kualifikasi/skema/dokumen.
+- Audit log untuk pembuatan/perubahan asesor, transisi status, kualifikasi, kewenangan skema, dokumen, dan pengarsipan.
+
 ## Fitur Sprint 07 - Manajemen TUK
 
 - CRUD profil TUK dengan pencarian nama/kode/email/PIC/mitra, filter status/jenis/mitra, sorting tervalidasi, pagination, badge status, dan empty state.
@@ -33,7 +47,7 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 - Halaman detail memuat profil, mitra induk, alamat/kontak, penanggung jawab, status/verifikasi, fasilitas, dokumen, ringkasan jadwal, dan riwayat aktivitas.
 - Admin TUK hanya mengakses TUK miliknya, tidak dapat memindahkan mitra, dan tidak dapat memverifikasi status sendiri.
 - Admin Mitra hanya melihat TUK milik mitranya; Asesor hanya TUK dengan penugasan sah; Asesi hanya TUK terkait pendaftaran miliknya.
-- 61 permission (51 Sprint 04 + 5 mitra + 5 TUK) dan `TukPolicy` yang memeriksa permission, role LSP, DataScope, transisi status, fasilitas, dokumen, serta larangan hapus fisik TUK dengan riwayat operasional.
+- 65 permission (51 Sprint 04 + 5 mitra + 5 TUK + 4 asesor) dan `TukPolicy` yang memeriksa permission, role LSP, DataScope, transisi status, fasilitas, dokumen, serta larangan hapus fisik TUK dengan riwayat operasional.
 - Audit log untuk pembuatan/perubahan TUK, perubahan status, fasilitas, dan dokumen.
 
 ## Fitur Sprint 06 — Manajemen Mitra
@@ -47,7 +61,7 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 - Akun Admin Mitra dengan role RBAC, password acak, tautan reset/aktivasi via email, serta aktivasi/nonaktivasi akun.
 - Admin Mitra hanya dapat melihat mitra, dokumen, dan riwayat miliknya; tidak dapat mengubah data, status, dokumen, atau akun.
 - Riwayat aktivitas mitra berbasis `audit_logs` append-only.
-- 61 permission (51 Sprint 04 + 5 mitra + 5 TUK) dan Policy `MitraPolicy` yang memeriksa permission, role LSP, serta DataScope.
+- 65 permission (51 Sprint 04 + 5 mitra + 5 TUK + 4 asesor) dan Policy `MitraPolicy` yang memeriksa permission, role LSP, serta DataScope.
 
 ### Fitur Sprint 05 yang Dipertahankan
 
@@ -65,7 +79,7 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 ### Fitur Sprint 04 yang Dipertahankan
 
 - Tujuh role inti dengan guard `web`: `superadmin`, `admin_lsp`, `direktur`, `admin_mitra`, `admin_tuk`, `asesor`, dan `asesi`.
-- 61 permission dengan pola `module.action`, dikelola melalui `PermissionCatalog`.
+- 65 permission dengan pola `module.action`, dikelola melalui `PermissionCatalog`.
 - Halaman pengelolaan role dan permission:
   - `/roles` — daftar role, jumlah permission, dan jumlah pengguna;
   - `/roles/{role}` — detail role dan daftar pengguna;
@@ -94,6 +108,11 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 
 Dokumentasi:
 
+- [Laporan Sprint 08](docs/sprint-reports/sprint-08-report.md)
+- [Panduan Manajemen Asesor](docs/assessors/assessor-management.md)
+- [Kamus Data Asesor](docs/assessors/assessor-data-dictionary.md)
+- [Alur Status Asesor](docs/assessors/assessor-status-workflow.md)
+- [Kualifikasi, Skema, dan Dokumen Asesor](docs/assessors/assessor-qualification-scheme-document.md)
 - [Laporan Sprint 07](docs/sprint-reports/sprint-07-report.md)
 - [Panduan Manajemen TUK](docs/tuks/tuk-management.md)
 - [Kamus Data TUK](docs/tuks/tuk-data-dictionary.md)
@@ -441,7 +460,7 @@ Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCa
 - `php artisan test`: **165 passed, 786 assertions**.
 - Test modul TUK: **19 passed, 122 assertions**.
 - `vendor/bin/pint` pada file Sprint 07: berhasil.
-- `php artisan db:seed --class=RbacSeeder --force`: berhasil; 7 role, 61 permission, tanpa duplikasi.
+- `php artisan db:seed --class=RbacSeeder --force`: berhasil; 7 role, 65 permission, tanpa duplikasi.
 - `php artisan migrate --force`: berhasil; hanya dua migration baru Sprint 07 (`add_management_fields_to_tuks_table`, `create_tuk_facilities_table`).
 - `php artisan route:list --path=tuks`: 17 route `tuks.*` terdaftar.
 - Tidak memakai `migrate:fresh`.

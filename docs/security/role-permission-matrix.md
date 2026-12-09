@@ -1,6 +1,8 @@
 # Matriks Role dan Permission
 
-Matriks ini adalah default Sprint 04 dan diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
+Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
+
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **65** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan.
 
 ## Legenda
 
@@ -62,6 +64,10 @@ Jumlah permission default per role:
 | `assessors.create` | ✓ | ✓ | — | — | — | — | — |
 | `assessors.update` | ✓ | ✓ | — | — | — | — | — |
 | `assessors.delete` | ✓ | — | — | — | — | — | — |
+| `assessors.change_status` | ✓ | ✓ | — | — | — | — | — |
+| `assessors.manage_qualifications` | ✓ | ✓ | — | — | — | — | — |
+| `assessors.manage_schemes` | ✓ | ✓ | — | — | — | — | — |
+| `assessors.manage_documents` | ✓ | ✓ | — | — | — | — | — |
 | **Skema Sertifikasi** | | | | | | | |
 | `schemes.view` | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
 | `schemes.create` | ✓ | ✓ | — | — | — | — | — |
