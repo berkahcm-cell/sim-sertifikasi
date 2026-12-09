@@ -68,6 +68,11 @@ class PermissionCatalog
                     'tuks.create' => 'Menambah TUK',
                     'tuks.update' => 'Mengubah TUK',
                     'tuks.delete' => 'Menghapus TUK',
+                    'tuks.verify' => 'Memverifikasi pengajuan TUK',
+                    'tuks.activate' => 'Mengaktifkan TUK',
+                    'tuks.suspend' => 'Menangguhkan atau menonaktifkan TUK',
+                    'tuks.manage_facilities' => 'Mengelola fasilitas TUK',
+                    'tuks.manage_documents' => 'Mengelola dokumen TUK',
                 ],
             ],
             'assessors' => [

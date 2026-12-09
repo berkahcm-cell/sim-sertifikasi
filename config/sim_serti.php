@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint06'),
+    'version' => env('APP_VERSION', '1.0.0-sprint07'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -44,6 +44,37 @@ return [
     'mitra_document_max_kb' => (int) env('MITRA_DOCUMENT_MAX_KB', 5120),
 
     'mitra_document_mimes' => env('MITRA_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | TUK management
+    |--------------------------------------------------------------------------
+    |
+    | TUK documents reuse the private local disk and the same validation
+    | approach as mitra documents. Facility categories are configuration, not
+    | a database enum, so operations can extend them without a migration.
+    |
+    */
+
+    'tuk_types' => [
+        'mandiri' => 'TUK Mandiri',
+        'sewaktu' => 'TUK Sewaktu',
+        'tempat_kerja' => 'TUK Tempat Kerja',
+        'lembaga' => 'TUK Lembaga',
+    ],
+
+    'tuk_facility_categories' => [
+        'ruang_asesmen' => 'Ruang Asesmen',
+        'perangkat_komputer' => 'Perangkat Komputer',
+        'jaringan_internet' => 'Jaringan dan Internet',
+        'perangkat_praktik' => 'Perangkat Praktik',
+        'fasilitas_pendukung' => 'Fasilitas Pendukung',
+        'lainnya' => 'Lainnya',
+    ],
+
+    'tuk_document_max_kb' => (int) env('TUK_DOCUMENT_MAX_KB', 5120),
+
+    'tuk_document_mimes' => env('TUK_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
 
     /*
     |--------------------------------------------------------------------------

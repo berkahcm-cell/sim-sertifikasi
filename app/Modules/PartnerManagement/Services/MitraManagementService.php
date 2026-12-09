@@ -2,8 +2,8 @@
 
 namespace App\Modules\PartnerManagement\Services;
 
-use App\Enums\EntityStatus;
 use App\Enums\MitraStatus;
+use App\Enums\TukStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\PartnerManagement\Models\Mitra;
@@ -169,8 +169,8 @@ class MitraManagementService
                     'email' => $data['email'] ?? null,
                     'contact_person' => $data['contact_person'] ?? null,
                     'capacity' => $data['capacity'] ?? null,
-                    'status' => EntityStatus::Active,
-                    'is_active' => true,
+                    'status' => TukStatus::Draft,
+                    'is_active' => false,
                 ]);
 
                 $this->audit->record(

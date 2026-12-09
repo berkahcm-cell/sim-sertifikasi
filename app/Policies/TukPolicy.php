@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\TukStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\TUKManagement\Models\Tuk;
@@ -24,26 +25,97 @@ class TukPolicy
 
     public function create(User $user): bool
     {
-        return $user->can('tuks.create')
-            && $user->hasAnyRole([UserRole::Superadmin->value, UserRole::AdminLsp->value]);
+        return $user->can('tuks.create') && $this->isLspAdministrator($user);
     }
 
     public function update(User $user, Tuk $tuk): bool
     {
-        if (! $user->can('tuks.update') || ! $this->view($user, $tuk)) {
-            return false;
-        }
+        return $user->can('tuks.update')
+            && $this->view($user, $tuk)
+            && $user->hasAnyRole([
+                UserRole::Superadmin->value,
+                UserRole::AdminLsp->value,
+                UserRole::AdminTuk->value,
+            ]);
+    }
 
-        return $user->hasAnyRole([
-            UserRole::Superadmin->value,
-            UserRole::AdminLsp->value,
-            UserRole::AdminTuk->value,
-        ]);
+    public function verify(User $user, Tuk $tuk): bool
+    {
+        return $user->can('tuks.verify')
+            && $this->isLspAdministrator($user)
+            && $this->view($user, $tuk);
+    }
+
+    public function activate(User $user, Tuk $tuk): bool
+    {
+        return $user->can('tuks.activate')
+            && $this->isLspAdministrator($user)
+            && $this->view($user, $tuk);
+    }
+
+    public function suspend(User $user, Tuk $tuk): bool
+    {
+        return $user->can('tuks.suspend')
+            && $this->isLspAdministrator($user)
+            && $this->view($user, $tuk);
+    }
+
+    /**
+     * Pemeriksaan transisi status memetakan status tujuan ke permission yang
+     * tepat agar status tidak dapat diubah hanya dengan menebak payload.
+     * Seluruh transisi tetap memerlukan kewenangan administrator LSP.
+     */
+    public function transition(User $user, Tuk $tuk, TukStatus $target): bool
+    {
+        $ability = match ($target) {
+            TukStatus::Active => 'activate',
+            TukStatus::Suspended, TukStatus::Inactive => 'suspend',
+            default => 'verify',
+        };
+
+        return $this->{$ability}($user, $tuk);
+    }
+
+    public function manageFacilities(User $user, Tuk $tuk): bool
+    {
+        return $user->can('tuks.manage_facilities')
+            && $this->view($user, $tuk)
+            && $user->hasAnyRole([
+                UserRole::Superadmin->value,
+                UserRole::AdminLsp->value,
+                UserRole::AdminTuk->value,
+            ]);
+    }
+
+    public function manageDocuments(User $user, Tuk $tuk): bool
+    {
+        return $user->can('tuks.manage_documents')
+            && $this->view($user, $tuk)
+            && $user->hasAnyRole([
+                UserRole::Superadmin->value,
+                UserRole::AdminLsp->value,
+                UserRole::AdminTuk->value,
+            ]);
+    }
+
+    public function downloadDocument(User $user, Tuk $tuk): bool
+    {
+        return $this->view($user, $tuk);
     }
 
     public function delete(User $user, Tuk $tuk): bool
     {
         return $user->can('tuks.delete')
-            && $user->hasAnyRole([UserRole::Superadmin->value, UserRole::AdminLsp->value]);
+            && $user->hasRole(UserRole::Superadmin->value)
+            && $this->view($user, $tuk)
+            && ! $tuk->hasOperationalHistory();
+    }
+
+    private function isLspAdministrator(User $user): bool
+    {
+        return $user->hasAnyRole([
+            UserRole::Superadmin->value,
+            UserRole::AdminLsp->value,
+        ]);
     }
 }

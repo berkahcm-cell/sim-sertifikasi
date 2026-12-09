@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\EntityStatus;
 use App\Enums\MitraStatus;
+use App\Enums\TukStatus;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\SchemeManagement\Models\AssessmentInstrument;
 use App\Modules\SchemeManagement\Models\CompetencyElement;
@@ -77,7 +78,7 @@ class DevelopmentDataSeeder extends Seeder
                 'contact_person' => 'Pengelola TUK Demo Satu',
                 'capacity' => 30,
                 'facilities' => ['ruang_asesmen' => 2, 'komputer' => 15],
-                'status' => EntityStatus::Active,
+                'status' => TukStatus::Active,
                 'is_active' => true,
             ]
         );
@@ -96,7 +97,7 @@ class DevelopmentDataSeeder extends Seeder
                 'contact_person' => 'Pengelola TUK Demo Dua',
                 'capacity' => 20,
                 'facilities' => ['ruang_asesmen' => 1, 'komputer' => 10],
-                'status' => EntityStatus::Active,
+                'status' => TukStatus::Active,
                 'is_active' => true,
             ]
         );

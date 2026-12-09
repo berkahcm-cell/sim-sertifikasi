@@ -27,6 +27,8 @@ class RolePermissionMatrix
                 'mitras.activate', 'mitras.suspend', 'mitras.archive',
                 'mitras.manage_documents', 'mitras.manage_admin_users',
                 'tuks.view', 'tuks.create', 'tuks.update',
+                'tuks.verify', 'tuks.activate', 'tuks.suspend',
+                'tuks.manage_facilities', 'tuks.manage_documents',
                 'assessors.view', 'assessors.create', 'assessors.update',
                 'schemes.view', 'schemes.create', 'schemes.update',
                 'applicants.view', 'applicants.create', 'applicants.update',
@@ -51,7 +53,7 @@ class RolePermissionMatrix
             ],
             UserRole::AdminMitra->value => [
                 'dashboard.view',
-                'mitras.view',
+                'mitras.view', 'tuks.view',
                 'applicants.view', 'applicants.create', 'applicants.update',
                 'registrations.view', 'registrations.create', 'registrations.update',
                 'schedules.view', 'assessments.view', 'assessment_results.view',
@@ -61,6 +63,7 @@ class RolePermissionMatrix
             UserRole::AdminTuk->value => [
                 'dashboard.view',
                 'tuks.view', 'tuks.update',
+                'tuks.manage_facilities', 'tuks.manage_documents',
                 'assessors.view',
                 'applicants.view',
                 'registrations.view',
@@ -72,6 +75,7 @@ class RolePermissionMatrix
             ],
             UserRole::Asesor->value => [
                 'dashboard.view',
+                'tuks.view',
                 'assessors.view',
                 'schemes.view',
                 'applicants.view',
@@ -82,6 +86,7 @@ class RolePermissionMatrix
             ],
             UserRole::Asesi->value => [
                 'dashboard.view',
+                'tuks.view',
                 'schemes.view',
                 'applicants.view', 'applicants.update',
                 'registrations.view', 'registrations.create', 'registrations.update',

@@ -2,8 +2,8 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 06 — Manajemen Mitra LSP.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra.
+> **Status saat ini: Sprint 07 — Manajemen TUK.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi.
 
 ## Ringkasan Teknologi
 
@@ -21,6 +21,21 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 | Locale | `id` |
 | Mata uang | `IDR` |
 
+## Fitur Sprint 07 - Manajemen TUK
+
+- CRUD profil TUK dengan pencarian nama/kode/email/PIC/mitra, filter status/jenis/mitra, sorting tervalidasi, pagination, badge status, dan empty state.
+- Data identitas, jenis TUK, alamat lengkap (provinsi, kabupaten/kota, kecamatan, kelurahan/desa, kode pos), kontak, penanggung jawab, kapasitas, masa berlaku, dan catatan.
+- Kode TUK unik dengan pembuatan otomatis bila dikosongkan.
+- Status `draft`, `menunggu_verifikasi`, `aktif`, `perlu_perbaikan`, `ditangguhkan`, `nonaktif`, `ditolak` dengan transisi terkontrol; alasan wajib untuk perbaikan, penolakan, penangguhan, dan penonaktifan.
+- Relasi satu mitra satu TUK ditegakkan unique constraint `tuks.mitra_id` dan pemeriksaan service (termasuk baris soft-deleted). `mitra_id` tidak dapat diubah setelah TUK dibuat.
+- Fasilitas terstruktur pada tabel `tuk_facilities` (kategori, deskripsi, jumlah, kondisi, catatan) dengan relasi `facilityItems()`; kolom jsonb lama dipertahankan untuk kompatibilitas.
+- Dokumen TUK pada penyimpanan privat (`storage/app/private/tuks/{id}/documents`) dengan validasi MIME/ekstensi/ukuran, path acak, unduhan terotorisasi, verifikasi, penghapusan, dan audit.
+- Halaman detail memuat profil, mitra induk, alamat/kontak, penanggung jawab, status/verifikasi, fasilitas, dokumen, ringkasan jadwal, dan riwayat aktivitas.
+- Admin TUK hanya mengakses TUK miliknya, tidak dapat memindahkan mitra, dan tidak dapat memverifikasi status sendiri.
+- Admin Mitra hanya melihat TUK milik mitranya; Asesor hanya TUK dengan penugasan sah; Asesi hanya TUK terkait pendaftaran miliknya.
+- 61 permission (51 Sprint 04 + 5 mitra + 5 TUK) dan `TukPolicy` yang memeriksa permission, role LSP, DataScope, transisi status, fasilitas, dokumen, serta larangan hapus fisik TUK dengan riwayat operasional.
+- Audit log untuk pembuatan/perubahan TUK, perubahan status, fasilitas, dan dokumen.
+
 ## Fitur Sprint 06 — Manajemen Mitra
 
 - CRUD mitra dengan pencarian nama/kode/email/legalitas/PIC, filter status dan jenis lembaga, sorting tervalidasi, pagination, badge status, dan empty state.
@@ -32,7 +47,7 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 - Akun Admin Mitra dengan role RBAC, password acak, tautan reset/aktivasi via email, serta aktivasi/nonaktivasi akun.
 - Admin Mitra hanya dapat melihat mitra, dokumen, dan riwayat miliknya; tidak dapat mengubah data, status, dokumen, atau akun.
 - Riwayat aktivitas mitra berbasis `audit_logs` append-only.
-- 56 permission (51 Sprint 04 + 5 permission mitra) dan Policy `MitraPolicy` yang memeriksa permission, role LSP, serta DataScope.
+- 61 permission (51 Sprint 04 + 5 mitra + 5 TUK) dan Policy `MitraPolicy` yang memeriksa permission, role LSP, serta DataScope.
 
 ### Fitur Sprint 05 yang Dipertahankan
 
@@ -50,7 +65,7 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 ### Fitur Sprint 04 yang Dipertahankan
 
 - Tujuh role inti dengan guard `web`: `superadmin`, `admin_lsp`, `direktur`, `admin_mitra`, `admin_tuk`, `asesor`, dan `asesi`.
-- 56 permission dengan pola `module.action`, dikelola melalui `PermissionCatalog`.
+- 61 permission dengan pola `module.action`, dikelola melalui `PermissionCatalog`.
 - Halaman pengelolaan role dan permission:
   - `/roles` — daftar role, jumlah permission, dan jumlah pengguna;
   - `/roles/{role}` — detail role dan daftar pengguna;
@@ -79,6 +94,11 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 
 Dokumentasi:
 
+- [Laporan Sprint 07](docs/sprint-reports/sprint-07-report.md)
+- [Panduan Manajemen TUK](docs/tuks/tuk-management.md)
+- [Kamus Data TUK](docs/tuks/tuk-data-dictionary.md)
+- [Alur Status TUK](docs/tuks/tuk-status-workflow.md)
+- [Manajemen Fasilitas dan Dokumen TUK](docs/tuks/tuk-facility-and-document-management.md)
 - [Laporan Sprint 06](docs/sprint-reports/sprint-06-report.md)
 - [Panduan Manajemen Mitra](docs/mitras/mitra-management.md)
 - [Kamus Data Mitra](docs/mitras/mitra-data-dictionary.md)
@@ -237,7 +257,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint06` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint07` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |
@@ -329,6 +349,23 @@ MAIL_FROM_NAME="${APP_NAME}"
 | POST | `/mitras/{mitra}/admin-users/{user}/reset-password` | `mitras.admin-users.reset-password` | Kirim tautan reset password |
 | PATCH | `/mitras/{mitra}/admin-users/{user}/status` | `mitras.admin-users.status` | Aktif/nonaktif akun Admin Mitra |
 | POST | `/mitras/{mitra}/tuk` | `mitras.tuk.store` | Buat dan hubungkan TUK pertama (`tuks.create`) |
+| GET | `/tuks` | `tuks.index` | Daftar TUK (`tuks.view` + DataScope) |
+| GET | `/tuks/create` | `tuks.create` | Form tambah TUK (`tuks.create`) |
+| POST | `/tuks` | `tuks.store` | Simpan TUK sebagai draft (`tuks.create`) |
+| GET | `/tuks/{tuk}` | `tuks.show` | Detail TUK (`tuks.view` + policy) |
+| GET | `/tuks/{tuk}/edit` | `tuks.edit` | Form edit TUK (`tuks.update` + policy) |
+| PUT | `/tuks/{tuk}` | `tuks.update` | Perbarui profil TUK (`tuks.update` + policy) |
+| PATCH | `/tuks/{tuk}/status` | `tuks.status` | Transisi status tervalidasi (`tuks.verify` + policy) |
+| GET | `/tuks/{tuk}/activity` | `tuks.activity` | Riwayat aktivitas TUK (`tuks.view`) |
+| GET | `/tuks/{tuk}/facilities` | `tuks.facilities.index` | Daftar fasilitas (`tuks.view`) |
+| POST | `/tuks/{tuk}/facilities` | `tuks.facilities.store` | Tambah fasilitas (`tuks.manage_facilities`) |
+| PUT | `/tuks/{tuk}/facilities/{facility}` | `tuks.facilities.update` | Perbarui fasilitas (`tuks.manage_facilities`) |
+| DELETE | `/tuks/{tuk}/facilities/{facility}` | `tuks.facilities.destroy` | Hapus fasilitas + audit (`tuks.manage_facilities`) |
+| GET | `/tuks/{tuk}/documents` | `tuks.documents.index` | Daftar dokumen TUK (`tuks.view`) |
+| POST | `/tuks/{tuk}/documents` | `tuks.documents.store` | Unggah dokumen privat (`tuks.manage_documents`) |
+| GET | `/tuks/{tuk}/documents/{document}/download` | `tuks.documents.download` | Unduh dokumen terotorisasi |
+| PATCH | `/tuks/{tuk}/documents/{document}/verify` | `tuks.documents.verify` | Verifikasi dokumen (`tuks.manage_documents`) |
+| DELETE | `/tuks/{tuk}/documents/{document}` | `tuks.documents.destroy` | Hapus dokumen + audit (`tuks.manage_documents`) |
 | GET | `/health` | `health` | Health check aplikasi + database |
 | GET | `/api/v1/health` | `api.v1.health` | Health check API |
 
@@ -360,6 +397,13 @@ app/
     Database/Migrations/     # Kolom manajemen mitra (Sprint 06)
     Models/                  # Mitra
     routes/web.php           # Route manajemen mitra
+  Modules/TUKManagement/
+    Http/Controllers/        # TUK, fasilitas, dokumen
+    Http/Requests/           # Validasi TUK, status, fasilitas, dokumen
+    Services/                # TukManagement, TukDocument
+    Database/Migrations/     # Kolom profil/verifikasi TUK + tuk_facilities
+    Models/                  # Tuk, TukFacility
+    routes/web.php           # Route manajemen TUK
   Providers/                 # AppServiceProvider, ModuleServiceProvider
 database/
   migrations/                # Migration bawaan + Spatie
@@ -371,8 +415,9 @@ docs/
   user-guide/
   database/
   mitras/
-resources/views/             # auth, profile, users, roles, permissions, dashboards, mitras, components
-tests/Feature/               # Auth, Database, Dashboard, Health, Home, Mitra, Rbac
+  tuks/
+resources/views/             # auth, profile, users, roles, permissions, dashboards, mitras, tuks, components
+tests/Feature/               # Auth, Database, Dashboard, Health, Home, Mitra, Rbac, Tuk
 ```
 
 `App\Providers\ModuleServiceProvider` memuat otomatis `routes/web.php`, `routes/api.php`, dan migration setiap modul. Lihat `app/Modules/README.md` untuk konvensi.
@@ -390,6 +435,18 @@ docker compose exec app php artisan test
 ```
 
 Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCase.php` mematikan Vite agar test tidak bergantung pada build frontend.
+
+**Hasil verifikasi Sprint 07 (lokal):**
+
+- `php artisan test`: **165 passed, 786 assertions**.
+- Test modul TUK: **19 passed, 122 assertions**.
+- `vendor/bin/pint` pada file Sprint 07: berhasil.
+- `php artisan db:seed --class=RbacSeeder --force`: berhasil; 7 role, 61 permission, tanpa duplikasi.
+- `php artisan migrate --force`: berhasil; hanya dua migration baru Sprint 07 (`add_management_fields_to_tuks_table`, `create_tuk_facilities_table`).
+- `php artisan route:list --path=tuks`: 17 route `tuks.*` terdaftar.
+- Tidak memakai `migrate:fresh`.
+
+> **Catatan verifikasi Docker Sprint 07:** Docker CLI tidak tersedia pada mesin pengembangan ini, sehingga `docker compose exec app ...` belum dijalankan. Verifikasi fungsional dilakukan langsung dengan PHP 8.2.29 (Laragon) dan PostgreSQL 14.5.
 
 **Hasil verifikasi Sprint 06 (lokal):**
 
@@ -422,6 +479,10 @@ Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCa
 - Dokumen mitra disimpan privat di `storage/app/private`; unduhan hanya melalui route yang memeriksa permission, Policy, dan kepemilikan mitra. Path file tidak pernah diambil dari request dan URL storage privat tidak ditampilkan.
 - Upload dokumen memvalidasi MIME/ekstensi/ukuran, memakai nama file acak, dan mencatat unggah/verifikasi/penghapusan ke audit log.
 - Status mitra hanya berubah melalui transisi tervalidasi; alasan wajib untuk penangguhan, penolakan, dan penonaktifan. Perubahan status tidak menghapus riwayat pendaftaran, asesmen, atau sertifikat.
+- TUK terhubung tepat satu mitra melalui unique constraint dan FK; `mitra_id` tidak dapat dipindahkan saat update. Hapus fisik TUK dibatasi Superadmin dan ditolak bila ada riwayat operasional.
+- Admin TUK hanya melihat/mengelola TUK miliknya, Admin Mitra hanya TUK mitranya, Asesor hanya TUK dengan penugasan sah, dan Asesi hanya TUK terkait pendaftarannya.
+- Dokumen TUK disimpan privat di `storage/app/private/tuks/{id}/documents`; unggahan divalidasi, nama file acak, unduhan melalui route yang memeriksa Policy dan kepemilikan, serta setiap unggah/verifikasi/hapus dicatat pada audit log.
+- Transisi status TUK dipetakan ke permission `tuks.verify/activate/suspend` dan wajib alasan untuk perbaikan, penolakan, penangguhan, dan penonaktifan; perubahan status tidak menghapus fasilitas, dokumen, atau riwayat.
 - Akun Admin Mitra dibuat dengan password acak ter-hash; password tidak pernah ditampilkan, role diberikan melalui RBAC, dan `mitra_id` berasal dari route yang diperiksa Policy.
 - Role inti tidak dapat diganti nama atau dihapus; Superadmin selalu memegang seluruh permission.
 - `.env` diabaikan Git; `.env.example` hanya placeholder.

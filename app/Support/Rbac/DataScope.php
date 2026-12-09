@@ -239,6 +239,21 @@ class DataScope
             return $query->where('mitra_id', $user->mitra_id);
         }
 
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->where(function (Builder $query) use ($assessorId): void {
+                    $query->whereHas('assessmentSchedules.scheduleAssessors', fn (Builder $q) => $q->where('assessor_id', $assessorId))
+                        ->orWhereHas('registrations.assessments', fn (Builder $q) => $q->where('assessor_id', $assessorId));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->whereHas('registrations.applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()));
+        }
+
         return $this->deny($query);
     }
 
