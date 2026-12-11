@@ -73,6 +73,7 @@
                         <x-sort-header label="Status" column="status" />
                         <x-sort-header label="Berlaku" column="effective_from" />
                         <th scope="col" class="text-center">Dokumen</th>
+                        <th scope="col" class="text-center">Unit</th>
                         <th scope="col" class="text-center">Asesor</th>
                         <th scope="col" class="text-end">Aksi</th>
                     </tr>
@@ -98,6 +99,7 @@
                                 <div class="text-muted">s.d. {{ $scheme->effective_until?->format('d-m-Y') ?? '-' }}</div>
                             </td>
                             <td class="small text-center">{{ $scheme->documents_count }}</td>
+                            <td class="small text-center">{{ $scheme->competency_units_count }}</td>
                             <td class="small text-center">{{ $scheme->assessor_schemes_count }}</td>
                             <td class="text-end">
                                 <div class="btn-group btn-group-sm">
@@ -117,7 +119,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="text-center text-muted py-5">
+                            <td colspan="10" class="text-center text-muted py-5">
                                 <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
                                 Data skema belum tersedia atau tidak sesuai filter.
                             </td>

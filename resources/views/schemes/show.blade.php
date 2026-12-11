@@ -101,6 +101,9 @@
             <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-asesor" type="button" role="tab">Asesor</button>
         </li>
         <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-unit" type="button" role="tab">Unit Kompetensi</button>
+        </li>
+        <li class="nav-item" role="presentation">
             <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-riwayat" type="button" role="tab">Riwayat</button>
         </li>
     </ul>
@@ -372,6 +375,50 @@
                             </tr>
                         @empty
                             <tr><td colspan="5" class="text-center text-muted py-4">Belum ada asesor yang diotorisasi untuk skema ini.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="tab-pane fade p-3" id="tab-unit" role="tabpanel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="small text-muted">{{ $competencyUnits->count() }} unit kompetensi terhubung ke skema ini.</span>
+                <div class="d-flex gap-2">
+                    @can('viewAny', \App\Modules\SchemeManagement\Models\CompetencyUnit::class)
+                        <a href="{{ route('competency-units.index', ['scheme_id' => $scheme->id]) }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-list-ul me-1"></i> Lihat Semua Unit
+                        </a>
+                    @endcan
+                    @can('create', \App\Modules\SchemeManagement\Models\CompetencyUnit::class)
+                        <a href="{{ route('competency-units.create') }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-plus-lg me-1"></i> Tambah Unit
+                        </a>
+                    @endcan
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th>Urutan</th><th>Kode</th><th>Judul Unit</th><th>Standar</th><th class="text-center">Elemen</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+                    <tbody>
+                        @forelse ($competencyUnits as $unit)
+                            <tr>
+                                <td class="small text-center">{{ $unit->sort_order }}</td>
+                                <td class="small font-monospace">{{ $unit->code }}</td>
+                                <td class="small fw-semibold">{{ $unit->title }}</td>
+                                <td class="small">{{ $unit->standard_reference ?: '-' }}</td>
+                                <td class="small text-center">{{ $unit->elements_count }}</td>
+                                <td class="small"><x-competency-unit-status :status="$unit->status" /></td>
+                                <td class="text-end">
+                                    @can('view', $unit)
+                                        <a href="{{ route('competency-units.show', $unit) }}" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    @endcan
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada unit kompetensi pada skema ini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

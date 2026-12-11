@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint09'),
+    'version' => env('APP_VERSION', '1.0.0-sprint10'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -120,6 +120,18 @@ return [
     'scheme_document_max_kb' => (int) env('SCHEME_DOCUMENT_MAX_KB', 5120),
 
     'scheme_document_mimes' => env('SCHEME_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Competency unit management (Sprint 10)
+    |--------------------------------------------------------------------------
+    |
+    | Import memakai CSV karena belum ada pustaka Excel/PDF terpasang. Batas
+    | ukuran dapat diubah lewat environment tanpa mengubah kode.
+    |
+    */
+
+    'competency_import_max_kb' => (int) env('COMPETENCY_IMPORT_MAX_KB', 5120),
 
     /*
     |--------------------------------------------------------------------------

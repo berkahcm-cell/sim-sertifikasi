@@ -42,6 +42,7 @@ class MenuBuilder
                     $this->item($this->label($role, ['admin_tuk' => 'Profil TUK Saya'], 'TUK'), 'bi-geo-alt', 'tuks.index', 'tuks.view', 'tuks.*'),
                     $this->item('Asesor', 'bi-person-badge', 'assessors.index', 'assessors.view', 'assessors.*'),
                     $this->item('Skema Sertifikasi', 'bi-journal-check', 'schemes.index', 'schemes.view', 'schemes.*'),
+                    $this->item('Unit Kompetensi', 'bi-diagram-3', 'competency-units.index', 'competency_units.view', 'competency-units.*'),
                     $this->item($this->label($role, ['admin_mitra' => 'Data Peserta', 'asesi' => 'Data Saya', 'asesor' => 'Daftar Asesi'], 'Asesi / Peserta'), 'bi-person-vcard', null, 'applicants.view'),
                     $this->item($this->label($role, ['admin_mitra' => 'Pendaftaran Peserta', 'asesi' => 'Pendaftaran Saya'], 'Pendaftaran'), 'bi-clipboard-plus', null, 'registrations.view'),
                     $this->item($this->label($role, ['asesor' => 'Jadwal Penugasan'], 'Jadwal'), 'bi-calendar3', null, 'schedules.view'),

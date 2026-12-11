@@ -6,11 +6,15 @@ use App\Modules\Assessment\Models\AssessmentItem;
 use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\Registration\Models\Apl02Answer;
 use App\Support\Models\ModuleModel;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CompetencyElement extends ModuleModel
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'competency_unit_id',
         'code',
@@ -33,7 +37,7 @@ class CompetencyElement extends ModuleModel
 
     public function performanceCriteria(): HasMany
     {
-        return $this->hasMany(PerformanceCriterion::class);
+        return $this->hasMany(PerformanceCriterion::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function instruments(): HasMany
@@ -54,5 +58,30 @@ class CompetencyElement extends ModuleModel
     public function apl02Answers(): HasMany
     {
         return $this->hasMany(Apl02Answer::class);
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        if (blank($term)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($term): void {
+            $query->where('code', 'ilike', "%{$term}%")
+                ->orWhere('title', 'ilike', "%{$term}%")
+                ->orWhere('description', 'ilike', "%{$term}%");
+        });
+    }
+
+    public function hasOperationalHistory(): bool
+    {
+        return $this->assessmentItems()->exists()
+            || $this->assessmentResults()->exists()
+            || $this->apl02Answers()->exists();
+    }
+
+    public function hasReferenceDependencies(): bool
+    {
+        return $this->instruments()->exists();
     }
 }

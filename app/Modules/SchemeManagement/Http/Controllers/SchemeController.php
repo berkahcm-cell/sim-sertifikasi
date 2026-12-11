@@ -41,7 +41,7 @@ class SchemeController extends Controller
         $direction = $filters['direction'] ?? 'asc';
 
         $schemes = $this->scope->schemes($request->user())
-            ->withCount(['documents', 'versions', 'registrations', 'assessmentSchedules', 'assessorSchemes'])
+            ->withCount(['documents', 'versions', 'registrations', 'assessmentSchedules', 'assessorSchemes', 'competencyUnits'])
             ->search($filters['search'] ?? null)
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
@@ -87,6 +87,7 @@ class SchemeController extends Controller
             'currentVersion' => $scheme->currentVersion()->first(),
             'documents' => $scheme->documents()->with('uploader')->latest()->get(),
             'assessorAuthorizations' => $scheme->assessorSchemes()->with('assessor')->orderByDesc('assigned_at')->get(),
+            'competencyUnits' => $scheme->competencyUnits()->withCount('elements')->orderBy('sort_order')->orderBy('code')->get(),
             'activities' => $scheme->auditLogs()->latest('created_at')->limit(10)->get(),
             'allowedTransitions' => $scheme->status->allowedTransitions(),
             'documentTypes' => SchemeDocumentType::options(),

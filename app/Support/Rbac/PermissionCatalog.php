@@ -100,6 +100,19 @@ class PermissionCatalog
                     'schemes.manage_versions' => 'Mengelola versi skema',
                 ],
             ],
+            'competency_units' => [
+                'label' => 'Unit Kompetensi',
+                'permissions' => [
+                    'competency_units.view' => 'Melihat unit kompetensi',
+                    'competency_units.create' => 'Menambah unit kompetensi',
+                    'competency_units.update' => 'Mengubah unit kompetensi',
+                    'competency_units.delete' => 'Mengarsipkan unit kompetensi',
+                    'competency_units.import' => 'Mengimpor unit kompetensi',
+                    'competency_units.export' => 'Mengekspor unit kompetensi',
+                    'competency_elements.manage' => 'Mengelola elemen kompetensi',
+                    'performance_criteria.manage' => 'Mengelola kriteria unjuk kerja (KUK)',
+                ],
+            ],
             'applicants' => [
                 'label' => 'Asesi / Peserta',
                 'permissions' => [

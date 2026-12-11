@@ -10,6 +10,7 @@ use App\Modules\Certification\Models\Certificate;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
+use App\Modules\SchemeManagement\Models\CompetencyUnit;
 use App\Modules\SchemeManagement\Models\Scheme;
 use App\Modules\TUKManagement\Models\Tuk;
 use App\Modules\UserManagement\Models\Assessor;
@@ -311,6 +312,44 @@ class DataScope
 
         if ($user->hasRole(UserRole::Asesi->value)) {
             return $query->published();
+        }
+
+        return $this->deny($query);
+    }
+
+    /**
+     * Unit kompetensi mengikuti skema induk. Asesor hanya melihat unit pada
+     * skema yang kewenangannya masih aktif, Asesi hanya unit pada skema yang
+     * pernah/sedang ia daftarkan. Admin Mitra dan Admin TUK tidak memiliki
+     * akses master unit kompetensi LSP.
+     */
+    public function competencyUnits(User $user): Builder
+    {
+        $query = CompetencyUnit::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->whereHas('scheme.assessorSchemes', function (Builder $query) use ($assessorId): void {
+                    $query->where('assessor_id', $assessorId)
+                        ->where('is_active', true)
+                        ->where(function (Builder $query): void {
+                            $query->whereNull('expires_at')
+                                ->orWhereDate('expires_at', '>=', now()->toDateString());
+                        });
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->whereHas('scheme.registrations.applicant', function (Builder $query) use ($user): void {
+                $query->where('user_id', $user->getKey());
+            });
         }
 
         return $this->deny($query);

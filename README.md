@@ -2,8 +2,22 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 09 — Manajemen Skema Sertifikasi.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat.
+> **Status saat ini: Sprint 10 — Manajemen Unit Kompetensi.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope.
+
+## Fitur Sprint 10 — Manajemen Unit Kompetensi
+
+- CRUD unit kompetensi yang selalu terikat skema, dengan pencarian kode/judul/deskripsi/standar, filter skema dan status, serta pagination.
+- Hierarki Skema → Unit → Elemen → KUK memakai relasi database, bukan JSON.
+- Pengelolaan elemen dan KUK dengan urutan otomatis, validasi kepemilikan, serta proteksi IDOR.
+- Status unit `aktif`/`nonaktif` diselaraskan dengan flag `is_active`; unit nonaktif tetap menyimpan elemen dan KUK.
+- Soft delete untuk unit, elemen, dan KUK; arsip diblokir bila sudah dipakai asesmen/APL-02 atau memiliki instrumen.
+- Skema dan kode unit terkunci setelah unit dipakai; field deskriptif dan status tetap dapat diperbarui.
+- Import CSV dengan header wajib, pratinjau per baris, pesan kesalahan, deteksi duplikat, konfirmasi, transaksi aman, dan riwayat import.
+- Export CSV daftar unit dan hierarki lengkap sesuai DataScope pengguna.
+- 8 permission baru dan perluasan `CompetencyUnitPolicy`; Direktur dapat melihat/export, Admin Mitra/TUK tidak memiliki akses master unit, Asesor/Asesi dibatasi per skema.
+- Audit untuk pembuatan/perubahan/status/arsip elemen/KUK, import, dan export.
+- Detail skema menampilkan jumlah unit dan tab Unit Kompetensi; detail unit memakai accordion elemen/KUK.
 
 ## Fitur Sprint 09 — Manajemen Skema Sertifikasi
 
