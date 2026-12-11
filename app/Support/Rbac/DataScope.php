@@ -10,6 +10,7 @@ use App\Modules\Certification\Models\Certificate;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
+use App\Modules\SchemeManagement\Models\Scheme;
 use App\Modules\TUKManagement\Models\Tuk;
 use App\Modules\UserManagement\Models\Assessor;
 use Illuminate\Database\Eloquent\Builder;
@@ -275,6 +276,41 @@ class DataScope
 
         if ($user->hasRole(UserRole::Asesor->value)) {
             return $query->where('user_id', $user->getKey());
+        }
+
+        return $this->deny($query);
+    }
+
+    /**
+     * Skema bersifat global untuk LSP. Asesor hanya melihat skema yang
+     * kewenangannya masih aktif, sedangkan Asesi hanya melihat skema yang
+     * sudah dipublikasikan dan masih berlaku untuk pendaftaran.
+     */
+    public function schemes(User $user): Builder
+    {
+        $query = Scheme::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->whereHas('assessorSchemes', function (Builder $query) use ($assessorId): void {
+                    $query->where('assessor_id', $assessorId)
+                        ->where('is_active', true)
+                        ->where(function (Builder $query): void {
+                            $query->whereNull('expires_at')
+                                ->orWhereDate('expires_at', '>=', now()->toDateString());
+                        });
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->published();
         }
 
         return $this->deny($query);

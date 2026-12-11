@@ -2,16 +2,22 @@
 
 namespace App\Modules\SchemeManagement\Models;
 
-use App\Enums\EntityStatus;
-use App\Modules\Assessment\Models\AssessmentSchedule;
+use App\Enums\SchemeStatus;
+use App\Models\AuditLog;
+use App\Models\FileAttachment;
+use App\Models\User;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Registration\Models\Registration;
+use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\UserManagement\Models\Assessor;
 use App\Modules\UserManagement\Models\AssessorScheme;
 use App\Support\Models\ModuleModel;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Scheme extends ModuleModel
@@ -24,21 +30,32 @@ class Scheme extends ModuleModel
         'type',
         'description',
         'requirements',
+        'document_number',
         'document_path',
         'version',
         'status',
         'effective_from',
         'effective_until',
+        'review_date',
+        'notes',
+        'submitted_at',
+        'verified_at',
+        'verified_by',
+        'published_at',
         'is_active',
     ];
 
     protected function casts(): array
     {
         return [
-            'status' => EntityStatus::class,
+            'status' => SchemeStatus::class,
             'is_active' => 'boolean',
             'effective_from' => 'date',
             'effective_until' => 'date',
+            'review_date' => 'date',
+            'submitted_at' => 'datetime',
+            'verified_at' => 'datetime',
+            'published_at' => 'datetime',
         ];
     }
 
@@ -79,8 +96,97 @@ class Scheme extends ModuleModel
         return $this->hasMany(Certificate::class);
     }
 
+    public function versions(): HasMany
+    {
+        return $this->hasMany(SchemeVersion::class)->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    public function currentVersion(): HasOne
+    {
+        return $this->hasOne(SchemeVersion::class)->where('is_current', true)->latestOfMany();
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function documents(): MorphMany
+    {
+        return $this->morphMany(FileAttachment::class, 'attachable');
+    }
+
+    public function auditLogs(): MorphMany
+    {
+        return $this->morphMany(AuditLog::class, 'entity');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeStatus(Builder $query, SchemeStatus|string $status): Builder
+    {
+        return $query->where('status', $status instanceof SchemeStatus ? $status->value : $status);
+    }
+
+    /**
+     * Hanya skema aktif yang sudah dipublikasikan dan belum melewati masa
+     * berlaku yang boleh dilihat sebagai skema pendaftaran.
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', SchemeStatus::Active->value)
+            ->where('is_active', true)
+            ->whereNotNull('published_at')
+            ->where(function (Builder $query): void {
+                $query->whereNull('effective_until')
+                    ->orWhereDate('effective_until', '>=', now()->toDateString());
+            });
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        if (blank($term)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($term): void {
+            $query->where('name', 'ilike', "%{$term}%")
+                ->orWhere('code', 'ilike', "%{$term}%")
+                ->orWhere('document_number', 'ilike', "%{$term}%")
+                ->orWhere('description', 'ilike', "%{$term}%");
+        });
+    }
+
+    /**
+     * Skema yang sudah dipakai transaksi historis tidak boleh diubah secara
+     * destruktif. Perubahan harus melalui versi baru.
+     */
+    public function hasOperationalHistory(): bool
+    {
+        return $this->registrations()->exists()
+            || $this->assessmentSchedules()->exists()
+            || $this->certificates()->exists();
+    }
+
+    public function hasReferenceDependencies(): bool
+    {
+        return $this->competencyUnits()->exists()
+            || $this->instruments()->exists();
+    }
+
+    public function isOperational(): bool
+    {
+        return $this->status === SchemeStatus::Active;
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->isOperational()
+            && $this->is_active
+            && $this->published_at !== null
+            && ($this->effective_until === null || $this->effective_until->isToday() || $this->effective_until->isFuture());
     }
 }

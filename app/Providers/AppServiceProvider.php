@@ -28,6 +28,7 @@ use App\Policies\AssessorPolicy;
 use App\Policies\CertificatePolicy;
 use App\Policies\MitraPolicy;
 use App\Policies\RegistrationPolicy;
+use App\Policies\SchemePolicy;
 use App\Policies\TukPolicy;
 use App\Policies\UserPolicy;
 use App\Services\Dashboard\DashboardCache;
@@ -58,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Mitra::class, MitraPolicy::class);
         Gate::policy(Tuk::class, TukPolicy::class);
         Gate::policy(Assessor::class, AssessorPolicy::class);
+        Gate::policy(Scheme::class, SchemePolicy::class);
         Gate::policy(Registration::class, RegistrationPolicy::class);
         Gate::policy(Assessment::class, AssessmentPolicy::class);
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);

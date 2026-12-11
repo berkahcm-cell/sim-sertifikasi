@@ -95,6 +95,9 @@ class PermissionCatalog
                     'schemes.create' => 'Menambah skema',
                     'schemes.update' => 'Mengubah skema',
                     'schemes.delete' => 'Menghapus skema',
+                    'schemes.change_status' => 'Mengubah status skema',
+                    'schemes.manage_documents' => 'Mengelola dokumen skema',
+                    'schemes.manage_versions' => 'Mengelola versi skema',
                 ],
             ],
             'applicants' => [

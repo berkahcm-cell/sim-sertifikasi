@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint08'),
+    'version' => env('APP_VERSION', '1.0.0-sprint09'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -98,6 +98,28 @@ return [
     'assessor_document_max_kb' => (int) env('ASSESSOR_DOCUMENT_MAX_KB', 5120),
 
     'assessor_document_mimes' => env('ASSESSOR_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Scheme management
+    |--------------------------------------------------------------------------
+    |
+    | Jenis skema bersifat konfigurasi agar LSP dapat menyesuaikan tanpa
+    | migration. Daftar ini bukan klasifikasi resmi; nilai final harus
+    | dikonfirmasi kepada LSP. Dokumen skema memakai private local disk dan
+    | validasi yang sama dengan modul sebelumnya.
+    |
+    */
+
+    'scheme_types' => [
+        'okupasi' => 'Okupasi',
+        'klaster' => 'Klaster',
+        'lainnya' => 'Lainnya',
+    ],
+
+    'scheme_document_max_kb' => (int) env('SCHEME_DOCUMENT_MAX_KB', 5120),
+
+    'scheme_document_mimes' => env('SCHEME_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
 
     /*
     |--------------------------------------------------------------------------

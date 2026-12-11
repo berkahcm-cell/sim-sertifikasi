@@ -2,8 +2,23 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 08 — Manajemen Asesor.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas.
+> **Status saat ini: Sprint 09 — Manajemen Skema Sertifikasi.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat.
+
+## Fitur Sprint 09 — Manajemen Skema Sertifikasi
+
+- CRUD skema sertifikasi dengan pencarian kode/nama/nomor dokumen/deskripsi, filter status/jenis, sorting tervalidasi, pagination, badge status, dan empty state.
+- Identitas skema: kode unik, nama, jenis/kategori, deskripsi/tujuan, persyaratan, nomor dokumen/penetapan, versi, tanggal mulai/akhir berlaku, tanggal peninjauan, dan catatan internal.
+- Status `draft`, `menunggu_verifikasi`, `aktif`, `perlu_perbaikan`, `ditangguhkan`, `nonaktif`, `kedaluwarsa` dengan transisi tervalidasi; alasan wajib untuk perbaikan, penangguhan, penonaktifan, dan kedaluwarsa.
+- Skema baru selalu draft; aktivasi hanya melalui aksi resmi dengan verifikasi dan audit, tidak pernah otomatis.
+- Riwayat versi pada `scheme_versions` sebagai snapshot imutabel; versi lama tidak ditimpa dan versi baru memerlukan verifikasi ulang.
+- Skema dengan riwayat pendaftaran/jadwal/sertifikat tidak dapat diubah identitasnya; perubahan harus melalui versi baru.
+- Dokumen privat pada `storage/app/private/schemes/{id}/documents` dengan validasi MIME/ukuran, unduhan terotorisasi, penggantian, penghapusan, dan audit.
+- Relasi asesor–skema memakai pivot `assessor_schemes` Sprint 08 tanpa duplikasi; detail skema menampilkan asesor terotorisasi.
+- DataScope: Superadmin/Admin LSP/Direktur melihat semua; Asesor hanya skema dengan kewenangan aktif; Asesi hanya skema aktif, terpublikasi, dan masih berlaku; Admin Mitra/Admin TUK tidak memiliki akses global.
+- 68 permission (65 Sprint 08 + `schemes.change_status`, `schemes.manage_documents`, `schemes.manage_versions`) dan `SchemePolicy` untuk view/create/update/delete/status/dokumen/versi.
+- Audit log untuk pembuatan/perubahan skema, transisi status, versi, dokumen, dan pengarsipan.
+- Pengarsipan memakai soft delete, hanya Superadmin, tanpa riwayat operasional dan tanpa dependensi unit kompetensi/instrumen.
 
 ## Ringkasan Teknologi
 
@@ -108,6 +123,11 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 
 Dokumentasi:
 
+- [Laporan Sprint 09](docs/sprint-reports/sprint-09-report.md)
+- [Panduan Manajemen Skema](docs/schemes/scheme-management.md)
+- [Kamus Data Skema](docs/schemes/scheme-data-dictionary.md)
+- [Alur Status Skema](docs/schemes/scheme-status-workflow.md)
+- [Versioning Skema](docs/schemes/scheme-versioning.md)
 - [Laporan Sprint 08](docs/sprint-reports/sprint-08-report.md)
 - [Panduan Manajemen Asesor](docs/assessors/assessor-management.md)
 - [Kamus Data Asesor](docs/assessors/assessor-data-dictionary.md)

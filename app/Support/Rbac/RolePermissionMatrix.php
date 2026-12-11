@@ -33,6 +33,7 @@ class RolePermissionMatrix
                 'assessors.change_status', 'assessors.manage_qualifications',
                 'assessors.manage_schemes', 'assessors.manage_documents',
                 'schemes.view', 'schemes.create', 'schemes.update',
+                'schemes.change_status', 'schemes.manage_documents', 'schemes.manage_versions',
                 'applicants.view', 'applicants.create', 'applicants.update',
                 'registrations.view', 'registrations.create', 'registrations.update', 'registrations.verify',
                 'schedules.view', 'schedules.create', 'schedules.update',

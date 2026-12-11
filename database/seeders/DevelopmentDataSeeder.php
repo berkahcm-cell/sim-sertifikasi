@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Enums\AssessorStatus;
-use App\Enums\EntityStatus;
 use App\Enums\MitraStatus;
+use App\Enums\SchemeStatus;
 use App\Enums\TukStatus;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\SchemeManagement\Models\AssessmentInstrument;
@@ -110,10 +110,13 @@ class DevelopmentDataSeeder extends Seeder
                 'type' => 'okupasi',
                 'description' => 'Skema contoh untuk pengembangan Sprint 02.',
                 'requirements' => 'Peserta memiliki pengalaman dasar administrasi jaringan.',
+                'document_number' => 'DOK-DEV-001',
                 'version' => '1.0',
-                'status' => EntityStatus::Active,
+                'status' => SchemeStatus::Active,
                 'effective_from' => now()->subMonths(6)->toDateString(),
+                'published_at' => now()->subMonths(6),
                 'is_active' => true,
+                'notes' => 'DATA PENGEMBANGAN - bukan data resmi LSP.',
             ]
         );
 
