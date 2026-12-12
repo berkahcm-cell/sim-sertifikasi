@@ -12,6 +12,7 @@ use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Apl01Document;
 use App\Modules\Registration\Models\Apl01Form;
+use App\Modules\Registration\Models\Apl01Requirement;
 use App\Modules\Registration\Models\Apl02Form;
 use App\Modules\Registration\Models\DocumentVerification;
 use App\Modules\Registration\Models\Registration;
@@ -22,6 +23,8 @@ use App\Modules\SchemeManagement\Models\CompetencyUnit;
 use App\Modules\SchemeManagement\Models\Scheme;
 use App\Modules\TUKManagement\Models\Tuk;
 use App\Modules\UserManagement\Models\Assessor;
+use App\Policies\Apl01FormPolicy;
+use App\Policies\Apl01RequirementPolicy;
 use App\Policies\ApplicantPolicy;
 use App\Policies\AssessmentPolicy;
 use App\Policies\AssessmentSchedulePolicy;
@@ -64,6 +67,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Scheme::class, SchemePolicy::class);
         Gate::policy(CompetencyUnit::class, CompetencyUnitPolicy::class);
         Gate::policy(Registration::class, RegistrationPolicy::class);
+        Gate::policy(Apl01Form::class, Apl01FormPolicy::class);
+        Gate::policy(Apl01Requirement::class, Apl01RequirementPolicy::class);
         Gate::policy(Assessment::class, AssessmentPolicy::class);
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);
         Gate::policy(Certificate::class, CertificatePolicy::class);
@@ -87,6 +92,7 @@ class AppServiceProvider extends ServiceProvider
             Applicant::class,
             Registration::class,
             Apl01Form::class,
+            Apl01Requirement::class,
             Apl01Document::class,
             DocumentVerification::class,
             Apl02Form::class,

@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\Registration\Http\Controllers\Apl01AdminController;
+use App\Modules\Registration\Http\Controllers\Apl01RequirementController;
+use App\Modules\Registration\Http\Controllers\AsesiApl01Controller;
 use App\Modules\Registration\Http\Controllers\MyRegistrationController;
 use App\Modules\Registration\Http\Controllers\RegistrationAdminController;
 use Illuminate\Support\Facades\Route;
@@ -59,5 +62,103 @@ Route::middleware(['auth', 'permission:registrations.verify'])
     ->group(function (): void {
         Route::patch('/{registration}/status', [RegistrationAdminController::class, 'transition'])
             ->whereNumber('registration')
+            ->name('status');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| APL-01 routes (Sprint 12)
+|--------------------------------------------------------------------------
+|
+| Halaman Asesi menggunakan role:asesi, binding pendaftaran, dan policy
+| Apl01FormPolicy. Halaman admin memakai permission ditambah DataScope
+| sehingga Admin Mitra/TUK tidak dapat membuka formulir di luar wilayahnya.
+|
+*/
+
+Route::middleware(['auth', 'role:asesi'])
+    ->prefix('asesi/pendaftaran/{registration}/apl01')
+    ->name('apl01.my.')
+    ->group(function (): void {
+        Route::get('/', [AsesiApl01Controller::class, 'show'])
+            ->whereNumber('registration')
+            ->name('show');
+        Route::post('/', [AsesiApl01Controller::class, 'store'])
+            ->whereNumber('registration')
+            ->name('store');
+        Route::get('/isi', [AsesiApl01Controller::class, 'edit'])
+            ->whereNumber('registration')
+            ->name('edit');
+        Route::put('/', [AsesiApl01Controller::class, 'update'])
+            ->whereNumber('registration')
+            ->name('update');
+        Route::post('/ajukan', [AsesiApl01Controller::class, 'submit'])
+            ->whereNumber('registration')
+            ->name('submit');
+        Route::get('/pratinjau', [AsesiApl01Controller::class, 'preview'])
+            ->whereNumber('registration')
+            ->name('preview');
+        Route::get('/pdf', [AsesiApl01Controller::class, 'pdf'])
+            ->whereNumber('registration')
+            ->name('pdf');
+
+        Route::post('/dokumen', [AsesiApl01Controller::class, 'storeDocument'])
+            ->whereNumber('registration')
+            ->name('documents.store');
+        Route::delete('/dokumen/{document}', [AsesiApl01Controller::class, 'destroyDocument'])
+            ->whereNumber('registration')
+            ->whereNumber('document')
+            ->name('documents.destroy');
+        Route::get('/dokumen/{document}/pratinjau', [AsesiApl01Controller::class, 'previewDocument'])
+            ->whereNumber('registration')
+            ->whereNumber('document')
+            ->name('documents.preview');
+        Route::get('/dokumen/{document}/unduh', [AsesiApl01Controller::class, 'downloadDocument'])
+            ->whereNumber('registration')
+            ->whereNumber('document')
+            ->name('documents.download');
+    });
+
+Route::middleware(['auth', 'permission:apl01.manage_requirements'])
+    ->prefix('apl01/persyaratan')
+    ->name('apl01.requirements.')
+    ->group(function (): void {
+        Route::get('/', [Apl01RequirementController::class, 'index'])->name('index');
+        Route::post('/', [Apl01RequirementController::class, 'store'])->name('store');
+        Route::put('/{requirement}', [Apl01RequirementController::class, 'update'])
+            ->whereNumber('requirement')
+            ->name('update');
+        Route::delete('/{requirement}', [Apl01RequirementController::class, 'destroy'])
+            ->whereNumber('requirement')
+            ->name('destroy');
+    });
+
+Route::middleware(['auth', 'permission:apl01.view'])
+    ->prefix('apl01')
+    ->name('apl01.')
+    ->group(function (): void {
+        Route::get('/', [Apl01AdminController::class, 'index'])->name('index');
+        Route::get('/{apl01Form}/pdf', [Apl01AdminController::class, 'pdf'])
+            ->whereNumber('apl01Form')
+            ->name('pdf');
+        Route::get('/{apl01Form}/dokumen/{document}/pratinjau', [Apl01AdminController::class, 'previewDocument'])
+            ->whereNumber('apl01Form')
+            ->whereNumber('document')
+            ->name('documents.preview');
+        Route::get('/{apl01Form}/dokumen/{document}/unduh', [Apl01AdminController::class, 'downloadDocument'])
+            ->whereNumber('apl01Form')
+            ->whereNumber('document')
+            ->name('documents.download');
+        Route::get('/{apl01Form}', [Apl01AdminController::class, 'show'])
+            ->whereNumber('apl01Form')
+            ->name('show');
+    });
+
+Route::middleware(['auth', 'permission:apl01.verify'])
+    ->prefix('apl01')
+    ->name('apl01.')
+    ->group(function (): void {
+        Route::patch('/{apl01Form}/status', [Apl01AdminController::class, 'transition'])
+            ->whereNumber('apl01Form')
             ->name('status');
     });

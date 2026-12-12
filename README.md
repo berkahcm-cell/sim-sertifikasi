@@ -2,8 +2,31 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 11 — Manajemen Unit Kompetensi.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope.
+> **Status saat ini: Sprint 12 — Formulir APL-01.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran.
+
+## Fitur Sprint 12 - Formulir APL-01
+
+- Formulir APL-01 di `/asesi/pendaftaran/{registration}/apl01` yang selalu terhubung ke tepat satu pendaftaran, dengan nomor `APL01/{nomor-pendaftaran}` dan satu formulir aktif per pendaftaran.
+- Prefill otomatis data pribadi dan pekerjaan dari profil Asesi, dilengkapi bagian data pendaftaran (baca-saja), data pribadi, data pekerjaan, tujuan permohonan, pernyataan, serta persyaratan administrasi per skema.
+- Penyimpanan draf bertahap, validasi data pribadi/pekerjaan/tujuan, pengajuan dengan pernyataan kebenaran data, serta penguncian formulir setelah diajukan.
+- Dokumen APL-01 (PDF/JPG/JPEG/PNG) dengan batas ukuran dan format per persyaratan skema, validasi MIME/ekstensi, penyimpanan privat, checksum SHA-256, metadata, versi, dan riwayat penggantian.
+- Status formulir terpisah dari pendaftaran: `draft`, `submitted`, `under_review`, `revision`, `verified`, `rejected`, dengan validasi transisi, riwayat pemeriksaan, audit log, dan notifikasi database.
+- Pemeriksaan Admin LSP: mulai peninjauan, minta revisi, verifikasi, atau tolak dengan catatan wajib; verifikasi formulir menandai dokumen aktif valid tanpa mengubah status pendaftaran secara otomatis.
+- Pratinjau formulir dan PDF APL-01 (Dompdf) untuk Asesi dan admin berwenang; PDF final memakai data formulir, bukan data profil yang dapat berubah.
+- Permission granular `apl01.view`, `apl01.create`, `apl01.update`, `apl01.submit`, `apl01.verify`, `apl01.request_revision`, `apl01.reject`, `apl01.download`, `apl01.print`, dan `apl01.manage_requirements` dengan policy serta DataScope per Mitra/TUK.
+- Pengelolaan persyaratan APL-01 per skema oleh Admin LSP/Superadmin, termasuk urutan, status wajib/opsional, format file, dan ukuran maksimum.
+
+Dokumentasi:
+
+- [Laporan Sprint 12](docs/sprint-reports/sprint-12-report.md)
+- [Formulir APL-01](docs/apl01/apl01-form.md)
+- [Alur Kerja APL-01](docs/apl01/apl01-workflow.md)
+- [Dokumen APL-01](docs/apl01/apl01-documents.md)
+- [Persyaratan APL-01](docs/apl01/apl01-requirements.md)
+- [Hak Akses APL-01](docs/apl01/apl01-permissions.md)
+- [PDF dan Cetak APL-01](docs/apl01/apl01-pdf.md)
+- [Kamus Data APL-01](docs/apl01/apl01-data-dictionary.md)
 
 ## Fitur Sprint 11 - Pendaftaran Asesi
 
@@ -333,7 +356,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint07` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint12` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |

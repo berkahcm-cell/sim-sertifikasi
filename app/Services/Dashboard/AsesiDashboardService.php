@@ -6,7 +6,6 @@ use App\Enums\AssessmentStatus;
 use App\Enums\CertificateStatus;
 use App\Enums\DecisionStatus;
 use App\Enums\DocumentStatus;
-use App\Enums\FormStatus;
 use App\Enums\RegistrationStatus;
 use App\Models\User;
 use App\Modules\Certification\Models\Certificate;
@@ -145,7 +144,7 @@ class AsesiDashboardService extends DashboardService
                     'Pengisian APL-01',
                     ! $latestRegistration?->apl01Form
                         ? 'pending'
-                        : ($latestRegistration->apl01Form->status === FormStatus::Approved ? 'done' : 'current'),
+                        : ($latestRegistration->apl01Form->status->isVerified() ? 'done' : 'current'),
                     $apl01Label,
                     $latestRegistration?->apl01Form?->submitted_at ? $this->date($latestRegistration->apl01Form->submitted_at) : null,
                 ),
@@ -165,7 +164,7 @@ class AsesiDashboardService extends DashboardService
                     'Pengisian APL-02',
                     ! $latestRegistration?->apl02Form
                         ? 'pending'
-                        : ($latestRegistration->apl02Form->status === FormStatus::Approved ? 'done' : 'current'),
+                        : ($latestRegistration->apl02Form->status->isVerified() ? 'done' : 'current'),
                     $apl02Label,
                     $latestRegistration?->apl02Form?->submitted_at ? $this->date($latestRegistration->apl02Form->submitted_at) : null,
                 ),

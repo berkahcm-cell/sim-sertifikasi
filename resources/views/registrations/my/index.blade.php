@@ -37,6 +37,7 @@
                         <th scope="col">Mitra / TUK</th>
                         <th scope="col">Tanggal</th>
                         <th scope="col">Status</th>
+                        <th scope="col">APL-01</th>
                         <th scope="col" class="text-end">Aksi</th>
                     </tr>
                 </thead>
@@ -59,7 +60,17 @@
                             </td>
                             <td class="small">{{ $registration->registered_at?->format('d-m-Y') ?? '-' }}</td>
                             <td><x-registration-status :status="$registration->status" /></td>
+                            <td>
+                                @if ($registration->apl01Form)
+                                    <x-apl01-status :status="$registration->apl01Form->status" />
+                                @else
+                                    <span class="badge text-bg-light text-dark">Belum diisi</span>
+                                @endif
+                            </td>
                             <td class="text-end">
+                                <a href="{{ route('apl01.my.show', ['registration' => $registration]) }}" class="btn btn-sm btn-outline-primary" title="Formulir APL-01">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                </a>
                                 <a href="{{ route('registrations.my.show', $registration) }}" class="btn btn-sm btn-outline-secondary" title="Detail">
                                     <i class="bi bi-eye"></i>
                                 </a>
@@ -77,7 +88,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-5">
+                            <td colspan="7" class="text-center text-muted py-5">
                                 <i class="bi bi-clipboard-x fs-2 d-block mb-2"></i>
                                 Belum ada pendaftaran. Mulai pendaftaran baru setelah profil Anda lengkap.
                             </td>

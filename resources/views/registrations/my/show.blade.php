@@ -12,6 +12,9 @@
             ]" />
         </x-slot:breadcrumb>
         <x-slot:actions>
+            <a href="{{ route('apl01.my.show', ['registration' => $registration]) }}" class="btn btn-outline-primary">
+                <i class="bi bi-file-earmark-text me-1"></i> Formulir APL-01
+            </a>
             @if ($registration->isEditableByApplicant())
                 <a href="{{ route('registrations.my.edit', $registration) }}" class="btn btn-outline-secondary">
                     <i class="bi bi-pencil me-1"></i> Ubah Draf

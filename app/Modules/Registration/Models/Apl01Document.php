@@ -15,6 +15,7 @@ class Apl01Document extends ModuleModel
     protected $fillable = [
         'registration_id',
         'apl01_form_id',
+        'apl01_requirement_id',
         'document_type',
         'title',
         'file_path',
@@ -48,6 +49,11 @@ class Apl01Document extends ModuleModel
         return $this->belongsTo(Apl01Form::class);
     }
 
+    public function requirement(): BelongsTo
+    {
+        return $this->belongsTo(Apl01Requirement::class, 'apl01_requirement_id');
+    }
+
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
@@ -66,5 +72,10 @@ class Apl01Document extends ModuleModel
     public function scopeCurrent(Builder $query): Builder
     {
         return $query->where('is_current', true);
+    }
+
+    public function isPreviewable(): bool
+    {
+        return in_array($this->mime_type, ['application/pdf', 'image/jpeg', 'image/png'], true);
     }
 }

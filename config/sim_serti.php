@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint11'),
+    'version' => env('APP_VERSION', '1.0.0-sprint12'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -171,6 +171,40 @@ return [
         'S1' => 'Sarjana (S1)',
         'S2' => 'Magister (S2)',
         'S3' => 'Doktor (S3)',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | APL-01 application form (Sprint 12)
+    |--------------------------------------------------------------------------
+    |
+    | Daftar tujuan, status pekerjaan, versi formulir, dan teks pernyataan
+    | bersifat konfigurasi karena formulir resmi LSP KOMSINDO belum tersedia
+    | di repositori ini. Nilai final harus dikonfirmasi kepada LSP sebelum
+    | produksi. Dokumen APL-01 selalu disimpan pada private local disk.
+    |
+    */
+
+    'apl01_form_version' => env('APL01_FORM_VERSION', '1.0'),
+    'apl01_form_number_prefix' => env('APL01_FORM_NUMBER_PREFIX', 'APL01'),
+    'apl01_statement_version' => env('APL01_STATEMENT_VERSION', '1.0'),
+    'apl01_document_max_kb' => (int) env('APL01_DOCUMENT_MAX_KB', 5120),
+    'apl01_document_mimes' => env('APL01_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png'),
+
+    'apl01_statement' => env('APL01_STATEMENT', 'Saya menyatakan bahwa data yang saya sampaikan benar, dokumen yang saya unggah sesuai dengan dokumen asli, saya bersedia mengikuti proses sertifikasi sesuai ketentuan LSP, dan saya menyetujui penggunaan data untuk keperluan proses sertifikasi sesuai kebijakan privasi LSP.'),
+
+    'apl01_purposes' => [
+        'initial' => 'Sertifikasi Awal',
+        'renewal' => 'Sertifikasi Ulang',
+        'recognition' => 'Pengakuan Kompetensi',
+        'other' => 'Tujuan Lainnya',
+    ],
+
+    'apl01_employment_statuses' => [
+        'employed' => 'Bekerja',
+        'self_employed' => 'Wirausaha',
+        'unemployed' => 'Belum Bekerja',
+        'other' => 'Lainnya',
     ],
 
     /*

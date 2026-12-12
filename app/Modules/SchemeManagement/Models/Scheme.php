@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\FileAttachment;
 use App\Models\User;
 use App\Modules\Certification\Models\Certificate;
+use App\Modules\Registration\Models\Apl01Requirement;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\UserManagement\Models\Assessor;
@@ -72,6 +73,13 @@ class Scheme extends ModuleModel
     public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);
+    }
+
+    public function apl01Requirements(): HasMany
+    {
+        return $this->hasMany(Apl01Requirement::class, 'scheme_id')
+            ->orderBy('sequence_number')
+            ->orderBy('id');
     }
 
     public function assessmentSchedules(): HasMany

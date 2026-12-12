@@ -42,13 +42,13 @@ class AdminLspDashboardService extends DashboardService
             $apl01Incomplete = (clone $registrationsInRange)
                 ->where(function ($query): void {
                     $query->whereDoesntHave('apl01Form')
-                        ->orWhereHas('apl01Form', fn ($form) => $form->where('status', '!=', FormStatus::Approved->value));
+                        ->orWhereHas('apl01Form', fn ($form) => $form->whereNotIn('status', [FormStatus::Approved->value, FormStatus::Verified->value]));
                 })
                 ->count();
             $apl02Incomplete = (clone $registrationsInRange)
                 ->where(function ($query): void {
                     $query->whereDoesntHave('apl02Form')
-                        ->orWhereHas('apl02Form', fn ($form) => $form->where('status', '!=', FormStatus::Approved->value));
+                        ->orWhereHas('apl02Form', fn ($form) => $form->whereNotIn('status', [FormStatus::Approved->value, FormStatus::Verified->value]));
                 })
                 ->count();
 

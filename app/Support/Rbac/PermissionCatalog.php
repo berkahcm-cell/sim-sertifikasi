@@ -130,6 +130,21 @@ class PermissionCatalog
                     'registrations.verify' => 'Memverifikasi pendaftaran',
                 ],
             ],
+            'apl01' => [
+                'label' => 'Formulir APL-01',
+                'permissions' => [
+                    'apl01.view' => 'Melihat formulir APL-01',
+                    'apl01.create' => 'Membuat formulir APL-01',
+                    'apl01.update' => 'Mengubah formulir APL-01',
+                    'apl01.submit' => 'Mengajukan formulir APL-01',
+                    'apl01.verify' => 'Memverifikasi formulir APL-01',
+                    'apl01.request_revision' => 'Meminta revisi formulir APL-01',
+                    'apl01.reject' => 'Menolak formulir APL-01',
+                    'apl01.download' => 'Mengunduh dokumen APL-01',
+                    'apl01.print' => 'Mencetak formulir APL-01',
+                    'apl01.manage_requirements' => 'Mengelola persyaratan APL-01',
+                ],
+            ],
             'schedules' => [
                 'label' => 'Jadwal',
                 'permissions' => [
