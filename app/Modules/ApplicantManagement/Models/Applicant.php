@@ -3,6 +3,7 @@
 namespace App\Modules\ApplicantManagement\Models;
 
 use App\Enums\EntityStatus;
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Registration\Models\Registration;
@@ -29,9 +30,13 @@ class Applicant extends ModuleModel
         'address',
         'city',
         'province',
+        'district',
+        'village',
         'postal_code',
         'education_level',
         'occupation',
+        'institution_name',
+        'position',
         'photo_path',
         'status',
         'is_active',
@@ -65,6 +70,83 @@ class Applicant extends ModuleModel
     public function scheduleApplicants(): HasMany
     {
         return $this->hasMany(ScheduleApplicant::class);
+    }
+
+    /**
+     * Field minimum agar pendaftaran sertifikasi dapat dikirim.
+     *
+     * @return array<string, string>
+     */
+    public static function requiredProfileFields(): array
+    {
+        return [
+            'name' => 'Nama lengkap',
+            'nik' => 'NIK',
+            'birth_place' => 'Tempat lahir',
+            'birth_date' => 'Tanggal lahir',
+            'gender' => 'Jenis kelamin',
+            'address' => 'Alamat',
+            'province' => 'Provinsi',
+            'city' => 'Kabupaten/Kota',
+            'district' => 'Kecamatan',
+            'village' => 'Kelurahan/Desa',
+            'phone' => 'Nomor telepon/WhatsApp',
+            'email' => 'Email',
+            'education_level' => 'Pendidikan terakhir',
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function missingProfileFields(): array
+    {
+        $missing = [];
+
+        foreach (self::requiredProfileFields() as $field => $label) {
+            if (blank($this->{$field})) {
+                $missing[] = $label;
+            }
+        }
+
+        return $missing;
+    }
+
+    public function isProfileComplete(): bool
+    {
+        return $this->missingProfileFields() === [];
+    }
+
+    /**
+     * NIK selalu disamarkan pada daftar. Hanya role yang berkepentingan
+     * (Superadmin dan Admin LSP) yang boleh melihat nilai penuh.
+     */
+    public function maskedNik(): ?string
+    {
+        if (blank($this->nik)) {
+            return null;
+        }
+
+        $nik = (string) $this->nik;
+
+        return str_repeat('*', max(strlen($nik) - 4, 0)).substr($nik, -4);
+    }
+
+    public function nikFor(User $viewer): ?string
+    {
+        if (blank($this->nik)) {
+            return null;
+        }
+
+        return $this->canViewFullNik($viewer) ? $this->nik : $this->maskedNik();
+    }
+
+    public function canViewFullNik(User $viewer): bool
+    {
+        return $viewer->hasAnyRole([
+            UserRole::Superadmin->value,
+            UserRole::AdminLsp->value,
+        ]);
     }
 
     public function scopeActive(Builder $query): Builder

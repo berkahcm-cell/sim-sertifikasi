@@ -51,4 +51,14 @@ class RegistrationPolicy
             && $this->view($user, $registration)
             && $user->hasAnyRole([UserRole::Superadmin->value, UserRole::AdminLsp->value]);
     }
+
+    public function submit(User $user, Registration $registration): bool
+    {
+        return $this->update($user, $registration);
+    }
+
+    public function withdraw(User $user, Registration $registration): bool
+    {
+        return $this->update($user, $registration);
+    }
 }

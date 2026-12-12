@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint10'),
+    'version' => env('APP_VERSION', '1.0.0-sprint11'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -132,6 +132,46 @@ return [
     */
 
     'competency_import_max_kb' => (int) env('COMPETENCY_IMPORT_MAX_KB', 5120),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Applicant registration (Sprint 11)
+    |--------------------------------------------------------------------------
+    |
+    | Format nomor pendaftaran dapat diubah tanpa mengubah kode. Token yang
+    | didukung: {prefix}, {org}, {year}, {month}, {day}, {sequence}. Token
+    | {sequence} wajib berada di akhir format agar generator dapat menghitung
+    | urutan berikutnya secara deterministik.
+    |
+    */
+
+    'registration_number' => [
+        'format' => env('REGISTRATION_NUMBER_FORMAT', 'REG/{org}/{year}/{sequence}'),
+        'prefix' => env('REGISTRATION_NUMBER_PREFIX', 'REG'),
+        'organization_code' => env('REGISTRATION_ORG_CODE', 'KOM'),
+        'sequence_length' => (int) env('REGISTRATION_SEQUENCE_LENGTH', 6),
+    ],
+
+    'registration_number_max_retries' => (int) env('REGISTRATION_NUMBER_MAX_RETRIES', 5),
+
+    'registration_sources' => [
+        'self' => 'Pendaftaran Mandiri',
+        'admin_mitra' => 'Didaftarkan Admin Mitra',
+        'admin_lsp' => 'Didaftarkan Admin LSP',
+    ],
+
+    'applicant_education_levels' => [
+        'SD' => 'SD/Sederajat',
+        'SMP' => 'SMP/Sederajat',
+        'SMA' => 'SMA/SMK/Sederajat',
+        'D1' => 'Diploma 1',
+        'D2' => 'Diploma 2',
+        'D3' => 'Diploma 3',
+        'D4' => 'Diploma 4',
+        'S1' => 'Sarjana (S1)',
+        'S2' => 'Magister (S2)',
+        'S3' => 'Doktor (S3)',
+    ],
 
     /*
     |--------------------------------------------------------------------------

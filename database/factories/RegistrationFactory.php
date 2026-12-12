@@ -24,6 +24,7 @@ class RegistrationFactory extends Factory
             'scheme_id' => Scheme::factory(),
             'tuk_id' => null,
             'status' => RegistrationStatus::Draft,
+            'source' => 'self',
             'registered_at' => now(),
         ];
     }

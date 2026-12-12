@@ -27,9 +27,13 @@ class ApplicantFactory extends Factory
             'address' => fake()->address(),
             'city' => fake()->city(),
             'province' => fake()->state(),
+            'district' => fake()->city(),
+            'village' => 'Desa '.fake()->word(),
             'postal_code' => fake()->postcode(),
             'education_level' => 'SMK',
             'occupation' => fake()->jobTitle(),
+            'institution_name' => fake()->company(),
+            'position' => fake()->jobTitle(),
             'status' => EntityStatus::Active,
             'is_active' => true,
         ];

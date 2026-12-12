@@ -2,10 +2,33 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 10 — Manajemen Unit Kompetensi.**
+> **Status saat ini: Sprint 11 — Manajemen Unit Kompetensi.**
 > Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope.
 
-## Fitur Sprint 10 — Manajemen Unit Kompetensi
+## Fitur Sprint 11 - Pendaftaran Asesi
+
+- Registrasi akun Asesi mandiri di `/daftar` dengan validasi email/NIK unik, password kuat, pernyataan kebenaran data, rate limiting, dan login otomatis setelah akun dibuat.
+- Halaman profil Asesi di `/asesi/profil` untuk data pribadi, alamat berjenjang (provinsi/kabupaten/kecamatan/kelurahan), kontak, pendidikan, pekerjaan, instansi, dan jabatan.
+- Masking NIK pada daftar dan audit; hanya Superadmin dan Admin LSP yang dapat melihat NIK penuh.
+- Pendaftaran sertifikasi di `/asesi/pendaftaran` dengan pemilihan skema terpublikasi, Mitra aktif, dan TUK aktif milik Mitra tersebut; relasi divalidasi ulang di backend.
+- Nomor pendaftaran dibuat otomatis saat pengiriman, unik, aman terhadap request bersamaan (advisory lock PostgreSQL + retry unique constraint), dan tidak berubah saat revisi.
+- Alur status `draft`, `submitted`, `under_review`, `revision`, `verified`, `rejected`, `withdrawn` dengan riwayat status, audit log, dan notifikasi database.
+- Dashboard Asesi menampilkan profil, jumlah pendaftaran, draf, proses, revisi, terverifikasi, riwayat, serta tindak lanjut.
+- Dashboard admin pendaftaran dengan pencarian nomor/nama, filter skema/Mitra/TUK/status/rentang tanggal, detail, dan pengelolaan status sesuai kewenangan.
+- `RegistrationPolicy` dan `DataScope` membatasi Asesi ke data sendiri, Admin Mitra ke Mitranya, Admin TUK ke TUK-nya; Asesor tidak dapat mengubah pendaftaran dan Direktur bersifat baca-saja.
+- Halaman bukti pendaftaran siap cetak dan riwayat status lengkap.
+
+Dokumentasi:
+
+- [Laporan Sprint 11](docs/sprint-reports/sprint-11-report.md)
+- [Panduan Manajemen Pendaftaran](docs/registration/registration-management.md)
+- [Alur Pendaftaran](docs/registration/registration-workflow.md)
+- [Kamus Data Pendaftaran](docs/registration/registration-data-dictionary.md)
+- [Penomoran Pendaftaran](docs/registration/registration-numbering.md)
+- [Status Pendaftaran](docs/registration/registration-status.md)
+- [Profil Asesi](docs/registration/applicant-profile.md)
+
+## Fitur Sprint 10 - Manajemen Unit Kompetensi
 
 - CRUD unit kompetensi yang selalu terikat skema, dengan pencarian kode/judul/deskripsi/standar, filter skema dan status, serta pagination.
 - Hierarki Skema → Unit → Elemen → KUK memakai relasi database, bukan JSON.

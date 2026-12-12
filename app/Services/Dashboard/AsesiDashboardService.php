@@ -207,13 +207,35 @@ class AsesiDashboardService extends DashboardService
                 ->limit(6)
                 ->get()
                 ->map(fn (Registration $registration): array => [
-                    'title' => 'Pendaftaran '.$registration->registration_number,
+                    'title' => 'Pendaftaran '.$registration->displayNumber(),
                     'description' => ($registration->scheme?->name ?? 'Skema').' — '.$registration->status->label(),
                     'time' => $this->dateTime($registration->updated_at),
                     'icon' => 'bi-clipboard-plus',
                     'variant' => 'info',
                 ])
                 ->all();
+
+            $registrationCounts = [
+                'total' => (clone $registrations)->count(),
+                'draft' => (clone $registrations)->withStatus(RegistrationStatus::Draft)->count(),
+                'in_process' => (clone $registrations)->whereIn('status', [
+                    RegistrationStatus::Submitted,
+                    RegistrationStatus::UnderReview,
+                    RegistrationStatus::Revision,
+                ])->count(),
+                'verified' => (clone $registrations)->withStatus(RegistrationStatus::Verified)->count(),
+                'revision' => (clone $registrations)->withStatus(RegistrationStatus::Revision)->count(),
+            ];
+
+            $applicant = $user->applicant;
+            $profile = [
+                'name' => $applicant?->name ?? $user->name,
+                'nik' => $applicant?->maskedNik() ?? '-',
+                'email' => $applicant?->email ?? $user->email,
+                'phone' => $applicant?->phone ?? '-',
+                'complete' => $applicant?->isProfileComplete() ?? false,
+                'missing' => $applicant?->missingProfileFields() ?? ['Profil Asesi'],
+            ];
 
             return [
                 'role' => 'asesi',
@@ -267,13 +289,15 @@ class AsesiDashboardService extends DashboardService
                     ], $certificateRows, 'Belum ada sertifikat diterbitkan.'),
                 ],
                 'activities' => $this->activities($activities),
+                'registration_counts' => $registrationCounts,
+                'profile' => $profile,
                 'quick_actions' => [
-                    $this->shortcut('Lengkapi Profil', 'bi-person-gear', 'profile.edit'),
+                    $this->shortcut('Lengkapi Profil', 'bi-person-gear', 'applicant.profile.edit'),
+                    $this->shortcut('Pendaftaran Baru', 'bi-clipboard-plus', 'registrations.my.create'),
+                    $this->shortcut('Riwayat Pendaftaran', 'bi-clock-history', 'registrations.my.index'),
                     $this->shortcut('Isi APL-01', 'bi-file-earmark-text', null, 'registrations.update'),
                     $this->shortcut('Upload Dokumen', 'bi-cloud-arrow-up', null, 'registrations.update'),
-                    $this->shortcut('Isi APL-02', 'bi-file-earmark-check', null, 'registrations.update'),
                     $this->shortcut('Lihat Jadwal', 'bi-calendar3', null, 'schedules.view'),
-                    $this->shortcut('Unduh Sertifikat', 'bi-download', null, 'certificates.view'),
                 ],
             ];
         });

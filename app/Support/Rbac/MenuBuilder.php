@@ -19,6 +19,11 @@ class MenuBuilder
     {
         $role = $user->preferredRole();
 
+        $applicantRoute = $role === UserRole::Asesi ? 'applicant.profile.edit' : null;
+        $applicantActive = $role === UserRole::Asesi ? 'applicant.*' : null;
+        $registrationRoute = $role === UserRole::Asesi ? 'registrations.my.index' : 'registrations.index';
+        $registrationActive = $role === UserRole::Asesi ? 'registrations.my.*' : 'registrations.*';
+
         $sections = [
             [
                 'label' => 'MENU UTAMA',
@@ -43,8 +48,8 @@ class MenuBuilder
                     $this->item('Asesor', 'bi-person-badge', 'assessors.index', 'assessors.view', 'assessors.*'),
                     $this->item('Skema Sertifikasi', 'bi-journal-check', 'schemes.index', 'schemes.view', 'schemes.*'),
                     $this->item('Unit Kompetensi', 'bi-diagram-3', 'competency-units.index', 'competency_units.view', 'competency-units.*'),
-                    $this->item($this->label($role, ['admin_mitra' => 'Data Peserta', 'asesi' => 'Data Saya', 'asesor' => 'Daftar Asesi'], 'Asesi / Peserta'), 'bi-person-vcard', null, 'applicants.view'),
-                    $this->item($this->label($role, ['admin_mitra' => 'Pendaftaran Peserta', 'asesi' => 'Pendaftaran Saya'], 'Pendaftaran'), 'bi-clipboard-plus', null, 'registrations.view'),
+                    $this->item($this->label($role, ['admin_mitra' => 'Data Peserta', 'asesi' => 'Data Saya', 'asesor' => 'Daftar Asesi'], 'Asesi / Peserta'), 'bi-person-vcard', $applicantRoute, 'applicants.view', $applicantActive),
+                    $this->item($this->label($role, ['admin_mitra' => 'Pendaftaran Peserta', 'asesi' => 'Pendaftaran Saya'], 'Pendaftaran'), 'bi-clipboard-plus', $registrationRoute, 'registrations.view', $registrationActive),
                     $this->item($this->label($role, ['asesor' => 'Jadwal Penugasan'], 'Jadwal'), 'bi-calendar3', null, 'schedules.view'),
                     $this->item($this->label($role, ['asesor' => 'Instrumen Asesmen'], 'Asesmen'), 'bi-clipboard2-check', null, 'assessments.view'),
                     $this->item($this->label($role, ['asesi' => 'Hasil Saya'], 'Hasil Asesmen'), 'bi-clipboard-data', null, 'assessment_results.view'),

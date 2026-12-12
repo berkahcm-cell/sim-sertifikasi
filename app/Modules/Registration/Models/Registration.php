@@ -13,6 +13,7 @@ use App\Modules\PaymentManagement\Models\Payment;
 use App\Modules\Scheduling\Models\AttendanceRecord;
 use App\Modules\Scheduling\Models\ScheduleApplicant;
 use App\Modules\SchemeManagement\Models\Scheme;
+use App\Modules\SchemeManagement\Models\SchemeVersion;
 use App\Modules\TUKManagement\Models\Tuk;
 use App\Support\Models\ModuleModel;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,12 +28,19 @@ class Registration extends ModuleModel
         'applicant_id',
         'mitra_id',
         'scheme_id',
+        'scheme_version_id',
         'tuk_id',
         'status',
+        'source',
+        'created_by',
+        'updated_by',
         'registered_at',
         'submitted_at',
         'verified_at',
         'verified_by',
+        'withdrawn_at',
+        'withdrawal_reason',
+        'revision_notes',
         'rejection_reason',
         'notes',
     ];
@@ -44,6 +52,7 @@ class Registration extends ModuleModel
             'registered_at' => 'datetime',
             'submitted_at' => 'datetime',
             'verified_at' => 'datetime',
+            'withdrawn_at' => 'datetime',
         ];
     }
 
@@ -60,6 +69,21 @@ class Registration extends ModuleModel
     public function scheme(): BelongsTo
     {
         return $this->belongsTo(Scheme::class);
+    }
+
+    public function schemeVersion(): BelongsTo
+    {
+        return $this->belongsTo(SchemeVersion::class, 'scheme_version_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function tuk(): BelongsTo
@@ -85,6 +109,11 @@ class Registration extends ModuleModel
     public function documents(): HasMany
     {
         return $this->hasMany(Apl01Document::class);
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(RegistrationStatusHistory::class)->latest('created_at')->latest('id');
     }
 
     public function assessments(): HasMany
@@ -130,5 +159,32 @@ class Registration extends ModuleModel
     public function scopeForMitra(Builder $query, int $mitraId): Builder
     {
         return $query->where('mitra_id', $mitraId);
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        if (blank($term)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($term): void {
+            $query->where('registration_number', 'ilike', "%{$term}%")
+                ->orWhereHas('applicant', fn (Builder $q) => $q->where('name', 'ilike', "%{$term}%"));
+        });
+    }
+
+    public function isEditableByApplicant(): bool
+    {
+        return $this->status->isEditableByApplicant();
+    }
+
+    public function displayNumber(): string
+    {
+        return $this->registration_number ?: 'Belum bernomor';
+    }
+
+    public function canBeSubmitted(): bool
+    {
+        return in_array($this->status, [RegistrationStatus::Draft, RegistrationStatus::Revision], true);
     }
 }
