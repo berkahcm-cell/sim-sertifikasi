@@ -9,6 +9,7 @@ use App\Modules\Assessment\Models\Assessment;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Apl01Form;
+use App\Modules\Registration\Models\Apl02Form;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\SchemeManagement\Models\CompetencyUnit;
@@ -67,6 +68,44 @@ class DataScope
     public function apl01Forms(User $user): Builder
     {
         $query = Apl01Form::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->whereHas('registration', fn (Builder $q) => $q->where('mitra_id', $user->mitra_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->whereHas('registration', fn (Builder $q) => $q->where('tuk_id', $user->tuk_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->whereHas('registration', function (Builder $q) use ($assessorId): void {
+                    $q->whereHas('assessments', fn (Builder $assessment) => $assessment->where('assessor_id', $assessorId))
+                        ->orWhereHas('scheduleApplicants.schedule.scheduleAssessors', fn (Builder $assessor) => $assessor->where('assessor_id', $assessorId));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->whereHas('registration.applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()));
+        }
+
+        return $this->deny($query);
+    }
+
+    public function apl02Forms(User $user): Builder
+    {
+        $query = Apl02Form::query();
 
         if ($this->hasLspWideAccess($user)) {
             return $query;

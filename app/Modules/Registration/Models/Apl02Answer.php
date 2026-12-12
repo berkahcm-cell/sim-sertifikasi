@@ -2,11 +2,13 @@
 
 namespace App\Modules\Registration\Models;
 
+use App\Models\FileAttachment;
 use App\Modules\SchemeManagement\Models\CompetencyElement;
 use App\Modules\SchemeManagement\Models\CompetencyUnit;
 use App\Modules\SchemeManagement\Models\PerformanceCriterion;
 use App\Support\Models\ModuleModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Apl02Answer extends ModuleModel
 {
@@ -16,6 +18,9 @@ class Apl02Answer extends ModuleModel
         'competency_element_id',
         'performance_criteria_id',
         'self_assessment',
+        'evidence_description',
+        'experience_reference',
+        'applicant_notes',
         'evidence_notes',
         'assessor_notes',
     ];
@@ -38,5 +43,10 @@ class Apl02Answer extends ModuleModel
     public function performanceCriterion(): BelongsTo
     {
         return $this->belongsTo(PerformanceCriterion::class);
+    }
+
+    public function attachments(): MorphMany
+    {
+        return $this->morphMany(FileAttachment::class, 'attachable')->latest('id');
     }
 }

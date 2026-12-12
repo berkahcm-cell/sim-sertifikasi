@@ -2,7 +2,9 @@
 
 use App\Modules\Registration\Http\Controllers\Apl01AdminController;
 use App\Modules\Registration\Http\Controllers\Apl01RequirementController;
+use App\Modules\Registration\Http\Controllers\Apl02AdminController;
 use App\Modules\Registration\Http\Controllers\AsesiApl01Controller;
+use App\Modules\Registration\Http\Controllers\AsesiApl02Controller;
 use App\Modules\Registration\Http\Controllers\MyRegistrationController;
 use App\Modules\Registration\Http\Controllers\RegistrationAdminController;
 use Illuminate\Support\Facades\Route;
@@ -160,5 +162,98 @@ Route::middleware(['auth', 'permission:apl01.verify'])
     ->group(function (): void {
         Route::patch('/{apl01Form}/status', [Apl01AdminController::class, 'transition'])
             ->whereNumber('apl01Form')
+            ->name('status');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| APL-02 routes (Sprint 13)
+|--------------------------------------------------------------------------
+|
+| APL-02 adalah asesmen mandiri. Asesi hanya dapat mengakses formulir milik
+| pendaftarannya sendiri melalui policy + DataScope. Admin LSP memeriksa
+| kelengkapan administratif dan tidak menetapkan keputusan kompetensi final.
+|
+*/
+
+Route::middleware(['auth', 'role:asesi'])
+    ->prefix('asesi/apl02')
+    ->name('apl02.my.')
+    ->group(function (): void {
+        Route::get('/', [AsesiApl02Controller::class, 'index'])->name('index');
+    });
+
+Route::middleware(['auth', 'role:asesi'])
+    ->prefix('asesi/pendaftaran/{registration}/apl02')
+    ->name('apl02.my.')
+    ->group(function (): void {
+        Route::get('/', [AsesiApl02Controller::class, 'show'])
+            ->whereNumber('registration')
+            ->name('show');
+        Route::post('/', [AsesiApl02Controller::class, 'store'])
+            ->whereNumber('registration')
+            ->name('store');
+        Route::get('/isi', [AsesiApl02Controller::class, 'edit'])
+            ->whereNumber('registration')
+            ->name('edit');
+        Route::put('/', [AsesiApl02Controller::class, 'update'])
+            ->whereNumber('registration')
+            ->name('update');
+        Route::post('/ajukan', [AsesiApl02Controller::class, 'submit'])
+            ->whereNumber('registration')
+            ->name('submit');
+        Route::get('/pratinjau', [AsesiApl02Controller::class, 'preview'])
+            ->whereNumber('registration')
+            ->name('preview');
+        Route::get('/pdf', [AsesiApl02Controller::class, 'pdf'])
+            ->whereNumber('registration')
+            ->name('pdf');
+
+        Route::post('/jawaban/{answer}/bukti', [AsesiApl02Controller::class, 'storeEvidence'])
+            ->whereNumber('registration')
+            ->whereNumber('answer')
+            ->name('evidence.store');
+        Route::delete('/jawaban/{answer}/bukti/{attachment}', [AsesiApl02Controller::class, 'destroyEvidence'])
+            ->whereNumber('registration')
+            ->whereNumber('answer')
+            ->whereNumber('attachment')
+            ->name('evidence.destroy');
+        Route::get('/bukti/{attachment}/pratinjau', [AsesiApl02Controller::class, 'previewEvidence'])
+            ->whereNumber('registration')
+            ->whereNumber('attachment')
+            ->name('evidence.preview');
+        Route::get('/bukti/{attachment}/unduh', [AsesiApl02Controller::class, 'downloadEvidence'])
+            ->whereNumber('registration')
+            ->whereNumber('attachment')
+            ->name('evidence.download');
+    });
+
+Route::middleware(['auth', 'permission:apl02.view'])
+    ->prefix('apl02')
+    ->name('apl02.')
+    ->group(function (): void {
+        Route::get('/', [Apl02AdminController::class, 'index'])->name('index');
+        Route::get('/{apl02Form}/pdf', [Apl02AdminController::class, 'pdf'])
+            ->whereNumber('apl02Form')
+            ->name('pdf');
+        Route::get('/{apl02Form}/bukti/{attachment}/pratinjau', [Apl02AdminController::class, 'previewEvidence'])
+            ->whereNumber('apl02Form')
+            ->whereNumber('attachment')
+            ->name('evidence.preview');
+        Route::get('/{apl02Form}/bukti/{attachment}/unduh', [Apl02AdminController::class, 'downloadEvidence'])
+            ->whereNumber('apl02Form')
+            ->whereNumber('attachment')
+            ->name('evidence.download');
+        Route::get('/{apl02Form}', [Apl02AdminController::class, 'show'])
+            ->whereNumber('apl02Form')
+            ->name('show');
+    });
+
+Route::middleware(['auth', 'permission:apl02.review'])
+    ->prefix('apl02')
+    ->name('apl02.')
+    ->group(function (): void {
+        Route::patch('/{apl02Form}/status', [Apl02AdminController::class, 'transition'])
+            ->whereNumber('apl02Form')
             ->name('status');
     });

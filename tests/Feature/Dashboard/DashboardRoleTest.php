@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Enums\Apl02Status;
 use App\Enums\AssessmentStatus;
 use App\Enums\CertificateStatus;
 use App\Enums\CompetencyResult;
@@ -307,7 +308,7 @@ class DashboardRoleTest extends TestCase
         ]);
         Apl02Form::factory()->create([
             'registration_id' => $registrationA->id,
-            'status' => FormStatus::Approved,
+            'status' => Apl02Status::Accepted,
             'submitted_at' => now(),
         ]);
         Apl01Document::create([

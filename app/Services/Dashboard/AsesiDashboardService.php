@@ -164,7 +164,7 @@ class AsesiDashboardService extends DashboardService
                     'Pengisian APL-02',
                     ! $latestRegistration?->apl02Form
                         ? 'pending'
-                        : ($latestRegistration->apl02Form->status->isVerified() ? 'done' : 'current'),
+                        : ($latestRegistration->apl02Form->status->isAccepted() ? 'done' : 'current'),
                     $apl02Label,
                     $latestRegistration?->apl02Form?->submitted_at ? $this->date($latestRegistration->apl02Form->submitted_at) : null,
                 ),
@@ -295,6 +295,7 @@ class AsesiDashboardService extends DashboardService
                     $this->shortcut('Pendaftaran Baru', 'bi-clipboard-plus', 'registrations.my.create'),
                     $this->shortcut('Riwayat Pendaftaran', 'bi-clock-history', 'registrations.my.index'),
                     $this->shortcut('Isi APL-01', 'bi-file-earmark-text', null, 'registrations.update'),
+                    $this->shortcut('Isi APL-02', 'bi-file-earmark-check', 'apl02.my.index', 'apl02.view'),
                     $this->shortcut('Upload Dokumen', 'bi-cloud-arrow-up', null, 'registrations.update'),
                     $this->shortcut('Lihat Jadwal', 'bi-calendar3', null, 'schedules.view'),
                 ],

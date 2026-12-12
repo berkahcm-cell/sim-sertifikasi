@@ -145,6 +145,21 @@ class PermissionCatalog
                     'apl01.manage_requirements' => 'Mengelola persyaratan APL-01',
                 ],
             ],
+            'apl02' => [
+                'label' => 'Formulir APL-02',
+                'permissions' => [
+                    'apl02.view' => 'Melihat formulir APL-02',
+                    'apl02.create' => 'Membuat formulir APL-02',
+                    'apl02.update' => 'Mengubah jawaban APL-02',
+                    'apl02.submit' => 'Mengajukan formulir APL-02',
+                    'apl02.review' => 'Memeriksa formulir APL-02',
+                    'apl02.request_revision' => 'Meminta revisi formulir APL-02',
+                    'apl02.accept' => 'Menerima kelengkapan administratif APL-02',
+                    'apl02.reject' => 'Menolak formulir APL-02',
+                    'apl02.download' => 'Mengunduh bukti APL-02',
+                    'apl02.print' => 'Mencetak formulir APL-02',
+                ],
+            ],
             'schedules' => [
                 'label' => 'Jadwal',
                 'permissions' => [

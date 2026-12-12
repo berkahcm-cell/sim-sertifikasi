@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\FormStatus;
+use App\Enums\Apl02Status;
 use App\Modules\Registration\Models\Apl02Form;
 use App\Modules\Registration\Models\Registration;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -18,7 +18,7 @@ class Apl02FormFactory extends Factory
     {
         return [
             'registration_id' => Registration::factory(),
-            'status' => FormStatus::Draft,
+            'status' => Apl02Status::Draft,
             'data' => ['source' => 'factory'],
         ];
     }

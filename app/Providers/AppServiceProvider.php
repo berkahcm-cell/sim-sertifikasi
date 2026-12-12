@@ -25,6 +25,7 @@ use App\Modules\TUKManagement\Models\Tuk;
 use App\Modules\UserManagement\Models\Assessor;
 use App\Policies\Apl01FormPolicy;
 use App\Policies\Apl01RequirementPolicy;
+use App\Policies\Apl02FormPolicy;
 use App\Policies\ApplicantPolicy;
 use App\Policies\AssessmentPolicy;
 use App\Policies\AssessmentSchedulePolicy;
@@ -69,6 +70,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Registration::class, RegistrationPolicy::class);
         Gate::policy(Apl01Form::class, Apl01FormPolicy::class);
         Gate::policy(Apl01Requirement::class, Apl01RequirementPolicy::class);
+        Gate::policy(Apl02Form::class, Apl02FormPolicy::class);
         Gate::policy(Assessment::class, AssessmentPolicy::class);
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);
         Gate::policy(Certificate::class, CertificatePolicy::class);

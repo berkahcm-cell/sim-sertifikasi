@@ -2,6 +2,7 @@
 
 namespace App\Services\Dashboard;
 
+use App\Enums\Apl02Status;
 use App\Enums\AssessmentStatus;
 use App\Enums\CompetencyResult;
 use App\Enums\DecisionStatus;
@@ -48,7 +49,7 @@ class AdminLspDashboardService extends DashboardService
             $apl02Incomplete = (clone $registrationsInRange)
                 ->where(function ($query): void {
                     $query->whereDoesntHave('apl02Form')
-                        ->orWhereHas('apl02Form', fn ($form) => $form->whereNotIn('status', [FormStatus::Approved->value, FormStatus::Verified->value]));
+                        ->orWhereHas('apl02Form', fn ($form) => $form->whereNotIn('status', [Apl02Status::Accepted->value]));
                 })
                 ->count();
 

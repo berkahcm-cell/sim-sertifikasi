@@ -2,8 +2,32 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 12 — Formulir APL-01.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran.
+> **Status saat ini: Sprint 13 — Formulir APL-02 (Asesmen Mandiri).**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran. Sprint 12 menambahkan formulir APL-01 dengan data pribadi/pekerjaan, persyaratan per skema, dokumen privat berversi, alur verifikasi, serta PDF.
+
+## Fitur Sprint 13 - Formulir APL-02 (Asesmen Mandiri)
+
+- Formulir APL-02 di `/asesi/apl02` dan `/asesi/pendaftaran/{registration}/apl02`, selalu terhubung ke satu pendaftaran dan APL-01 terverifikasi.
+- Hierarki Skema → Unit Kompetensi → Elemen → KUK dengan jawaban mandiri K/BK, deskripsi bukti, referensi pengalaman, catatan, dan dokumen pendukung.
+- Nomor APL-02 unik dan aman terhadap request bersamaan (`APL02/{org}/{year}/{sequence}`), tidak berubah saat draf disimpan.
+- Penyimpanan draf bertahap, validasi backend, pencegahan jawaban ganda, dan penguncian setelah pengajuan.
+- Status khusus `draft`, `submitted`, `under_review`, `revision`, `resubmitted`, `accepted`, `rejected` dengan validasi transisi dan catatan revisi/penolakan.
+- Bukti pendukung memakai `FileAttachment` privat (disk `local`, checksum SHA-256) dengan validasi format/ukuran, pratinjau/unduh terotorisasi, dan penggantian selama draf/revisi.
+- Snapshot imutabel saat pengajuan, pratinjau, dan PDF Dompdf yang hanya tersedia setelah pengajuan; PDF menyatakan hasil adalah asesmen mandiri, bukan keputusan kompetensi final.
+- Dashboard Asesi untuk progres/status dan monitoring Admin LSP dengan pencarian, filter, detail, bukti, dan keputusan administratif.
+- Permission granular `apl02.view`, `apl02.create`, `apl02.update`, `apl02.submit`, `apl02.review`, `apl02.request_revision`, `apl02.accept`, `apl02.reject`, `apl02.download`, `apl02.print` dengan policy dan DataScope per Mitra/TUK/Asesor/Asesi.
+- Modul ini tidak membuat keputusan kompetensi, hasil asesmen, atau sertifikat.
+
+Dokumentasi:
+
+- [Laporan Sprint 13](docs/sprint-reports/sprint-13-report.md)
+- [Manajemen Formulir APL-02](docs/apl02/apl02-form-management.md)
+- [Alur Kerja APL-02](docs/apl02/apl02-workflow.md)
+- [Panduan Asesmen Mandiri](docs/apl02/apl02-self-assessment-guide.md)
+- [Manajemen Bukti APL-02](docs/apl02/apl02-evidence-management.md)
+- [Template PDF APL-02](docs/apl02/apl02-pdf-template.md)
+- [Hak Akses APL-02](docs/apl02/apl02-permission-matrix.md)
+- [Kamus Data APL-02](docs/apl02/apl02-data-dictionary.md)
 
 ## Fitur Sprint 12 - Formulir APL-01
 

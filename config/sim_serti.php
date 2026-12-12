@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint12'),
+    'version' => env('APP_VERSION', '1.0.0-sprint13'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -205,6 +205,49 @@ return [
         'self_employed' => 'Wirausaha',
         'unemployed' => 'Belum Bekerja',
         'other' => 'Lainnya',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | APL-02 self assessment form (Sprint 13)
+    |--------------------------------------------------------------------------
+    |
+    | APL-02 adalah asesmen mandiri Asesi, bukan keputusan kompetensi final.
+    | Format nomor, pilihan K/BK, pernyataan, dan aturan bukti bersifat
+    | konfigurasi karena formulir resmi LSP KOMSINDO belum tersedia di
+    | repositori ini. Nilai final harus dikonfirmasi kepada LSP sebelum
+    | produksi. Dokumen bukti selalu disimpan pada private local disk.
+    |
+    */
+
+    'apl02_form_version' => env('APL02_FORM_VERSION', '1.0'),
+    'apl02_statement_version' => env('APL02_STATEMENT_VERSION', '1.0'),
+    'apl02_evidence_max_kb' => (int) env('APL02_EVIDENCE_MAX_KB', 5120),
+    'apl02_evidence_mimes' => env('APL02_EVIDENCE_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
+    'apl02_evidence_required' => (bool) env('APL02_EVIDENCE_REQUIRED', false),
+
+    'apl02_statement' => env('APL02_STATEMENT', 'Saya menyatakan bahwa penilaian mandiri yang saya isi pada formulir APL-02 merupakan hasil penilaian saya sendiri berdasarkan pengetahuan dan pengalaman yang saya miliki, serta bukti pendukung yang saya sampaikan benar adanya. Saya memahami bahwa hasil asesmen mandiri ini bukan keputusan kompetensi final dan akan diverifikasi lebih lanjut oleh Asesor.'),
+
+    'apl02_number' => [
+        'format' => env('APL02_NUMBER_FORMAT', 'APL02/{org}/{year}/{sequence}'),
+        'prefix' => env('APL02_NUMBER_PREFIX', 'APL02'),
+        'organization_code' => env('APL02_ORG_CODE', 'KOM'),
+        'sequence_length' => (int) env('APL02_SEQUENCE_LENGTH', 6),
+    ],
+
+    'apl02_number_max_retries' => (int) env('APL02_NUMBER_MAX_RETRIES', 5),
+
+    'apl02_self_assessment_options' => [
+        'K' => 'Kompeten',
+        'BK' => 'Belum Kompeten',
+    ],
+
+    'apl02_evidence_categories' => [
+        'pengalaman_kerja' => 'Dokumen Pengalaman Kerja',
+        'portofolio' => 'Portofolio',
+        'sertifikat_pelatihan' => 'Sertifikat Pelatihan',
+        'hasil_pekerjaan' => 'Hasil Pekerjaan',
+        'lainnya' => 'Dokumen Pendukung Lainnya',
     ],
 
     /*

@@ -51,6 +51,7 @@ class MenuBuilder
                     $this->item($this->label($role, ['admin_mitra' => 'Data Peserta', 'asesi' => 'Data Saya', 'asesor' => 'Daftar Asesi'], 'Asesi / Peserta'), 'bi-person-vcard', $applicantRoute, 'applicants.view', $applicantActive),
                     $this->item($this->label($role, ['admin_mitra' => 'Pendaftaran Peserta', 'asesi' => 'Pendaftaran Saya'], 'Pendaftaran'), 'bi-clipboard-plus', $registrationRoute, 'registrations.view', $registrationActive),
                     $this->item($this->label($role, ['asesi' => 'Formulir APL-01'], 'Formulir APL-01'), 'bi-file-earmark-text', $role === UserRole::Asesi ? 'registrations.my.index' : 'apl01.index', 'apl01.view', $role === UserRole::Asesi ? 'registrations.my.*' : 'apl01.*'),
+                    $this->item($this->label($role, ['asesi' => 'Formulir APL-02'], 'Formulir APL-02'), 'bi-file-earmark-check', $role === UserRole::Asesi ? 'apl02.my.index' : 'apl02.index', 'apl02.view', $role === UserRole::Asesi ? 'apl02.my.*' : 'apl02.*'),
                     $this->item($this->label($role, ['asesor' => 'Jadwal Penugasan'], 'Jadwal'), 'bi-calendar3', null, 'schedules.view'),
                     $this->item($this->label($role, ['asesor' => 'Instrumen Asesmen'], 'Asesmen'), 'bi-clipboard2-check', null, 'assessments.view'),
                     $this->item($this->label($role, ['asesi' => 'Hasil Saya'], 'Hasil Asesmen'), 'bi-clipboard-data', null, 'assessment_results.view'),
