@@ -108,6 +108,8 @@ Jika terjadi konflik unique pada nomor, service mencoba ulang hingga batas `REGI
 
 Sistem tidak pernah otomatis memverifikasi pendaftaran hanya karena data lengkap.
 
+Sejak Sprint 14, persetujuan `verified` melalui UI memakai panel **Verifikasi Administrasi** (`PATCH /pendaftaran/{registration}/administrasi`). Panel ini memeriksa identitas, APL-01, APL-02, dokumen wajib, serta kesesuaian skema/Mitra/TUK. Persetujuan hanya aktif bila seluruh checklist lengkap. Rincian ada pada [Verifikasi Administrasi Pendaftaran](administrative-verification.md).
+
 ## 9. Pemisahan Status
 
 Status pendaftaran hanya menunjukkan siklus administrasi pendaftaran. Status ini tidak boleh dipakai untuk:

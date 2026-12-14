@@ -5,7 +5,9 @@ namespace App\Modules\Registration\Http\Controllers;
 use App\Enums\RegistrationStatus;
 use App\Models\User;
 use App\Modules\Registration\Http\Requests\TransitionRegistrationRequest;
+use App\Modules\Registration\Http\Requests\VerifyRegistrationAdministrationRequest;
 use App\Modules\Registration\Models\Registration;
+use App\Modules\Registration\Services\AdministrativeVerificationService;
 use App\Modules\Registration\Services\RegistrationService;
 use App\Modules\SchemeManagement\Models\Scheme;
 use App\Support\Rbac\DataScope;
@@ -20,6 +22,7 @@ class RegistrationAdminController extends Controller
 {
     public function __construct(
         private readonly RegistrationService $registrations,
+        private readonly AdministrativeVerificationService $administration,
         private readonly DataScope $scope,
     ) {}
 
@@ -80,6 +83,7 @@ class RegistrationAdminController extends Controller
         return view('registrations.admin.show', [
             'registration' => $registration,
             'allowedTransitions' => $registration->status->allowedTransitions(),
+            'administrativeChecklist' => $this->administration->checklist($registration),
         ]);
     }
 
@@ -102,5 +106,32 @@ class RegistrationAdminController extends Controller
 
         return redirect()->route('registrations.show', $registration)
             ->with('success', 'Status pendaftaran berhasil diperbarui.');
+    }
+
+    public function verifyAdministration(
+        VerifyRegistrationAdministrationRequest $request,
+        Registration $registration,
+    ): RedirectResponse {
+        Gate::authorize('verify', $registration);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $this->administration->decide(
+            $registration,
+            $request->decision(),
+            $request->validated('notes'),
+            $actor,
+            $request,
+        );
+
+        $message = match ($request->decision()) {
+            AdministrativeVerificationService::DECISION_APPROVE => 'Kelengkapan administrasi disetujui.',
+            AdministrativeVerificationService::DECISION_REVISION => 'Pendaftaran dikembalikan untuk perbaikan.',
+            AdministrativeVerificationService::DECISION_REJECT => 'Pendaftaran ditolak dengan alasan terdokumentasi.',
+        };
+
+        return redirect()->route('registrations.show', $registration)
+            ->with('success', $message);
     }
 }

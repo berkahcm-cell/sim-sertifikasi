@@ -15,7 +15,9 @@ Menambahkan mekanisme **verifikasi administrasi per dokumen** pada formulir APL-
 - notifikasi database kepada Asesi;
 - tampilan catatan verifikasi terakhir kepada Asesi pada halaman detail dan halaman pengisian;
 - pengunggahan ulang dokumen oleh Asesi dengan versi baru, tanpa menghapus versi lama;
-- audit trail, RBAC, dan pengujian regresi.
+- audit trail, RBAC, dan pengujian regresi;
+- checklist verifikasi administrasi menyeluruh pada pendaftaran (identitas, APL-01, APL-02, dokumen, skema/TUK) sebagai gerbang sebelum penjadwalan;
+- keputusan administrasi terpadu: setujui kelengkapan, kembalikan untuk perbaikan, atau tolak dengan alasan terdokumentasi.
 
 Sprint ini tetap **tidak** menetapkan keputusan kompetensi final. Verifikasi dokumen hanya bersifat administratif.
 
@@ -84,11 +86,30 @@ Tidak ada migration baru. Sprint 14 memakai struktur yang sudah ada:
 - Halaman pengisian menampilkan catatan verifikasi per dokumen agar Asesi mengetahui berkas mana yang harus diperbaiki.
 - Setelah formulir menjadi `revision`, Asesi dapat mengunggah ulang dokumen; versi baru berstatus `pending` dan versi lama tetap tersimpan sebagai riwayat.
 
+### 3.5 Checklist dan Keputusan Administrasi Pendaftaran
+
+Selain verifikasi per dokumen, Sprint 14 menambahkan gerbang administrasi pada detail pendaftaran:
+
+- `AdministrativeVerificationService` menyusun checklist lima komponen:
+  1. **Identitas Asesi** - profil lengkap sesuai field wajib.
+  2. **Formulir APL-01** - harus berstatus `verified`.
+  3. **Formulir APL-02** - harus berstatus `accepted` (diterima administratif).
+  4. **Dokumen Persyaratan** - seluruh persyaratan wajib memiliki dokumen aktif berstatus `valid`.
+  5. **Kesesuaian Skema dan TUK** - skema published/aktif, Mitra aktif, TUK aktif, dan TUK terhubung ke Mitra pendaftaran.
+- Status setiap item: `pass` (lengkap), `pending` (menunggu), atau `fail` (belum).
+- `PATCH /pendaftaran/{registration}/administrasi` menerima keputusan `approve`, `revision`, atau `reject`.
+- Persetujuan hanya dapat dilakukan bila seluruh checklist berstatus `pass`; jika belum, sistem menolak dengan daftar penghambat.
+- Permintaan revisi dan penolakan mewajibkan catatan.
+- Keputusan memakai transisi status resmi `RegistrationService`, sehingga riwayat status, notifikasi, dan audit tetap konsisten.
+- Audit tambahan `registration.administrative_verification` menyimpan keputusan dan snapshot status checklist.
+- Panel **Verifikasi Administrasi** dan **Keputusan Administrasi** ditampilkan pada halaman detail pendaftaran. Opsi `Terverifikasi` pada form status generik disembunyikan agar persetujuan melalui panel resmi.
+- Modul ini tetap tidak membuat keputusan kompetensi.
+
 ## 4. Pengujian
 
-File baru: `tests/Feature/Apl01/DocumentVerificationTest.php`.
+File baru: `tests/Feature/Apl01/DocumentVerificationTest.php` dan `tests/Feature/Registration/AdministrativeVerificationTest.php`.
 
-Skenario yang diuji:
+Skenario verifikasi dokumen:
 
 1. Admin dapat menandai dokumen valid, tercatat di `document_verifications` dan audit.
 2. Catatan wajib untuk status `invalid` dan `needs_revision`.
@@ -100,10 +121,21 @@ Skenario yang diuji:
 8. Role dan scope yang tidak berhak ditolak (403).
 9. Halaman admin menampilkan kontrol verifikasi dan riwayat catatan.
 
+Skenario verifikasi administrasi pendaftaran:
+
+1. Checklist dan panel keputusan tampil pada detail pendaftaran.
+2. Persetujuan ditolak saat checklist belum lengkap.
+3. Persetujuan berhasil saat identitas, APL-01, APL-02, dokumen, serta skema/TUK lengkap.
+4. Persetujuan ditolak saat dokumen wajib belum valid.
+5. Persetujuan ditolak saat skema/TUK tidak aktif.
+6. Revisi dan penolakan mewajibkan catatan serta tercatat pada status historis.
+7. Keputusan hanya tersedia pada status `submitted`/`under_review`.
+8. Role tanpa kewenangan verifikasi ditolak.
+
 **Hasil:**
 
-- Test Sprint 14: **9 passed (101 assertions)**.
-- Full suite PostgreSQL: **281 passed (1.840 assertions)**.
+- Test Sprint 14: **18 passed (147 assertions)**.
+- Full suite PostgreSQL: **290 passed (1.886 assertions)**.
 - `vendor/bin/pint --dirty`: berhasil.
 - `php artisan view:cache`: seluruh template Blade berhasil dikompilasi.
 
@@ -120,11 +152,15 @@ Skenario yang diuji:
 | Asesi dapat mengunggah ulang dengan versi baru | Terpenuhi |
 | Otentikasi, role, permission, dan scope Mitra/TUK tetap berlaku | Terpenuhi |
 | Audit trail tersedia | Terpenuhi |
-| Sprint 01-13 tidak mengalami regresi | Terpenuhi (281 test lulus) |
+| Checklist identitas, APL-01, APL-02, dokumen, dan skema/TUK tersedia | Terpenuhi |
+| Persetujuan administrasi hanya mungkin saat checklist lengkap | Terpenuhi |
+| Revisi/penolakan administrasi mewajibkan alasan terdokumentasi | Terpenuhi |
+| Sprint 01-13 tidak mengalami regresi | Terpenuhi (290 test lulus) |
 
 ## 6. Dokumentasi
 
 - [Panduan Verifikasi Dokumen APL-01](../apl01/apl01-document-verification.md)
+- [Panduan Verifikasi Administrasi Pendaftaran](../registration/administrative-verification.md)
 - [Dokumen APL-01](../apl01/apl01-documents.md)
 - [Alur Kerja APL-01](../apl01/apl01-workflow.md)
 - [Hak Akses APL-01](../apl01/apl01-permissions.md)

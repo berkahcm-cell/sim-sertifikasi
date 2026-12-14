@@ -14,11 +14,15 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web ber
 - Asesi melihat status dan catatan verifikasi terakhir per dokumen, lalu dapat mengunggah ulang setelah formulir `revision`; versi lama tetap tersimpan.
 - Permission `apl01.verify`/`apl01.request_revision`, policy `verifyDocument`, serta DataScope Mitra/TUK tetap berlaku.
 - Verifikasi dokumen bersifat administratif dan tidak menetapkan keputusan kompetensi final.
+- Checklist verifikasi administrasi pendaftaran mencakup identitas, APL-01, APL-02, dokumen, serta kesesuaian skema/TUK.
+- Keputusan **Setujui / Kembalikan untuk Perbaikan / Tolak** dengan alasan terdokumentasi; persetujuan hanya aktif saat seluruh checklist lengkap.
+- Audit `registration.administrative_verification` menyimpan snapshot checklist dan keputusan.
 
 Dokumentasi:
 
 - [Laporan Sprint 14](docs/sprint-reports/sprint-14-report.md)
 - [Panduan Verifikasi Dokumen APL-01](docs/apl01/apl01-document-verification.md)
+- [Panduan Verifikasi Administrasi Pendaftaran](docs/registration/administrative-verification.md)
 - [Dokumen APL-01](docs/apl01/apl01-documents.md)
 - [Alur Kerja APL-01](docs/apl01/apl01-workflow.md)
 - [Hak Akses APL-01](docs/apl01/apl01-permissions.md)

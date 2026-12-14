@@ -65,6 +65,9 @@ Route::middleware(['auth', 'permission:registrations.verify'])
         Route::patch('/{registration}/status', [RegistrationAdminController::class, 'transition'])
             ->whereNumber('registration')
             ->name('status');
+        Route::patch('/{registration}/administrasi', [RegistrationAdminController::class, 'verifyAdministration'])
+            ->whereNumber('registration')
+            ->name('administration');
     });
 
 /*
