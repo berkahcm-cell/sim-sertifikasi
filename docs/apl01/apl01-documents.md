@@ -24,7 +24,7 @@
 
 ## Status Dokumen
 
-Mengikuti `DocumentStatus`: `pending`, `valid`, `invalid`, `needs_revision` (label dapat dilihat pada komponen status). Saat formulir diverifikasi, seluruh dokumen aktif ditandai `valid` dan dicatat pada `document_verifications`.
+Mengikuti `DocumentStatus`: `pending`, `valid`, `invalid`, `needs_revision` (label dapat dilihat pada komponen status). Sejak Sprint 14, Admin LSP dapat memverifikasi setiap dokumen secara terpisah; catatan wajib untuk `invalid`/`needs_revision` dan setiap keputusan dicatat pada `document_verifications`. Saat formulir diverifikasi secara keseluruhan, seluruh dokumen aktif tetap ditandai `valid` dan dicatat pada `document_verifications`. Rincian alur ada pada [Verifikasi Dokumen APL-01](apl01-document-verification.md).
 
 ## Kelengkapan Pengajuan
 

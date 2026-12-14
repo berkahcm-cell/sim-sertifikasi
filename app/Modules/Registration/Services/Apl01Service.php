@@ -514,7 +514,7 @@ class Apl01Service
         ]);
     }
 
-    private function notify(Apl01Form $form, FormStatus $status, ?string $notes = null): void
+    public function notify(Apl01Form $form, FormStatus $status, ?string $notes = null): void
     {
         $user = $form->registration?->applicant?->user;
 

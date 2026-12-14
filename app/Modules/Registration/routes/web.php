@@ -163,6 +163,10 @@ Route::middleware(['auth', 'permission:apl01.verify'])
         Route::patch('/{apl01Form}/status', [Apl01AdminController::class, 'transition'])
             ->whereNumber('apl01Form')
             ->name('status');
+        Route::patch('/{apl01Form}/dokumen/{document}/verifikasi', [Apl01AdminController::class, 'verifyDocument'])
+            ->whereNumber('apl01Form')
+            ->whereNumber('document')
+            ->name('documents.verify');
     });
 
 /*

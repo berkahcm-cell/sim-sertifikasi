@@ -33,7 +33,11 @@ class AsesiApl01Controller extends Controller
         Gate::authorize('view', $registration);
 
         $registration->loadMissing(['scheme', 'mitra', 'tuk', 'applicant']);
-        $form = $registration->apl01Form()->with(['currentDocuments.requirement', 'verifications.reviewer'])->first();
+        $form = $registration->apl01Form()->with([
+            'currentDocuments.requirement',
+            'currentDocuments.latestVerification.verifier',
+            'verifications.reviewer',
+        ])->first();
 
         return view('apl01.my.show', [
             'registration' => $registration,
@@ -75,7 +79,7 @@ class AsesiApl01Controller extends Controller
             'registration' => $registration,
             'form' => $form,
             'requirements' => $this->forms->requirements($registration),
-            'documents' => $form->currentDocuments()->get()->keyBy('apl01_requirement_id'),
+            'documents' => $form->currentDocuments()->with('latestVerification.verifier')->get()->keyBy('apl01_requirement_id'),
             'purposes' => (array) config('sim_serti.apl01_purposes', []),
             'employmentStatuses' => (array) config('sim_serti.apl01_employment_statuses', []),
             'statement' => (string) config('sim_serti.apl01_statement'),

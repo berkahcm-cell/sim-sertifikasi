@@ -2,8 +2,26 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 13 — Formulir APL-02 (Asesmen Mandiri).**
+> **Status saat ini: Sprint 14 - Verifikasi Administrasi Dokumen APL-01.**
 > Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran. Sprint 12 menambahkan formulir APL-01 dengan data pribadi/pekerjaan, persyaratan per skema, dokumen privat berversi, alur verifikasi, serta PDF.
+
+## Fitur Sprint 14 - Verifikasi Administrasi Dokumen APL-01
+
+- Admin LSP dapat memverifikasi setiap dokumen APL-01 secara terpisah melalui `PATCH /apl01/{apl01Form}/dokumen/{document}/verifikasi`.
+- Status dokumen `valid`, `invalid`, dan `needs_revision` dengan catatan wajib untuk dua status terakhir; `pending` hanya status awal unggahan.
+- Setiap keputusan disimpan di `document_verifications`, dicatat sebagai audit `apl01.document_verified`, dan tidak menimpa riwayat sebelumnya.
+- Dokumen `invalid`/`needs_revision` pada formulir `submitted`/`under_review` otomatis meminta revisi formulir, mencatat `apl01_verifications`, dan mengirim notifikasi kepada Asesi.
+- Asesi melihat status dan catatan verifikasi terakhir per dokumen, lalu dapat mengunggah ulang setelah formulir `revision`; versi lama tetap tersimpan.
+- Permission `apl01.verify`/`apl01.request_revision`, policy `verifyDocument`, serta DataScope Mitra/TUK tetap berlaku.
+- Verifikasi dokumen bersifat administratif dan tidak menetapkan keputusan kompetensi final.
+
+Dokumentasi:
+
+- [Laporan Sprint 14](docs/sprint-reports/sprint-14-report.md)
+- [Panduan Verifikasi Dokumen APL-01](docs/apl01/apl01-document-verification.md)
+- [Dokumen APL-01](docs/apl01/apl01-documents.md)
+- [Alur Kerja APL-01](docs/apl01/apl01-workflow.md)
+- [Hak Akses APL-01](docs/apl01/apl01-permissions.md)
 
 ## Fitur Sprint 13 - Formulir APL-02 (Asesmen Mandiri)
 
@@ -380,7 +398,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint12` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint14` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |

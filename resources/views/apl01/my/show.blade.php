@@ -134,6 +134,11 @@
                                     @if ($document)
                                         <span class="badge text-bg-{{ $document->status->badgeClass() }}">{{ $document->status->label() }}</span>
                                         <div class="text-muted mt-1">{{ $document->original_name }}</div>
+                                        @if ($document->latestVerification?->notes)
+                                            <div class="text-{{ $document->status === \App\Enums\DocumentStatus::Valid ? 'muted' : 'danger' }} mt-1">
+                                                <i class="bi bi-chat-left-text me-1"></i>{{ $document->latestVerification->notes }}
+                                            </div>
+                                        @endif
                                     @else
                                         <span class="badge text-bg-secondary">Belum diunggah</span>
                                     @endif

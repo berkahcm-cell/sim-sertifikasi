@@ -308,6 +308,14 @@
                                 <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Hapus</button>
                             </form>
                         </div>
+
+                        @if ($document->latestVerification?->notes)
+                            <div class="alert alert-{{ $document->status === \App\Enums\DocumentStatus::Valid ? 'light' : 'warning' }} border py-2 px-3 small mt-2 mb-0">
+                                <span class="fw-semibold">Catatan verifikasi dokumen:</span>
+                                {{ $document->latestVerification->notes }}
+                                <span class="text-muted">({{ $document->latestVerification->verified_at?->format('d-m-Y H:i') }})</span>
+                            </div>
+                        @endif
                     @endif
 
                     <form method="POST" action="{{ route('apl01.my.documents.store', ['registration' => $registration]) }}" enctype="multipart/form-data" class="row g-2 align-items-end mt-2">

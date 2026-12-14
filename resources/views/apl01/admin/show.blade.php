@@ -141,7 +141,20 @@
                                         <div class="text-muted">{{ $document->mime_type }} &middot; {{ number_format($document->file_size / 1024, 1) }} KB</div>
                                     </td>
                                     <td class="small">v{{ $document->version }}{{ $document->is_current ? '' : ' (lama)' }}</td>
-                                    <td><span class="badge text-bg-{{ $document->status->badgeClass() }}">{{ $document->status->label() }}</span></td>
+                                    <td>
+                                        <span class="badge text-bg-{{ $document->status->badgeClass() }}">{{ $document->status->label() }}</span>
+                                        @if ($document->latestVerification)
+                                            <div class="text-muted mt-1" style="max-width: 16rem;">
+                                                {{ $document->latestVerification->verified_at?->format('d-m-Y H:i') }}
+                                                @if ($document->latestVerification->verifier)
+                                                    &middot; {{ $document->latestVerification->verifier->name }}
+                                                @endif
+                                                @if ($document->latestVerification->notes)
+                                                    <div>“{{ $document->latestVerification->notes }}”</div>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </td>
                                     <td class="text-end">
                                         @if ($document->isPreviewable())
                                             <a href="{{ route('apl01.documents.preview', [$form, $document->id]) }}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" title="Pratinjau">
@@ -160,6 +173,78 @@
                     </table>
                 </div>
             </div>
+
+            @php
+                $canVerifyDocuments = in_array($form->status, [\App\Enums\FormStatus::Submitted, \App\Enums\FormStatus::UnderReview, \App\Enums\FormStatus::Revision], true)
+                    && auth()->user()?->can('verifyDocument', $form);
+                $documentStatuses = [\App\Enums\DocumentStatus::Valid, \App\Enums\DocumentStatus::Invalid, \App\Enums\DocumentStatus::NeedsRevision];
+            @endphp
+
+            @if ($canVerifyDocuments)
+                <div class="card sim-card mt-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Verifikasi Dokumen</span>
+                        <span class="badge text-bg-light fw-normal">Per berkas</span>
+                    </div>
+                    <div class="card-body">
+                        @if ($errors->has('status') || $errors->has('notes'))
+                            <div class="alert alert-danger py-2 small">
+                                {{ $errors->first('status') ?: $errors->first('notes') }}
+                            </div>
+                        @endif
+
+                        @forelse ($currentDocuments as $document)
+                            <div class="border rounded-3 p-3 {{ $loop->last ? '' : 'mb-3' }}">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div class="small">
+                                        <div class="fw-semibold">{{ $document->requirement?->name ?? $document->title }}</div>
+                                        <div class="text-muted">{{ $document->original_name }} &middot; v{{ $document->version }}</div>
+                                    </div>
+                                    <span class="badge text-bg-{{ $document->status->badgeClass() }}">{{ $document->status->label() }}</span>
+                                </div>
+
+                                @if ($document->latestVerification)
+                                    <div class="alert alert-light border small py-2 mt-2 mb-2">
+                                        Verifikasi terakhir: <span class="fw-semibold">{{ $document->latestVerification->status->label() }}</span>
+                                        pada {{ $document->latestVerification->verified_at?->format('d-m-Y H:i') }}
+                                        @if ($document->latestVerification->verifier)
+                                            oleh {{ $document->latestVerification->verifier->name }}
+                                        @endif
+                                        @if ($document->latestVerification->notes)
+                                            <div class="text-muted mt-1">{{ $document->latestVerification->notes }}</div>
+                                        @endif
+                                    </div>
+                                @endif
+
+                                <form method="POST" action="{{ route('apl01.documents.verify', [$form, $document->id]) }}" class="row g-2 align-items-end mt-1">
+                                    @csrf
+                                    @method('PATCH')
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold" for="document-status-{{ $document->id }}">Status</label>
+                                        <select class="form-select form-select-sm" id="document-status-{{ $document->id }}" name="status" required>
+                                            <option value="">Pilih status</option>
+                                            @foreach ($documentStatuses as $documentStatus)
+                                                <option value="{{ $documentStatus->value }}">{{ $documentStatus->label() }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label small fw-semibold" for="document-notes-{{ $document->id }}">Catatan <span class="text-muted">(wajib untuk tidak valid/perlu perbaikan)</span></label>
+                                        <textarea class="form-control form-control-sm" id="document-notes-{{ $document->id }}" name="notes" rows="2" maxlength="2000"></textarea>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-check2-square me-1"></i> Simpan Verifikasi Dokumen
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        @empty
+                            <div class="text-muted small">Belum ada dokumen aktif untuk diverifikasi.</div>
+                        @endforelse
+                    </div>
+                </div>
+            @endif
 
             <div class="card sim-card mt-3">
                 <div class="card-header">Riwayat Pemeriksaan</div>

@@ -51,6 +51,11 @@ class Apl01FormPolicy
             && $user->hasAnyRole([UserRole::AdminLsp->value, UserRole::Superadmin->value]);
     }
 
+    public function verifyDocument(User $user, Apl01Form $form): bool
+    {
+        return $this->verify($user, $form);
+    }
+
     public function requestRevision(User $user, Apl01Form $form): bool
     {
         return $user->can('apl01.request_revision') && $this->verify($user, $form);

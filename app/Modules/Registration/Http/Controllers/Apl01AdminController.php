@@ -2,13 +2,16 @@
 
 namespace App\Modules\Registration\Http\Controllers;
 
+use App\Enums\DocumentStatus;
 use App\Enums\FormStatus;
 use App\Models\User;
 use App\Modules\Registration\Http\Requests\TransitionApl01Request;
+use App\Modules\Registration\Http\Requests\VerifyApl01DocumentRequest;
 use App\Modules\Registration\Models\Apl01Document;
 use App\Modules\Registration\Models\Apl01Form;
 use App\Modules\Registration\Services\Apl01PdfService;
 use App\Modules\Registration\Services\Apl01Service;
+use App\Modules\Registration\Services\DocumentVerificationService;
 use App\Modules\SchemeManagement\Models\Scheme;
 use App\Support\Rbac\DataScope;
 use Illuminate\Http\RedirectResponse;
@@ -26,6 +29,7 @@ class Apl01AdminController extends Controller
     public function __construct(
         private readonly Apl01Service $forms,
         private readonly Apl01PdfService $pdf,
+        private readonly DocumentVerificationService $documents,
         private readonly DataScope $scope,
     ) {}
 
@@ -95,7 +99,7 @@ class Apl01AdminController extends Controller
         return view('apl01.admin.show', [
             'form' => $apl01Form,
             'documents' => $apl01Form->documents()->with(['requirement', 'latestVerification.verifier'])->latest('id')->get(),
-            'currentDocuments' => $apl01Form->currentDocuments()->get()->keyBy('apl01_requirement_id'),
+            'currentDocuments' => $apl01Form->currentDocuments()->with('latestVerification.verifier')->get()->keyBy('apl01_requirement_id'),
             'allowedTransitions' => array_values(array_filter(
                 $apl01Form->status->allowedTransitions(),
                 fn (FormStatus $status): bool => $status !== FormStatus::Submitted,
@@ -126,6 +130,39 @@ class Apl01AdminController extends Controller
 
         return redirect()->route('apl01.show', $apl01Form)
             ->with('success', 'Status formulir APL-01 berhasil diperbarui.');
+    }
+
+    public function verifyDocument(
+        VerifyApl01DocumentRequest $request,
+        Apl01Form $apl01Form,
+        int $document,
+    ): RedirectResponse {
+        Gate::authorize('verifyDocument', $apl01Form);
+
+        $target = $request->targetStatus();
+
+        if (
+            in_array($target, [DocumentStatus::Invalid, DocumentStatus::NeedsRevision], true)
+            && in_array($apl01Form->status, [FormStatus::Submitted, FormStatus::UnderReview], true)
+        ) {
+            Gate::authorize('requestRevision', $apl01Form);
+        }
+
+        /** @var User $actor */
+        $actor = $request->user();
+        $file = $this->documentFor($apl01Form, $document);
+
+        $this->documents->verify(
+            $apl01Form,
+            $file,
+            $target,
+            $request->validated('notes'),
+            $actor,
+            $request,
+        );
+
+        return redirect()->route('apl01.show', $apl01Form)
+            ->with('success', 'Verifikasi dokumen berhasil disimpan.');
     }
 
     public function pdf(Request $request, Apl01Form $apl01Form): Response
