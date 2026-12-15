@@ -162,7 +162,7 @@ class AdminTukDashboardService extends DashboardService
                     ->get()
                     ->map(fn (ScheduleAssessor $row): array => [
                         'asesor' => $row->assessor?->name ?? '-',
-                        'peran' => $this->badge($row->role, ucfirst((string) $row->role)),
+                        'peran' => $this->badge($row->role?->value ?? 'member', $row->roleLabel()),
                         'skema' => $row->schedule?->scheme?->name ?? '-',
                         'tanggal' => $this->date($row->schedule?->assessment_date),
                     ])

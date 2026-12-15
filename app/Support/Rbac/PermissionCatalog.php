@@ -185,6 +185,20 @@ class PermissionCatalog
                     'assessment-schedule.export' => 'Mengekspor data jadwal',
                 ],
             ],
+            'assessor-assignment' => [
+                'label' => 'Penugasan Asesor',
+                'permissions' => [
+                    'assessor-assignment.view' => 'Melihat penugasan asesor',
+                    'assessor-assignment.view-own' => 'Melihat penugasan asesor milik sendiri',
+                    'assessor-assignment.create' => 'Menawarkan penugasan asesor',
+                    'assessor-assignment.confirm' => 'Mengonfirmasi penugasan asesor',
+                    'assessor-assignment.replace' => 'Mengganti asesor dengan alasan',
+                    'assessor-assignment.cancel' => 'Membatalkan penugasan asesor',
+                    'assessor-assignment.respond-own' => 'Menerima atau menolak penugasan sendiri',
+                    'assessor-assignment.manage-requirements' => 'Mengelola ketentuan jumlah asesor',
+                    'assessor-assignment.manage-availability' => 'Mengelola ketersediaan asesor',
+                ],
+            ],
             'assessments' => [
                 'label' => 'Asesmen',
                 'permissions' => [

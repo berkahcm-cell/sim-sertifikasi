@@ -5,6 +5,8 @@ namespace App\Modules\AssessmentScheduling\Services;
 use App\Enums\ScheduleApplicantStatus;
 use App\Enums\ScheduleStatus;
 use App\Models\User;
+use App\Modules\AssessorAssignment\Services\AssessorAssignmentService;
+use App\Modules\AssessorAssignment\Services\AssignmentReadinessService;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\Scheduling\Models\AssessmentScheduleHistory;
@@ -25,6 +27,8 @@ class AssessmentScheduleService
         private readonly ScheduleConflictDetectionService $conflicts,
         private readonly ScheduleNotificationService $notifications,
         private readonly AuditLogService $audit,
+        private readonly AssignmentReadinessService $assignmentReadiness,
+        private readonly AssessorAssignmentService $assessorAssignments,
     ) {}
 
     /**
@@ -169,6 +173,10 @@ class AssessmentScheduleService
                 ]);
             }
 
+            // Penugasan asesor harus memenuhi jumlah minimum dan asesor utama
+            // sebelum pelaksanaan asesmen dimulai.
+            $this->assignmentReadiness->assertReady($locked);
+
             $before = $this->historyValues($locked);
             $locked->forceFill([
                 'status' => ScheduleStatus::InProgress,
@@ -203,6 +211,8 @@ class AssessmentScheduleService
             $locked->scheduleApplicants()
                 ->whereIn('status', ScheduleApplicantStatus::occupyingValues())
                 ->update(['status' => ScheduleApplicantStatus::Completed->value, 'updated_at' => now()]);
+
+            $this->assessorAssignments->completeForSchedule($locked, $actor, $request);
 
             $this->recordHistory($locked, 'completed', $before, $this->historyValues($locked), 'Jadwal asesmen ditandai selesai.', $actor);
             $this->audit($locked, $actor, 'completed', $before, $this->historyValues($locked), $request);

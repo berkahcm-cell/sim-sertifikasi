@@ -2,8 +2,33 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 15 - Penjadwalan Asesmen.**
+> **Status saat ini: Sprint 16 - Penugasan Asesor.**
 > Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran. Sprint 12 menambahkan formulir APL-01 dengan data pribadi/pekerjaan, persyaratan per skema, dokumen privat berversi, alur verifikasi, serta PDF.
+
+## Fitur Sprint 16 - Penugasan Asesor
+
+- Modul penugasan di `/admin/assessor-assignments` untuk menawarkan, mengonfirmasi, mengganti, dan membatalkan penugasan asesor pada jadwal Sprint 15.
+- Pemeriksaan kelayakan backend dengan hasil `eligible`, `ineligible`, atau `needs_review` beserta alasan: status asesor/akun, kewenangan skema, sertifikat, kualifikasi, benturan jadwal, duplikasi, dan asesor utama.
+- Deteksi benturan memakai interval `start_a < end_b AND end_a > start_b`; penugasan `replaced`/`cancelled`/`rejected`/`completed` tidak dihitung aktif tetapi tetap tersimpan sebagai riwayat.
+- Ketersediaan asesor (cuti, blokir, tidak tersedia) pada tabel `assessor_availability`.
+- Peran `lead_assessor`, `member_assessor`, dan `observer`; satu asesor utama aktif per jadwal ditegakkan partial unique index dan validasi service.
+- Alur penawaran → respons asesor → konfirmasi Admin LSP, dengan notifikasi in-app dan deduplikasi `event_key`.
+- Asesor menerima/menolak melalui menu **Penugasan Saya** di `/asesor/penugasan-saya`; penolakan wajib alasan dan hanya berlaku untuk penugasan miliknya.
+- Penggantian asesor dengan alasan dan tautan riwayat; pembatalan dengan alasan; seluruh aksi menulis `assessor_assignment_histories` dan audit log.
+- Ketentuan minimum asesor per jadwal (`assignment_requirements`, default minimal 1 dan wajib asesor utama) serta penegakan kesiapan pada `AssessmentScheduleService::start()`.
+- Dashboard Admin LSP berisi statistik, filter, daftar jadwal yang belum memiliki asesor utama atau belum memenuhi minimum, detail penugasan, dan form penugasan dengan indikator kelayakan.
+- Permission `assessor-assignment.*`, `ScheduleAssessorPolicy`, dan `DataScope::scheduleAssignments()`; Admin Mitra/TUK/Direktur bersifat baca sesuai cakupan, asesor hanya penugasannya sendiri.
+- Modul ini belum menjalankan asesmen atau instrumen; pelaksanaan asesmen menjadi ruang lingkup Sprint 17.
+
+Dokumentasi:
+
+- [Laporan Sprint 16](docs/sprint-reports/sprint-16-report.md)
+- [Penugasan Asesor](docs/assessor-assignment/README.md)
+- [Alur Kerja Penugasan](docs/assessor-assignment/assignment-workflow.md)
+- [Kelayakan, Benturan, dan Ketersediaan](docs/assessor-assignment/eligibility-and-conflicts.md)
+- [Kesiapan Pelaksanaan](docs/assessor-assignment/readiness.md)
+- [Hak Akses Penugasan](docs/assessor-assignment/permissions.md)
+- [Kamus Data Penugasan](docs/assessor-assignment/data-dictionary.md)
 
 ## Fitur Sprint 15 - Penjadwalan Asesmen
 
@@ -425,7 +450,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint15` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint16` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |

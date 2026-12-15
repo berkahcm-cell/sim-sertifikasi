@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint15'),
+    'version' => env('APP_VERSION', '1.0.0-sprint16'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -285,6 +285,7 @@ return [
         ['name' => 'Registration', 'directory' => 'Registration', 'icon' => 'bi-clipboard-plus', 'sprint' => '11 - 14'],
         ['name' => 'Assessment', 'directory' => 'Assessment', 'icon' => 'bi-clipboard2-check', 'sprint' => '17 - 18'],
         ['name' => 'Scheduling', 'directory' => 'Scheduling', 'icon' => 'bi-calendar3', 'sprint' => '15 - 16'],
+        ['name' => 'Assessor Assignment', 'directory' => 'AssessorAssignment', 'icon' => 'bi-person-workspace', 'sprint' => '16'],
         ['name' => 'Certification', 'directory' => 'Certification', 'icon' => 'bi-award', 'sprint' => '19 - 20'],
         ['name' => 'Reporting', 'directory' => 'Reporting', 'icon' => 'bi-bar-chart-line', 'sprint' => '22'],
         ['name' => 'Notification', 'directory' => 'Notification', 'icon' => 'bi-bell', 'sprint' => '21'],

@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **65** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **117** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen.
 
 ## Legenda
 
@@ -153,6 +153,10 @@ Permission berikut tidak cukup berdiri sendiri:
 | `assessment-schedule.create/update/delete-draft/publish/confirm/cancel/reschedule/manage-participants` | Hanya Superadmin/Admin LSP dan jadwal harus dalam `DataScope`. |
 | `assessment-schedule.view` / `view-calendar` / `export` | Tetap dibatasi `DataScope` per Mitra/TUK/Asesor. |
 | `assessment-schedule.view-own` | Hanya untuk jadwal yang memuat pendaftaran milik Asesi. |
+| `assessor-assignment.create` / `confirm` / `replace` / `cancel` | Hanya Superadmin/Admin LSP dan jadwal harus dalam `DataScope` serta memenuhi pemeriksaan kelayakan backend. |
+| `assessor-assignment.manage-requirements` / `manage-availability` | Hanya Superadmin/Admin LSP dan objek harus dalam `DataScope`. |
+| `assessor-assignment.view` / `view-own` | `view` dibatasi `DataScope`; `view-own` hanya untuk penugasan milik Asesor yang sedang login. |
+| `assessor-assignment.respond-own` | Hanya untuk penugasan milik Asesor yang sedang login dan status masih dapat direspons. |
 
 ## Sprint 15 - Penjadwalan Asesmen
 
@@ -169,3 +173,33 @@ Baseline role:
 - **Asesi:** `view-own` untuk jadwal miliknya, baca-saja.
 
 Detail lengkap: [Hak Akses Penjadwalan](../assessment-scheduling/permissions.md).
+
+## Sprint 16 - Penugasan Asesor
+
+Permission baru: `assessor-assignment.view`, `assessor-assignment.view-own`, `assessor-assignment.create`, `assessor-assignment.confirm`, `assessor-assignment.replace`, `assessor-assignment.cancel`, `assessor-assignment.respond-own`, `assessor-assignment.manage-requirements`, dan `assessor-assignment.manage-availability`.
+
+Baseline role:
+
+- **Superadmin:** seluruh 9 permission penugasan asesor.
+- **Admin LSP:** seluruh 9 permission penugasan asesor.
+- **Direktur:** `assessor-assignment.view` (dibatasi `DataScope`).
+- **Admin Mitra:** `assessor-assignment.view` (scope `mitra_id`).
+- **Admin TUK:** `assessor-assignment.view` (scope `tuk_id`).
+- **Asesor:** `assessor-assignment.view-own` dan `assessor-assignment.respond-own` untuk penugasan miliknya sendiri.
+- **Asesi:** tidak memiliki permission penugasan asesor.
+
+Detail lengkap: [Hak Akses Penugasan Asesor](../assessor-assignment/permissions.md).
+
+## Ringkasan Jumlah Permission Terkini
+
+Katalog permission: **117**.
+
+| Role | Jumlah |
+| --- | ---: |
+| `superadmin` | 117 |
+| `admin_lsp` | 103 |
+| `direktur` | 26 |
+| `admin_mitra` | 24 |
+| `admin_tuk` | 22 |
+| `asesor` | 22 |
+| `asesi` | 27 |

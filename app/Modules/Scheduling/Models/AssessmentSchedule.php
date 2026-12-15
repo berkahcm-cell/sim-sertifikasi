@@ -7,6 +7,7 @@ use App\Enums\ScheduleStatus;
 use App\Models\User;
 use App\Modules\ApplicantManagement\Models\Applicant;
 use App\Modules\Assessment\Models\Assessment;
+use App\Modules\AssessorAssignment\Models\AssignmentRequirement;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\SchemeManagement\Models\Scheme;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class AssessmentSchedule extends ModuleModel
 {
@@ -136,6 +138,11 @@ class AssessmentSchedule extends ModuleModel
     public function scheduleAssessors(): HasMany
     {
         return $this->hasMany(ScheduleAssessor::class);
+    }
+
+    public function assignmentRequirement(): HasOne
+    {
+        return $this->hasOne(AssignmentRequirement::class, 'assessment_schedule_id');
     }
 
     public function attendanceRecords(): HasMany

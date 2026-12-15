@@ -12,6 +12,7 @@ use App\Modules\Registration\Models\Apl01Form;
 use App\Modules\Registration\Models\Apl02Form;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
+use App\Modules\Scheduling\Models\ScheduleAssessor;
 use App\Modules\SchemeManagement\Models\CompetencyUnit;
 use App\Modules\SchemeManagement\Models\Scheme;
 use App\Modules\TUKManagement\Models\Tuk;
@@ -280,6 +281,40 @@ class DataScope
 
         if ($user->hasRole(UserRole::Asesi->value)) {
             return $query->whereHas('scheduleApplicants.registration.applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()));
+        }
+
+        return $this->deny($query);
+    }
+
+    /**
+     * Penugasan asesor mengikuti kewenangan atas jadwal induk.
+     */
+    public function scheduleAssignments(User $user): Builder
+    {
+        $query = ScheduleAssessor::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->whereHas('schedule', fn (Builder $q) => $q->where('mitra_id', $user->mitra_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->whereHas('schedule', fn (Builder $q) => $q->where('tuk_id', $user->tuk_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->where('assessor_id', $assessorId)
+                : $this->deny($query);
         }
 
         return $this->deny($query);

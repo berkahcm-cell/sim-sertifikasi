@@ -34,6 +34,7 @@ use App\Policies\CertificatePolicy;
 use App\Policies\CompetencyUnitPolicy;
 use App\Policies\MitraPolicy;
 use App\Policies\RegistrationPolicy;
+use App\Policies\ScheduleAssessorPolicy;
 use App\Policies\SchemePolicy;
 use App\Policies\TukPolicy;
 use App\Policies\UserPolicy;
@@ -73,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Apl02Form::class, Apl02FormPolicy::class);
         Gate::policy(Assessment::class, AssessmentPolicy::class);
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);
+        Gate::policy(ScheduleAssessor::class, ScheduleAssessorPolicy::class);
         Gate::policy(Certificate::class, CertificatePolicy::class);
         Gate::policy(Applicant::class, ApplicantPolicy::class);
 
