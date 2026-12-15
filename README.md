@@ -2,8 +2,35 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 16 - Penugasan Asesor.**
+> **Status saat ini: Sprint 17 - Pelaksanaan Asesmen dan Instrumen.**
 > Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran. Sprint 12 menambahkan formulir APL-01 dengan data pribadi/pekerjaan, persyaratan per skema, dokumen privat berversi, alur verifikasi, serta PDF.
+
+## Fitur Sprint 17 - Pelaksanaan Asesmen dan Instrumen
+
+- Modul pelaksanaan di `/admin/assessment-executions` (admin) dan `/asesor/pelaksanaan-asesmen` (asesor) untuk mencatat pelaksanaan asesmen dari jadwal dan pendaftaran terverifikasi.
+- `execution_number` unik, snapshot skema, prasyarat APL-01 `verified`, APL-02 `accepted`, pendaftaran `verified`, asesi aktif, dan penugasan asesor yang siap.
+- Master instrumen per skema/versi dengan bagian dan butir, tipe jawaban, opsi tervalidasi, status, masa berlaku, dan pengarsipan.
+- Snapshot instrumen dibekukan saat dilampirkan sehingga perubahan master tidak mengubah dokumen berjalan.
+- Rencana asesmen, pengisian instrumen, catatan KUK, bukti privat, observasi, dan catatan pelaksanaan.
+- Alur penyerahan → penguncian → pengembalian untuk perbaikan → penyerahan ulang → penerimaan administratif, dengan `correction_count` dan alasan pengembalian.
+- Bukti disimpan pada disk privat `local`; unduhan melalui route ber-policy dengan header `no-store` dan `nosniff`.
+- Permission `assessment-execution.*`, `assessment-instrument.*`, `assessment-evidence.*`, `assessment-observation.*`, policy, dan `DataScope` per role.
+- Riwayat pelaksanaan, audit log, dan notifikasi in-app dengan deduplikasi `event_key`.
+- Pratinjau cetak internal berlabel **DRAFT**; keputusan K/BK dan rekomendasi final berada di Sprint 18.
+
+Dokumentasi:
+
+- [Laporan Sprint 17](docs/sprint-reports/sprint-17-report.md)
+- [Pelaksanaan Asesmen](docs/assessment-execution/README.md)
+- [Alur Kerja](docs/assessment-execution/workflow.md)
+- [Instrumen dan Snapshot](docs/assessment-execution/instruments.md)
+- [Bukti dan Observasi](docs/assessment-execution/evidence-and-observations.md)
+- [Hak Akses](docs/assessment-execution/permissions.md)
+- [Keamanan dan Scoping](docs/assessment-execution/security-and-scoping.md)
+- [Pratinjau dan Cetak](docs/assessment-execution/printing-and-preview.md)
+- [Kamus Data](docs/assessment-execution/data-dictionary.md)
+- [Pengujian](docs/assessment-execution/testing.md)
+- [Keterbatasan](docs/assessment-execution/limitations.md)
 
 ## Fitur Sprint 16 - Penugasan Asesor
 
@@ -450,7 +477,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint16` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint17` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |

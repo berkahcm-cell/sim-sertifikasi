@@ -190,16 +190,32 @@ Baseline role:
 
 Detail lengkap: [Hak Akses Penugasan Asesor](../assessor-assignment/permissions.md).
 
+## Sprint 17 - Pelaksanaan Asesmen dan Instrumen
+
+Permission baru: `assessment-execution.*` (9), `assessment-instrument.*` (3), `assessment-evidence.*` (5), dan `assessment-observation.*` (3).
+
+Baseline role:
+
+- **Superadmin:** seluruh 20 permission pelaksanaan, instrumen, bukti, dan observasi.
+- **Admin LSP:** `assessment-execution.view`, `view-all`, `review-documentation`, `return-documentation`, `view-history`; `assessment-instrument.view`, `manage`; `assessment-evidence.view`, `download`, `verify`; `assessment-observation.view`. Tidak dapat memulai pelaksanaan atau mengubah catatan asesor.
+- **Direktur:** `assessment-execution.view`, `view-all`, `view-history`; `assessment-instrument.view`; `assessment-evidence.view`, `download`; `assessment-observation.view`.
+- **Admin Mitra:** `assessment-execution.view`, `view-history`; `assessment-instrument.view`; `assessment-evidence.view`, `download`; `assessment-observation.view` dengan scope `mitra_id`.
+- **Admin TUK:** `assessment-execution.view`, `view-history`; `assessment-instrument.view`; `assessment-evidence.view`, `download`; `assessment-observation.view` dengan scope `tuk_id`.
+- **Asesor:** `assessment-execution.view`, `view-assigned`, `start`, `update`, `submit`, `view-history`; `assessment-instrument.view`, `fill`; `assessment-evidence.view`, `create`, `update`, `download`; `assessment-observation.view`, `create`, `update` untuk penugasan miliknya.
+- **Asesi:** tidak memiliki permission pelaksanaan asesmen.
+
+Detail lengkap: [Hak Akses Pelaksanaan Asesmen](../assessment-execution/permissions.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **117**.
+Katalog permission: **137**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 117 |
-| `admin_lsp` | 103 |
-| `direktur` | 26 |
-| `admin_mitra` | 24 |
-| `admin_tuk` | 22 |
-| `asesor` | 22 |
+| `superadmin` | 137 |
+| `admin_lsp` | 114 |
+| `direktur` | 33 |
+| `admin_mitra` | 30 |
+| `admin_tuk` | 28 |
+| `asesor` | 37 |
 | `asesi` | 27 |

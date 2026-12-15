@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint16'),
+    'version' => env('APP_VERSION', '1.0.0-sprint17'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -252,6 +252,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Assessment execution (Sprint 17)
+    |--------------------------------------------------------------------------
+    |
+    | Bukti asesmen selalu disimpan pada private local disk. Batas ukuran dan
+    | MIME dapat diubah tanpa mengubah kode. Jumlah instrumen tidak dipaksakan
+    | karena setiap skema dapat memakai kombinasi instrumen berbeda.
+    |
+    */
+
+    'assessment_evidence_max_kb' => (int) env('ASSESSMENT_EVIDENCE_MAX_KB', 5120),
+
+    'assessment_evidence_mimes' => env('ASSESSMENT_EVIDENCE_MIMES', 'pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,txt'),
+
+    'assessment_documentation_require_plan' => (bool) env('ASSESSMENT_REQUIRE_PLAN', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication and audit
     |--------------------------------------------------------------------------
     |
@@ -284,6 +301,7 @@ return [
         ['name' => 'Applicant Management', 'directory' => 'ApplicantManagement', 'icon' => 'bi-person-vcard', 'sprint' => '11'],
         ['name' => 'Registration', 'directory' => 'Registration', 'icon' => 'bi-clipboard-plus', 'sprint' => '11 - 14'],
         ['name' => 'Assessment', 'directory' => 'Assessment', 'icon' => 'bi-clipboard2-check', 'sprint' => '17 - 18'],
+        ['name' => 'Assessment Execution', 'directory' => 'AssessmentExecution', 'icon' => 'bi-clipboard-data', 'sprint' => '17'],
         ['name' => 'Scheduling', 'directory' => 'Scheduling', 'icon' => 'bi-calendar3', 'sprint' => '15 - 16'],
         ['name' => 'Assessor Assignment', 'directory' => 'AssessorAssignment', 'icon' => 'bi-person-workspace', 'sprint' => '16'],
         ['name' => 'Certification', 'directory' => 'Certification', 'icon' => 'bi-award', 'sprint' => '19 - 20'],

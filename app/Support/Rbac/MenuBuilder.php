@@ -66,7 +66,16 @@ class MenuBuilder
                         $role === UserRole::Asesor ? 'assessor-assignment.view-own' : 'assessor-assignment.view',
                         $role === UserRole::Asesor ? 'assessor-assignments.my.*' : 'assessor-assignments.*',
                     ),
-                    $this->item($this->label($role, ['asesor' => 'Instrumen Asesmen'], 'Asesmen'), 'bi-clipboard2-check', null, 'assessments.view'),
+                    $this->item(
+                        $this->label($role, ['asesor' => 'Pelaksanaan Asesmen Saya', 'asesi' => 'Pelaksanaan Asesmen'], 'Pelaksanaan Asesmen'),
+                        'bi-clipboard2-check',
+                        $role === UserRole::Asesor ? 'assessment-executions.my.index' : 'assessment-executions.index',
+                        $role === UserRole::Asesor ? 'assessment-execution.view-assigned' : 'assessment-execution.view',
+                        $role === UserRole::Asesor ? 'assessment-executions.my.*' : 'assessment-executions.*',
+                    ),
+                    ...($role === UserRole::Asesor ? [] : [
+                        $this->item('Instrumen Asesmen', 'bi-list-check', 'assessment-instruments.index', 'assessment-instrument.view', 'assessment-instruments.*'),
+                    ]),
                     $this->item($this->label($role, ['asesi' => 'Hasil Saya'], 'Hasil Asesmen'), 'bi-clipboard-data', null, 'assessment_results.view'),
                     $this->item('Keputusan Sertifikasi', 'bi-check2-square', null, 'certification_decisions.view'),
                     $this->item('Sertifikat', 'bi-award', null, 'certificates.view'),

@@ -206,6 +206,46 @@ class PermissionCatalog
                     'assessments.manage' => 'Mengelola pelaksanaan asesmen',
                 ],
             ],
+            'assessment-execution' => [
+                'label' => 'Pelaksanaan Asesmen',
+                'permissions' => [
+                    'assessment-execution.view' => 'Melihat pelaksanaan asesmen',
+                    'assessment-execution.view-assigned' => 'Melihat pelaksanaan asesmen sesuai penugasan',
+                    'assessment-execution.view-all' => 'Melihat seluruh pelaksanaan asesmen',
+                    'assessment-execution.start' => 'Memulai pelaksanaan asesmen',
+                    'assessment-execution.update' => 'Memperbarui pelaksanaan asesmen',
+                    'assessment-execution.submit' => 'Menyerahkan dokumentasi pelaksanaan',
+                    'assessment-execution.review-documentation' => 'Memeriksa kelengkapan dokumentasi pelaksanaan',
+                    'assessment-execution.return-documentation' => 'Mengembalikan dokumentasi untuk perbaikan',
+                    'assessment-execution.view-history' => 'Melihat riwayat pelaksanaan asesmen',
+                ],
+            ],
+            'assessment-instrument' => [
+                'label' => 'Instrumen Asesmen',
+                'permissions' => [
+                    'assessment-instrument.view' => 'Melihat instrumen asesmen',
+                    'assessment-instrument.manage' => 'Mengelola master instrumen asesmen',
+                    'assessment-instrument.fill' => 'Mengisi instrumen asesmen',
+                ],
+            ],
+            'assessment-evidence' => [
+                'label' => 'Bukti Asesmen',
+                'permissions' => [
+                    'assessment-evidence.view' => 'Melihat bukti asesmen',
+                    'assessment-evidence.create' => 'Menambahkan bukti asesmen',
+                    'assessment-evidence.update' => 'Memperbarui bukti asesmen',
+                    'assessment-evidence.download' => 'Mengunduh bukti asesmen',
+                    'assessment-evidence.verify' => 'Memeriksa dokumentasi bukti asesmen',
+                ],
+            ],
+            'assessment-observation' => [
+                'label' => 'Observasi Asesmen',
+                'permissions' => [
+                    'assessment-observation.view' => 'Melihat catatan observasi asesmen',
+                    'assessment-observation.create' => 'Mencatat observasi asesmen',
+                    'assessment-observation.update' => 'Memperbarui catatan observasi asesmen',
+                ],
+            ],
             'assessment_results' => [
                 'label' => 'Hasil Asesmen',
                 'permissions' => [
