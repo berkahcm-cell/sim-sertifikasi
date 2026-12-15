@@ -2,8 +2,31 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 14 - Verifikasi Administrasi Dokumen APL-01.**
+> **Status saat ini: Sprint 15 - Penjadwalan Asesmen.**
 > Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran. Sprint 12 menambahkan formulir APL-01 dengan data pribadi/pekerjaan, persyaratan per skema, dokumen privat berversi, alur verifikasi, serta PDF.
+
+## Fitur Sprint 15 - Penjadwalan Asesmen
+
+- Modul penjadwalan di `/admin/assessment-schedules` untuk membuat jadwal asesmen berdasarkan pendaftaran yang sudah terverifikasi administrasi.
+- Jadwal menyimpan skema dan versi skema, Mitra, TUK, tanggal, waktu, batas pendaftaran, kapasitas, lokasi, ruang, dan snapshot data master.
+- Hanya pendaftaran `verified` dengan APL-01 `verified` dan APL-02 `accepted` yang dapat dijadwalkan; skema harus sama, TUK harus milik Mitra dan aktif/operasional.
+- Deteksi benturan TUK berbasis interval waktu, validasi waktu mulai/selesai, larangan tanggal masa lalu, dan pencegahan overbooking dengan transaksi serta penguncian PostgreSQL.
+- Daftar jadwal dengan statistik, pencarian, filter status/skema/Mitra/TUK/rentang tanggal, pengurutan, paginasi, dan ekspor CSV.
+- Detail jadwal memuat peserta, riwayat perubahan, aksi buka/konfirmasi/mulai/selesai, pembatalan dengan alasan, dan penjadwalan ulang yang mempertahankan riwayat.
+- Pengelolaan peserta satuan maupun massal dengan hasil per peserta, konfirmasi, pembatalan, dan pemindahan antar jadwal.
+- Kalender asesmen FullCalendar dengan endpoint rentang tanggal dan filter; halaman jadwal Asesi `/asesi/jadwal-asesmen` bersifat baca-saja dan hanya menampilkan jadwal miliknya.
+- Notifikasi in-app untuk penambahan/konfirmasi/pembatalan peserta, perubahan jadwal, penjadwalan ulang, dan pengingat jadwal mendekati, dengan deduplikasi `event_key`.
+- Permission `assessment-schedule.*`, policy, DataScope per role, serta kesiapan penugasan asesor untuk Sprint 16.
+
+Dokumentasi:
+
+- [Laporan Sprint 15](docs/sprint-reports/sprint-15-report.md)
+- [Penjadwalan Asesmen](docs/assessment-scheduling/README.md)
+- [Alur Kerja Penjadwalan](docs/assessment-scheduling/scheduling-workflow.md)
+- [Kapasitas dan Deteksi Benturan](docs/assessment-scheduling/capacity-and-conflicts.md)
+- [Kalender dan Tampilan Asesi](docs/assessment-scheduling/calendar-and-applicant-view.md)
+- [Hak Akses Penjadwalan](docs/assessment-scheduling/permissions.md)
+- [Kamus Data Penjadwalan](docs/assessment-scheduling/data-dictionary.md)
 
 ## Fitur Sprint 14 - Verifikasi Administrasi Dokumen APL-01
 
@@ -402,7 +425,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint14` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint15` | Versi aplikasi |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |

@@ -2,12 +2,15 @@
 
 namespace App\Modules\Scheduling\Models;
 
+use App\Enums\ScheduleApplicantStatus;
 use App\Enums\ScheduleStatus;
 use App\Models\User;
 use App\Modules\ApplicantManagement\Models\Applicant;
 use App\Modules\Assessment\Models\Assessment;
+use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\SchemeManagement\Models\Scheme;
+use App\Modules\SchemeManagement\Models\SchemeVersion;
 use App\Modules\TUKManagement\Models\Tuk;
 use App\Modules\UserManagement\Models\Assessor;
 use App\Support\Models\ModuleModel;
@@ -20,12 +23,24 @@ class AssessmentSchedule extends ModuleModel
 {
     protected $fillable = [
         'schedule_number',
-        'tuk_id',
         'scheme_id',
+        'scheme_version_id',
+        'mitra_id',
+        'tuk_id',
         'title',
         'assessment_date',
         'start_time',
         'end_time',
+        'registration_deadline',
+        'location_name',
+        'room_name',
+        'address_snapshot',
+        'participant_capacity',
+        'participant_count',
+        'scheme_name_snapshot',
+        'scheme_version_snapshot',
+        'tuk_name_snapshot',
+        'tuk_address_snapshot',
         'status',
         'mode',
         'location',
@@ -33,6 +48,11 @@ class AssessmentSchedule extends ModuleModel
         'rescheduled_from_id',
         'reschedule_reason',
         'created_by',
+        'updated_by',
+        'published_at',
+        'confirmed_at',
+        'cancelled_at',
+        'cancellation_reason',
     ];
 
     protected function casts(): array
@@ -40,7 +60,18 @@ class AssessmentSchedule extends ModuleModel
         return [
             'status' => ScheduleStatus::class,
             'assessment_date' => 'date',
+            'registration_deadline' => 'date',
+            'participant_capacity' => 'integer',
+            'participant_count' => 'integer',
+            'published_at' => 'datetime',
+            'confirmed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
+    }
+
+    public function mitra(): BelongsTo
+    {
+        return $this->belongsTo(Mitra::class);
     }
 
     public function tuk(): BelongsTo
@@ -53,9 +84,19 @@ class AssessmentSchedule extends ModuleModel
         return $this->belongsTo(Scheme::class);
     }
 
+    public function schemeVersion(): BelongsTo
+    {
+        return $this->belongsTo(SchemeVersion::class, 'scheme_version_id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function rescheduledFrom(): BelongsTo
@@ -71,6 +112,25 @@ class AssessmentSchedule extends ModuleModel
     public function scheduleApplicants(): HasMany
     {
         return $this->hasMany(ScheduleApplicant::class);
+    }
+
+    /**
+     * Alias semantik untuk kebutuhan Sprint 15.
+     */
+    public function participants(): HasMany
+    {
+        return $this->scheduleApplicants();
+    }
+
+    public function activeParticipants(): HasMany
+    {
+        return $this->scheduleApplicants()
+            ->whereIn('status', ScheduleApplicantStatus::occupyingValues());
+    }
+
+    public function histories(): HasMany
+    {
+        return $this->hasMany(AssessmentScheduleHistory::class)->latest('acted_at')->latest('id');
     }
 
     public function scheduleAssessors(): HasMany
@@ -114,8 +174,104 @@ class AssessmentSchedule extends ModuleModel
         return $query->where('status', $status instanceof ScheduleStatus ? $status->value : $status);
     }
 
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->whereIn('status', ScheduleStatus::activeValues());
+    }
+
     public function scopeOnDate(Builder $query, string $date): Builder
     {
         return $query->whereDate('assessment_date', $date);
+    }
+
+    public function scopeBetweenDates(Builder $query, string $from, string $to): Builder
+    {
+        return $query->whereDate('assessment_date', '>=', $from)
+            ->whereDate('assessment_date', '<=', $to);
+    }
+
+    public function scopeSearch(Builder $query, ?string $term): Builder
+    {
+        if (blank($term)) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($term): void {
+            $query->where('schedule_number', 'ilike', "%{$term}%")
+                ->orWhere('title', 'ilike', "%{$term}%")
+                ->orWhere('location_name', 'ilike', "%{$term}%")
+                ->orWhereHas('scheme', fn (Builder $q) => $q->where('name', 'ilike', "%{$term}%"))
+                ->orWhereHas('tuk', fn (Builder $q) => $q->where('name', 'ilike', "%{$term}%"))
+                ->orWhereHas('mitra', fn (Builder $q) => $q->where('name', 'ilike', "%{$term}%"));
+        });
+    }
+
+    public function displayNumber(): string
+    {
+        return $this->schedule_number ?: 'Belum bernomor';
+    }
+
+    public function displayTitle(): string
+    {
+        return $this->title ?: 'Jadwal Asesmen '.$this->displayNumber();
+    }
+
+    public function capacityRemaining(): int
+    {
+        return max(0, (int) $this->participant_capacity - (int) $this->participant_count);
+    }
+
+    public function isFull(): bool
+    {
+        return $this->participant_count >= $this->participant_capacity;
+    }
+
+    public function canBeModified(): bool
+    {
+        return in_array($this->status, [
+            ScheduleStatus::Draft,
+            ScheduleStatus::Open,
+            ScheduleStatus::Full,
+            ScheduleStatus::Scheduled,
+        ], true);
+    }
+
+    public function canBeCancelled(): bool
+    {
+        return ! in_array($this->status, [
+            ScheduleStatus::Completed,
+            ScheduleStatus::Cancelled,
+        ], true);
+    }
+
+    public function canBeRescheduled(): bool
+    {
+        return in_array($this->status, [
+            ScheduleStatus::Draft,
+            ScheduleStatus::Open,
+            ScheduleStatus::Full,
+            ScheduleStatus::Confirmed,
+            ScheduleStatus::Scheduled,
+        ], true);
+    }
+
+    public function isVisibleToApplicant(): bool
+    {
+        return $this->status->isVisibleToApplicant();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function snapshot(): array
+    {
+        return [
+            'scheme_name' => $this->scheme_name_snapshot,
+            'scheme_version' => $this->scheme_version_snapshot,
+            'tuk_name' => $this->tuk_name_snapshot,
+            'tuk_address' => $this->tuk_address_snapshot,
+            'location_name' => $this->location_name,
+            'room_name' => $this->room_name,
+        ];
     }
 }

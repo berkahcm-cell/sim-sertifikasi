@@ -257,7 +257,10 @@ class DataScope
 
         if ($user->hasRole(UserRole::AdminMitra->value)) {
             return $user->mitra_id
-                ? $query->whereHas('scheduleApplicants.registration', fn (Builder $q) => $q->where('mitra_id', $user->mitra_id))
+                ? $query->where(function (Builder $q) use ($user): void {
+                    $q->where('mitra_id', $user->mitra_id)
+                        ->orWhereHas('scheduleApplicants.registration', fn (Builder $r) => $r->where('mitra_id', $user->mitra_id));
+                })
                 : $this->deny($query);
         }
 

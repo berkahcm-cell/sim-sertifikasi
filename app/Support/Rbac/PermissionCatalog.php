@@ -168,6 +168,23 @@ class PermissionCatalog
                     'schedules.update' => 'Mengubah jadwal',
                 ],
             ],
+            'assessment-schedule' => [
+                'label' => 'Penjadwalan Asesmen',
+                'permissions' => [
+                    'assessment-schedule.view' => 'Melihat jadwal asesmen',
+                    'assessment-schedule.view-own' => 'Melihat jadwal asesmen milik sendiri',
+                    'assessment-schedule.create' => 'Membuat jadwal asesmen',
+                    'assessment-schedule.update' => 'Mengubah jadwal asesmen',
+                    'assessment-schedule.delete-draft' => 'Menghapus jadwal draf',
+                    'assessment-schedule.publish' => 'Membuka jadwal asesmen',
+                    'assessment-schedule.confirm' => 'Mengonfirmasi jadwal asesmen',
+                    'assessment-schedule.cancel' => 'Membatalkan jadwal asesmen',
+                    'assessment-schedule.reschedule' => 'Menjadwalkan ulang asesmen',
+                    'assessment-schedule.manage-participants' => 'Mengelola peserta jadwal',
+                    'assessment-schedule.view-calendar' => 'Melihat kalender asesmen',
+                    'assessment-schedule.export' => 'Mengekspor data jadwal',
+                ],
+            ],
             'assessments' => [
                 'label' => 'Asesmen',
                 'permissions' => [

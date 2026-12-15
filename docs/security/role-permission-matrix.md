@@ -150,3 +150,22 @@ Permission berikut tidak cukup berdiri sendiri:
 | `assessment_results.submit` | Harus lulus `assessments.manage`. |
 | `certificates.issue` / `certificates.revoke` | Hanya Superadmin/Admin LSP dan sertifikat dalam scope. |
 | `mitras.*`, `tuks.*`, `applicants.*` | Harus lulus data scope dan policy record. |
+| `assessment-schedule.create/update/delete-draft/publish/confirm/cancel/reschedule/manage-participants` | Hanya Superadmin/Admin LSP dan jadwal harus dalam `DataScope`. |
+| `assessment-schedule.view` / `view-calendar` / `export` | Tetap dibatasi `DataScope` per Mitra/TUK/Asesor. |
+| `assessment-schedule.view-own` | Hanya untuk jadwal yang memuat pendaftaran milik Asesi. |
+
+## Sprint 15 - Penjadwalan Asesmen
+
+Permission baru: `assessment-schedule.view`, `assessment-schedule.view-own`, `assessment-schedule.create`, `assessment-schedule.update`, `assessment-schedule.delete-draft`, `assessment-schedule.publish`, `assessment-schedule.confirm`, `assessment-schedule.cancel`, `assessment-schedule.reschedule`, `assessment-schedule.manage-participants`, `assessment-schedule.view-calendar`, dan `assessment-schedule.export`.
+
+Baseline role:
+
+- **Superadmin:** seluruh permission.
+- **Admin LSP:** seluruh permission penjadwalan.
+- **Direktur:** `view`, `view-calendar`, `export`.
+- **Admin Mitra:** `view`, `view-calendar`, `export` dengan scope `mitra_id`.
+- **Admin TUK:** `view`, `view-calendar` dengan scope `tuk_id`.
+- **Asesor:** `view`, `view-calendar` untuk jadwal yang ditugaskan.
+- **Asesi:** `view-own` untuk jadwal miliknya, baca-saja.
+
+Detail lengkap: [Hak Akses Penjadwalan](../assessment-scheduling/permissions.md).
