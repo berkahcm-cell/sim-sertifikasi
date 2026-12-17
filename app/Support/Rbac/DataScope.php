@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\ApplicantManagement\Models\Applicant;
 use App\Modules\Assessment\Models\Assessment;
+use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Apl01Form;
@@ -178,6 +179,20 @@ class DataScope
         }
 
         return $this->deny($query);
+    }
+
+    /**
+     * Laporan hasil asesmen (Sprint 18) mengikuti scoping pelaksanaan asesmen.
+     */
+    public function assessmentResults(User $user): Builder
+    {
+        $executionIds = $this->assessments($user)->select('id');
+
+        return AssessmentResult::query()
+            ->where(function (Builder $query) use ($executionIds): void {
+                $query->whereIn('assessment_execution_id', $executionIds)
+                    ->orWhereIn('assessment_id', $executionIds);
+            });
     }
 
     public function certificates(User $user): Builder

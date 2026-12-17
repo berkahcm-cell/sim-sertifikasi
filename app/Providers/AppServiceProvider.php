@@ -7,6 +7,10 @@ use App\Modules\ApplicantManagement\Models\Applicant;
 use App\Modules\Assessment\Models\Assessment;
 use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\Assessment\Models\AssessorRecommendation;
+use App\Modules\AssessmentResults\Models\AssessmentResultDetail;
+use App\Modules\AssessmentResults\Models\AssessmentResultEvidence;
+use App\Modules\AssessmentResults\Models\AssessmentResultHistory;
+use App\Modules\AssessmentResults\Models\AssessmentResultReview;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\PartnerManagement\Models\Mitra;
@@ -30,6 +34,7 @@ use App\Policies\Apl02FormPolicy;
 use App\Policies\ApplicantPolicy;
 use App\Policies\AssessmentInstrumentPolicy;
 use App\Policies\AssessmentPolicy;
+use App\Policies\AssessmentResultPolicy;
 use App\Policies\AssessmentSchedulePolicy;
 use App\Policies\AssessorPolicy;
 use App\Policies\CertificatePolicy;
@@ -75,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Apl01Requirement::class, Apl01RequirementPolicy::class);
         Gate::policy(Apl02Form::class, Apl02FormPolicy::class);
         Gate::policy(Assessment::class, AssessmentPolicy::class);
+        Gate::policy(AssessmentResult::class, AssessmentResultPolicy::class);
         Gate::policy(AssessmentInstrument::class, AssessmentInstrumentPolicy::class);
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);
         Gate::policy(ScheduleAssessor::class, ScheduleAssessorPolicy::class);
@@ -109,6 +115,10 @@ class AppServiceProvider extends ServiceProvider
             Assessment::class,
             AssessmentResult::class,
             AssessorRecommendation::class,
+            AssessmentResultDetail::class,
+            AssessmentResultEvidence::class,
+            AssessmentResultHistory::class,
+            AssessmentResultReview::class,
             CertificationDecision::class,
             Certificate::class,
         ];

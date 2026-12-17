@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **117** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **151** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen.
 
 ## Legenda
 
@@ -206,16 +206,32 @@ Baseline role:
 
 Detail lengkap: [Hak Akses Pelaksanaan Asesmen](../assessment-execution/permissions.md).
 
+## Sprint 18 - Hasil Asesmen K/BK dan Rekomendasi Asesor
+
+Permission baru: `assessment-result.*` (10) dan `assessment-result-review.*` (4).
+
+Baseline role:
+
+- **Superadmin:** seluruh 14 permission hasil asesmen dan review.
+- **Admin LSP:** `assessment-result.view`, `view-all`, `print`, `view-history`, `view-internal-notes`, `export`; serta `assessment-result-review.view`, `review`, `return`, `close`.
+- **Direktur:** `assessment-result.view`, `view-all`, `print`, `view-history`, `view-internal-notes`.
+- **Admin Mitra:** `assessment-result.view` (scope `mitra_id`).
+- **Admin TUK:** `assessment-result.view` (scope `tuk_id`).
+- **Asesor:** `assessment-result.view`, `view-assigned`, `update`, `submit`, `link-evidence`, `print`, `view-history`, `view-internal-notes` hanya untuk penugasan miliknya.
+- **Asesi:** `assessment-result.view` (hanya laporan miliknya, baca-saja, tanpa catatan internal/riwayat/PDF).
+
+Detail lengkap: [Matriks Permission Hasil Asesmen](../assessment-results/assessment-result-permission-matrix.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **137**.
+Katalog permission: **151**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 137 |
-| `admin_lsp` | 114 |
-| `direktur` | 33 |
-| `admin_mitra` | 30 |
-| `admin_tuk` | 28 |
-| `asesor` | 37 |
-| `asesi` | 27 |
+| `superadmin` | 151 |
+| `admin_lsp` | 124 |
+| `direktur` | 38 |
+| `admin_mitra` | 32 |
+| `admin_tuk` | 30 |
+| `asesor` | 45 |
+| `asesi` | 28 |

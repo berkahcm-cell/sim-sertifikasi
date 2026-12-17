@@ -143,6 +143,12 @@ class Assessment extends ModuleModel
         return $this->hasOne(AssessorRecommendation::class);
     }
 
+    /** Header laporan hasil asesmen Sprint 18 untuk pelaksanaan ini. */
+    public function resultRecord(): HasOne
+    {
+        return $this->hasOne(AssessmentResult::class, 'assessment_execution_id');
+    }
+
     public function certificationDecision(): HasOne
     {
         return $this->hasOne(CertificationDecision::class);

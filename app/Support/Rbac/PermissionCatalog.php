@@ -247,10 +247,34 @@ class PermissionCatalog
                 ],
             ],
             'assessment_results' => [
-                'label' => 'Hasil Asesmen',
+                'label' => 'Hasil Asesmen (warisan)',
                 'permissions' => [
                     'assessment_results.view' => 'Melihat hasil asesmen',
                     'assessment_results.submit' => 'Mengirim hasil asesmen',
+                ],
+            ],
+            'assessment-result' => [
+                'label' => 'Hasil Asesmen K/BK',
+                'permissions' => [
+                    'assessment-result.view' => 'Melihat laporan hasil asesmen',
+                    'assessment-result.view-all' => 'Melihat seluruh laporan hasil asesmen',
+                    'assessment-result.view-assigned' => 'Melihat laporan hasil asesmen sesuai penugasan',
+                    'assessment-result.update' => 'Mengisi dan mengubah penilaian K/BK',
+                    'assessment-result.submit' => 'Mengajukan rekomendasi dan laporan hasil asesmen',
+                    'assessment-result.link-evidence' => 'Mengaitkan bukti asesmen dengan penilaian KUK',
+                    'assessment-result.print' => 'Mencetak dan mengekspor PDF laporan hasil asesmen',
+                    'assessment-result.view-history' => 'Melihat riwayat perubahan laporan hasil asesmen',
+                    'assessment-result.view-internal-notes' => 'Melihat catatan internal asesor',
+                    'assessment-result.export' => 'Mengekspor data laporan hasil asesmen',
+                ],
+            ],
+            'assessment-result-review' => [
+                'label' => 'Review Hasil Asesmen',
+                'permissions' => [
+                    'assessment-result-review.view' => 'Melihat antrean review laporan hasil asesmen',
+                    'assessment-result-review.review' => 'Menerima laporan hasil asesmen secara administratif',
+                    'assessment-result-review.return' => 'Mengembalikan laporan hasil asesmen untuk perbaikan',
+                    'assessment-result-review.close' => 'Menutup laporan hasil asesmen',
                 ],
             ],
             'certification_decisions' => [

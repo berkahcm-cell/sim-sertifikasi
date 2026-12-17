@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint17'),
+    'version' => env('APP_VERSION', '1.0.0-sprint18'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -269,6 +269,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Hasil asesmen K/BK dan rekomendasi asesor (Sprint 18)
+    |--------------------------------------------------------------------------
+    |
+    | Rekomendasi Kompeten tidak boleh otomatis ditetapkan dari persentase KUK.
+    | Bila konsistensi diaktifkan, rekomendasi Kompeten ditolak ketika masih ada
+    | KUK Belum Kompeten, dan sebaliknya. Nilai ini dapat diubah sesuai SOP LSP.
+    |
+    */
+
+    'assessment_result_require_consistent_recommendation' => (bool) env('ASSESSMENT_RESULT_REQUIRE_CONSISTENT_RECOMMENDATION', true),
+
+    'assessment_result_pdf_template_version' => env('ASSESSMENT_RESULT_PDF_TEMPLATE_VERSION', '1.0'),
+
+    'assessment_result_pdf_label' => env('ASSESSMENT_RESULT_PDF_LABEL', 'DRAFT INTERNAL'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication and audit
     |--------------------------------------------------------------------------
     |
@@ -302,6 +319,7 @@ return [
         ['name' => 'Registration', 'directory' => 'Registration', 'icon' => 'bi-clipboard-plus', 'sprint' => '11 - 14'],
         ['name' => 'Assessment', 'directory' => 'Assessment', 'icon' => 'bi-clipboard2-check', 'sprint' => '17 - 18'],
         ['name' => 'Assessment Execution', 'directory' => 'AssessmentExecution', 'icon' => 'bi-clipboard-data', 'sprint' => '17'],
+        ['name' => 'Assessment Results', 'directory' => 'AssessmentResults', 'icon' => 'bi-clipboard-check', 'sprint' => '18'],
         ['name' => 'Scheduling', 'directory' => 'Scheduling', 'icon' => 'bi-calendar3', 'sprint' => '15 - 16'],
         ['name' => 'Assessor Assignment', 'directory' => 'AssessorAssignment', 'icon' => 'bi-person-workspace', 'sprint' => '16'],
         ['name' => 'Certification', 'directory' => 'Certification', 'icon' => 'bi-award', 'sprint' => '19 - 20'],

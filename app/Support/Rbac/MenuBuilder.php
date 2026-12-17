@@ -76,7 +76,13 @@ class MenuBuilder
                     ...($role === UserRole::Asesor ? [] : [
                         $this->item('Instrumen Asesmen', 'bi-list-check', 'assessment-instruments.index', 'assessment-instrument.view', 'assessment-instruments.*'),
                     ]),
-                    $this->item($this->label($role, ['asesi' => 'Hasil Saya'], 'Hasil Asesmen'), 'bi-clipboard-data', null, 'assessment_results.view'),
+                    $this->item(
+                        $this->label($role, ['asesi' => 'Hasil Saya', 'asesor' => 'Hasil Asesmen Saya'], 'Hasil Asesmen'),
+                        'bi-clipboard-data',
+                        $role === UserRole::Asesor ? 'assessment-results.my.index' : 'assessment-results.index',
+                        $role === UserRole::Asesor ? 'assessment-result.view-assigned' : 'assessment-result.view',
+                        $role === UserRole::Asesor ? 'assessment-results.my.*' : 'assessment-results.*',
+                    ),
                     $this->item('Keputusan Sertifikasi', 'bi-check2-square', null, 'certification_decisions.view'),
                     $this->item('Sertifikat', 'bi-award', null, 'certificates.view'),
                 ],
