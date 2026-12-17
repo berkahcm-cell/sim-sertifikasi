@@ -8,6 +8,7 @@ use App\Modules\ApplicantManagement\Models\Applicant;
 use App\Modules\Assessment\Models\Assessment;
 use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\Certification\Models\Certificate;
+use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Apl01Form;
 use App\Modules\Registration\Models\Apl02Form;
@@ -193,6 +194,52 @@ class DataScope
                 $query->whereIn('assessment_execution_id', $executionIds)
                     ->orWhereIn('assessment_id', $executionIds);
             });
+    }
+
+    /**
+     * Keputusan sertifikasi (Sprint 19) mengikuti kewenangan atas pendaftaran
+     * dan pelaksanaan asesmen. Mitra/TUK hanya melihat keputusan pada
+     * pendaftaran miliknya; Asesor hanya pada pendaftaran yang ditugaskan;
+     * Asesi hanya keputusan miliknya sendiri.
+     */
+    public function certificationDecisions(User $user): Builder
+    {
+        $query = CertificationDecision::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->whereHas('registration', fn (Builder $q) => $q->where('mitra_id', $user->mitra_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->whereHas('registration', fn (Builder $q) => $q->where('tuk_id', $user->tuk_id))
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->whereHas('registration', function (Builder $q) use ($assessorId): void {
+                    $q->whereHas('assessments', function (Builder $assessment) use ($assessorId): void {
+                        $assessment->where('assessor_id', $assessorId)
+                            ->orWhere('lead_assessor_id', $assessorId);
+                    })->orWhereHas('scheduleApplicants.schedule.scheduleAssessors', fn (Builder $s) => $s->where('assessor_id', $assessorId));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->whereHas('registration.applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()));
+        }
+
+        return $this->deny($query);
     }
 
     public function certificates(User $user): Builder

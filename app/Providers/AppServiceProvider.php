@@ -13,6 +13,9 @@ use App\Modules\AssessmentResults\Models\AssessmentResultHistory;
 use App\Modules\AssessmentResults\Models\AssessmentResultReview;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Certification\Models\CertificationDecision;
+use App\Modules\CertificationDecisions\Models\CertificationDecisionApproval;
+use App\Modules\CertificationDecisions\Models\CertificationDecisionHistory;
+use App\Modules\CertificationDecisions\Models\CertificationDecisionReview;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\Registration\Models\Apl01Document;
 use App\Modules\Registration\Models\Apl01Form;
@@ -38,6 +41,7 @@ use App\Policies\AssessmentResultPolicy;
 use App\Policies\AssessmentSchedulePolicy;
 use App\Policies\AssessorPolicy;
 use App\Policies\CertificatePolicy;
+use App\Policies\CertificationDecisionPolicy;
 use App\Policies\CompetencyUnitPolicy;
 use App\Policies\MitraPolicy;
 use App\Policies\RegistrationPolicy;
@@ -85,6 +89,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);
         Gate::policy(ScheduleAssessor::class, ScheduleAssessorPolicy::class);
         Gate::policy(Certificate::class, CertificatePolicy::class);
+        Gate::policy(CertificationDecision::class, CertificationDecisionPolicy::class);
         Gate::policy(Applicant::class, ApplicantPolicy::class);
 
         $this->registerDashboardCacheInvalidation();
@@ -120,6 +125,9 @@ class AppServiceProvider extends ServiceProvider
             AssessmentResultHistory::class,
             AssessmentResultReview::class,
             CertificationDecision::class,
+            CertificationDecisionReview::class,
+            CertificationDecisionHistory::class,
+            CertificationDecisionApproval::class,
             Certificate::class,
         ];
 

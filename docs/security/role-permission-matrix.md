@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **151** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **166** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen.
 
 ## Legenda
 
@@ -156,6 +156,8 @@ Permission berikut tidak cukup berdiri sendiri:
 | `assessor-assignment.create` / `confirm` / `replace` / `cancel` | Hanya Superadmin/Admin LSP dan jadwal harus dalam `DataScope` serta memenuhi pemeriksaan kelayakan backend. |
 | `assessor-assignment.manage-requirements` / `manage-availability` | Hanya Superadmin/Admin LSP dan objek harus dalam `DataScope`. |
 | `assessor-assignment.view` / `view-own` | `view` dibatasi `DataScope`; `view-own` hanya untuk penugasan milik Asesor yang sedang login. |
+| `certification-decision.create` / `assign` / `review` / `decide` / `return` / `defer` / `cancel` / `correct` | Wajib lulus policy (status, penugasan, independensi, approval kedua bila diaktifkan) dan objek harus dalam `DataScope`. |
+| `certification-decision.print` / `export` / `view-history` / `view-internal-notes` / `manage-documents` | Dibatasi `DataScope`; Asesi tidak boleh mengakses cetak, PDF, lampiran, riwayat, atau catatan internal. |
 | `assessor-assignment.respond-own` | Hanya untuk penugasan milik Asesor yang sedang login dan status masih dapat direspons. |
 
 ## Sprint 15 - Penjadwalan Asesmen
@@ -222,16 +224,32 @@ Baseline role:
 
 Detail lengkap: [Matriks Permission Hasil Asesmen](../assessment-results/assessment-result-permission-matrix.md).
 
+## Sprint 19 - Keputusan Sertifikasi
+
+Permission baru: `certification-decision.*` (15). Katalog permission menjadi **166**.
+
+Baseline role:
+
+- **Superadmin:** seluruh 15 permission keputusan sertifikasi.
+- **Admin LSP:** `view`, `create`, `manage`, `assign`, `return`, `defer`, `cancel`, `correct`, `print`, `export`, `view-history`, `view-internal-notes`, `manage-documents`. Tidak termasuk `review` dan `decide` secara default.
+- **Direktur:** `view`, `review`, `decide`, `return`, `defer`, `print`, `export`, `view-history`, `view-internal-notes`. Tidak termasuk `create`, `assign`, `cancel`, `correct`, `manage-documents`.
+- **Admin Mitra:** `view`, `print` dengan scope `mitra_id`.
+- **Admin TUK:** `view`, `print` dengan scope `tuk_id`.
+- **Asesor:** `view` dengan scope penugasan asesmen/jadwal.
+- **Asesi:** `view` hanya keputusan miliknya; tanpa catatan internal, riwayat, lampiran, cetak, atau PDF.
+
+Kebijakan independensi dan role pengambil keputusan dapat diatur lewat `sim_serti.certification_decision_decider_roles` (default `direktur`) dan `sim_serti.certification_decision_reviewer_roles` (default `direktur,superadmin`). Detail lengkap: [Matriks Permission Keputusan Sertifikasi](../certification-decisions/certification-decision-permission-matrix.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **151**.
+Katalog permission: **166**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 151 |
-| `admin_lsp` | 124 |
-| `direktur` | 38 |
-| `admin_mitra` | 32 |
-| `admin_tuk` | 30 |
-| `asesor` | 45 |
-| `asesi` | 28 |
+| `superadmin` | 166 |
+| `admin_lsp` | 137 |
+| `direktur` | 47 |
+| `admin_mitra` | 34 |
+| `admin_tuk` | 32 |
+| `asesor` | 46 |
+| `asesi` | 29 |

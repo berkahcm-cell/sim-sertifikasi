@@ -284,6 +284,26 @@ class PermissionCatalog
                     'certification_decisions.manage' => 'Mengelola keputusan sertifikasi',
                 ],
             ],
+            'certification-decision' => [
+                'label' => 'Keputusan Sertifikasi (Sprint 19)',
+                'permissions' => [
+                    'certification-decision.view' => 'Melihat keputusan sertifikasi',
+                    'certification-decision.create' => 'Membuat draf keputusan sertifikasi dari hasil asesmen',
+                    'certification-decision.manage' => 'Mengelola administrasi keputusan sertifikasi',
+                    'certification-decision.assign' => 'Menugaskan pengambil keputusan sertifikasi',
+                    'certification-decision.review' => 'Memulai review keputusan sertifikasi',
+                    'certification-decision.decide' => 'Menyetujui dan menetapkan keputusan sertifikasi final',
+                    'certification-decision.return' => 'Mengembalikan keputusan sertifikasi untuk perbaikan',
+                    'certification-decision.defer' => 'Menunda keputusan sertifikasi',
+                    'certification-decision.cancel' => 'Membatalkan keputusan sertifikasi',
+                    'certification-decision.correct' => 'Membuat versi koreksi setelah keputusan final',
+                    'certification-decision.print' => 'Mencetak dan mengekspor PDF keputusan sertifikasi',
+                    'certification-decision.export' => 'Mengekspor daftar keputusan sertifikasi',
+                    'certification-decision.view-history' => 'Melihat riwayat perubahan keputusan sertifikasi',
+                    'certification-decision.view-internal-notes' => 'Melihat catatan internal keputusan sertifikasi',
+                    'certification-decision.manage-documents' => 'Mengelola lampiran dan dokumen pendukung keputusan',
+                ],
+            ],
             'certificates' => [
                 'label' => 'Sertifikat',
                 'permissions' => [

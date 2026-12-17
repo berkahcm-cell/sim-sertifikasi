@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint18'),
+    'version' => env('APP_VERSION', '1.0.0-sprint19'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -286,6 +286,46 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Keputusan sertifikasi (Sprint 19)
+    |--------------------------------------------------------------------------
+    |
+    | Keputusan tidak pernah dibuat otomatis dari K/BK atau rekomendasi asesor.
+    | Pengambil keputusan harus memiliki permission `certification-decision.decide`
+    | dan role pada daftar `decider_roles` (default: direktur). Admin LSP tidak
+    | dapat memutuskan kecuali ditambahkan secara sadar ke daftar tersebut.
+    | Kebijakan independensi, approval kedua, koreksi setelah final, dan
+    | pembatalan dapat diubah melalui environment tanpa mengubah kode.
+    |
+    */
+
+    'certification_decision_pdf_label' => env('CERTIFICATION_DECISION_PDF_LABEL', 'DRAFT INTERNAL'),
+
+    'certification_decision_pdf_template_version' => env('CERTIFICATION_DECISION_PDF_TEMPLATE_VERSION', '1.0'),
+
+    'certification_decision_decider_roles' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('CERTIFICATION_DECISION_DECIDER_ROLES', 'direktur'))
+    ))),
+
+    'certification_decision_reviewer_roles' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('CERTIFICATION_DECISION_REVIEWER_ROLES', 'direktur,superadmin'))
+    ))),
+
+    'certification_decision_require_independent_decider' => (bool) env('CERTIFICATION_DECISION_REQUIRE_INDEPENDENT_DECIDER', true),
+
+    'certification_decision_require_second_approval' => (bool) env('CERTIFICATION_DECISION_REQUIRE_SECOND_APPROVAL', false),
+
+    'certification_decision_allow_correction_after_final' => (bool) env('CERTIFICATION_DECISION_ALLOW_CORRECTION_AFTER_FINAL', true),
+
+    'certification_decision_cancellation_requires_reason' => (bool) env('CERTIFICATION_DECISION_CANCELLATION_REQUIRES_REASON', true),
+
+    'certification_decision_attachment_max_kb' => (int) env('CERTIFICATION_DECISION_ATTACHMENT_MAX_KB', 5120),
+
+    'certification_decision_attachment_mimes' => env('CERTIFICATION_DECISION_ATTACHMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Authentication and audit
     |--------------------------------------------------------------------------
     |
@@ -323,6 +363,7 @@ return [
         ['name' => 'Scheduling', 'directory' => 'Scheduling', 'icon' => 'bi-calendar3', 'sprint' => '15 - 16'],
         ['name' => 'Assessor Assignment', 'directory' => 'AssessorAssignment', 'icon' => 'bi-person-workspace', 'sprint' => '16'],
         ['name' => 'Certification', 'directory' => 'Certification', 'icon' => 'bi-award', 'sprint' => '19 - 20'],
+        ['name' => 'Certification Decisions', 'directory' => 'CertificationDecisions', 'icon' => 'bi-check2-square', 'sprint' => '19'],
         ['name' => 'Reporting', 'directory' => 'Reporting', 'icon' => 'bi-bar-chart-line', 'sprint' => '22'],
         ['name' => 'Notification', 'directory' => 'Notification', 'icon' => 'bi-bell', 'sprint' => '21'],
     ],
