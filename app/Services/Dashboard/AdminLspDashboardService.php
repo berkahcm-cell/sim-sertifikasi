@@ -3,6 +3,7 @@
 namespace App\Services\Dashboard;
 
 use App\Enums\Apl02Status;
+use App\Enums\ApplicantProfileStatus;
 use App\Enums\AssessmentStatus;
 use App\Enums\CompetencyResult;
 use App\Enums\DecisionStatus;
@@ -11,6 +12,7 @@ use App\Enums\RegistrationStatus;
 use App\Enums\ScheduleStatus;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Modules\ApplicantManagement\Models\Applicant;
 use App\Modules\Assessment\Models\Assessment;
 use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\Certification\Models\Certificate;
@@ -79,6 +81,61 @@ class AdminLspDashboardService extends DashboardService
                 'issued_at',
                 $range,
             );
+
+            // Master data asesi (Sprint 11A) dihitung langsung dari PostgreSQL.
+            $applicants = Applicant::query();
+            $applicantsInRange = (clone $applicants)->whereBetween('created_at', [$range->from, $range->to]);
+            $totalApplicants = (clone $applicants)->count();
+            $newApplicants = (clone $applicantsInRange)->count();
+            $completeProfiles = (clone $applicants)
+                ->whereIn('profile_status', [
+                    ApplicantProfileStatus::Complete->value,
+                    ApplicantProfileStatus::Verified->value,
+                ])
+                ->count();
+            $incompleteProfiles = (clone $applicants)
+                ->where('profile_status', ApplicantProfileStatus::Incomplete->value)
+                ->count();
+            $awaitingVerification = (clone $applicants)
+                ->where('profile_status', ApplicantProfileStatus::Complete->value)
+                ->count();
+            $profilesNeedingRevision = (clone $applicants)
+                ->where('profile_status', ApplicantProfileStatus::NeedsRevision->value)
+                ->count();
+            $activeApplicants = (clone $applicants)->where('is_active', true)->count();
+
+            $applicantsByScheme = Applicant::query()
+                ->join('registrations', 'registrations.applicant_id', '=', 'applicants.id')
+                ->join('schemes', 'schemes.id', '=', 'registrations.scheme_id')
+                ->selectRaw('schemes.name AS label, COUNT(DISTINCT applicants.id) AS aggregate')
+                ->groupBy('schemes.name')
+                ->orderByDesc('aggregate')
+                ->limit(8)
+                ->get();
+
+            $applicantsByMitra = Applicant::query()
+                ->join('registrations', 'registrations.applicant_id', '=', 'applicants.id')
+                ->join('mitras', 'mitras.id', '=', 'registrations.mitra_id')
+                ->selectRaw('mitras.name AS label, COUNT(DISTINCT applicants.id) AS aggregate')
+                ->groupBy('mitras.name')
+                ->orderByDesc('aggregate')
+                ->limit(8)
+                ->get();
+
+            $applicantTrend = $this->monthlySeries(Applicant::query(), 'created_at', $range);
+
+            $latestApplicants = (clone $applicantsInRange)
+                ->latest('created_at')
+                ->limit(8)
+                ->get()
+                ->map(fn (Applicant $applicant): array => [
+                    'nomor' => $applicant->applicant_number ?? '-',
+                    'nama' => $applicant->name,
+                    'nik' => $applicant->maskedNik() ?? '-',
+                    'status_profil' => $this->badge($applicant->profile_status),
+                    'aktif' => $this->badge($applicant->is_active ? 'active' : 'inactive'),
+                ])
+                ->all();
 
             $trend = $this->monthlySeries(Registration::query(), 'registered_at', $range);
             $status = $this->enumDistribution(Registration::query(), 'status', RegistrationStatus::cases());
@@ -203,6 +260,13 @@ class AdminLspDashboardService extends DashboardService
                     $this->kpi('Asesmen Selesai', $assessmentsCompleted, 'bi-check2-circle', 'success'),
                     $this->kpi('Keputusan Menunggu', $pendingDecisions, 'bi-hourglass', 'warning'),
                     $this->kpi('Sertifikat Diterbitkan', $issuedCertificates, 'bi-award-fill', 'success'),
+                    $this->kpi('Total Asesi', $totalApplicants, 'bi-people-fill', 'primary', $range->label),
+                    $this->kpi('Asesi Baru Bulan Ini', $newApplicants, 'bi-person-plus-fill', 'info', $range->label),
+                    $this->kpi('Profil Lengkap', $completeProfiles, 'bi-person-check-fill', 'success'),
+                    $this->kpi('Profil Belum Lengkap', $incompleteProfiles, 'bi-person-exclamation', 'warning'),
+                    $this->kpi('Menunggu Verifikasi Profil', $awaitingVerification, 'bi-shield-check', 'info'),
+                    $this->kpi('Profil Perlu Revisi', $profilesNeedingRevision, 'bi-person-dash-fill', 'danger'),
+                    $this->kpi('Asesi Aktif', $activeApplicants, 'bi-person-badge-fill', 'success'),
                 ],
                 'charts' => [
                     $this->chart('Pendaftaran per Bulan', 'line', $trend['labels'], [[
@@ -214,12 +278,37 @@ class AdminLspDashboardService extends DashboardService
                         'label' => 'Pendaftaran',
                         'data' => $status['data'],
                     ]]),
+                    $this->chart('Pendaftaran Asesi per Bulan', 'line', $applicantTrend['labels'], [[
+                        'label' => 'Asesi Baru',
+                        'data' => $applicantTrend['data'],
+                        'fill' => true,
+                    ]]),
+                    $this->groupedChart('Asesi per Skema', 'bar', $applicantsByScheme, 'Asesi'),
+                    $this->groupedChart('Asesi per Mitra', 'bar', $applicantsByMitra, 'Asesi'),
                     $this->chart('Hasil Asesmen K/BK', 'doughnut', $results['labels'], [[
                         'label' => 'Hasil',
                         'data' => $results['data'],
                     ]], null, 'Belum ada hasil asesmen pada periode ini.'),
                     $this->groupedChart('Sertifikasi berdasarkan Skema', 'bar', $certificatesByScheme, 'Sertifikat'),
                     $this->groupedChart('Jumlah Asesmen berdasarkan TUK', 'bar', $assessmentsByTuk, 'Asesmen'),
+                ],
+                'applicants' => [
+                    'total' => $totalApplicants,
+                    'new_in_range' => $newApplicants,
+                    'complete_profiles' => $completeProfiles,
+                    'incomplete_profiles' => $incompleteProfiles,
+                    'awaiting_verification' => $awaitingVerification,
+                    'needs_revision' => $profilesNeedingRevision,
+                    'active' => $activeApplicants,
+                    'by_scheme' => $applicantsByScheme->map(static fn ($row): array => [
+                        'label' => (string) $row->label,
+                        'count' => (int) $row->aggregate,
+                    ])->all(),
+                    'by_mitra' => $applicantsByMitra->map(static fn ($row): array => [
+                        'label' => (string) $row->label,
+                        'count' => (int) $row->aggregate,
+                    ])->all(),
+                    'monthly' => $applicantTrend,
                 ],
                 'tables' => [
                     $this->table('Pendaftaran Terbaru', [
@@ -242,6 +331,13 @@ class AdminLspDashboardService extends DashboardService
                         'asesor' => 'Asesor',
                         'status' => 'Status',
                     ], $unfinished),
+                    $this->table('Asesi Terbaru', [
+                        'nomor' => 'Nomor Asesi',
+                        'nama' => 'Nama',
+                        'nik' => 'NIK (Disamarkan)',
+                        'status_profil' => 'Status Profil',
+                        'aktif' => 'Status Aktif',
+                    ], $latestApplicants),
                     $this->table('Proses Keputusan Sertifikasi', [
                         'nomor' => 'Nomor',
                         'peserta' => 'Peserta',
@@ -251,6 +347,7 @@ class AdminLspDashboardService extends DashboardService
                 ],
                 'activities' => $this->activities($activities),
                 'quick_actions' => [
+                    $this->shortcut('Master Asesi', 'bi-person-vcard', 'applicants.index', 'applicants.view'),
                     $this->shortcut('Verifikasi Pendaftaran', 'bi-patch-check', null, 'registrations.verify'),
                     $this->shortcut('Jadwal Asesmen', 'bi-calendar3', null, 'schedules.view'),
                     $this->shortcut('Penugasan Asesor', 'bi-person-badge', null, 'schedules.update'),

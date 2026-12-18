@@ -117,8 +117,16 @@ class PermissionCatalog
                 'label' => 'Asesi / Peserta',
                 'permissions' => [
                     'applicants.view' => 'Melihat data asesi',
+                    'applicants.view_all' => 'Melihat seluruh data asesi dalam lingkup',
                     'applicants.create' => 'Menambah data asesi',
                     'applicants.update' => 'Mengubah data asesi',
+                    'applicants.update_identity' => 'Mengubah data identitas asesi secara langsung',
+                    'applicants.verify' => 'Memverifikasi profil asesi',
+                    'applicants.reject_revision' => 'Mengembalikan profil asesi untuk revisi',
+                    'applicants.manage_documents' => 'Mengelola dokumen asesi',
+                    'applicants.export' => 'Mengekspor data asesi',
+                    'applicants.import' => 'Mengimpor data asesi',
+                    'applicants.view_history' => 'Melihat riwayat perubahan dan sertifikasi asesi',
                 ],
             ],
             'registrations' => [

@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **166** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **174** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, dijelaskan pada bagian setelah tabel.
 
 ## Legenda
 
@@ -240,16 +240,32 @@ Baseline role:
 
 Kebijakan independensi dan role pengambil keputusan dapat diatur lewat `sim_serti.certification_decision_decider_roles` (default `direktur`) dan `sim_serti.certification_decision_reviewer_roles` (default `direktur,superadmin`). Detail lengkap: [Matriks Permission Keputusan Sertifikasi](../certification-decisions/certification-decision-permission-matrix.md).
 
+## Sprint 11A - Master Data Asesi dan Profil Peserta
+
+Permission baru: `applicants.view_all`, `applicants.update_identity`, `applicants.verify`, `applicants.reject_revision`, `applicants.manage_documents`, `applicants.export`, `applicants.import`, dan `applicants.view_history` (8 permission). Katalog permission menjadi **174**. Grup `applicants.*` kini berisi 11 permission (3 lama + 8 baru).
+
+Baseline role:
+
+- **Superadmin:** seluruh 11 permission asesi.
+- **Admin LSP:** seluruh 11 permission asesi.
+- **Direktur:** `applicants.view`, `view_all`, `export`, `view_history` (scope LSP-wide).
+- **Admin Mitra:** `applicants.view`, `create`, `update`, `manage_documents`, `export`, `view_history`; hanya asesi yang memiliki pendaftaran pada `mitra_id` miliknya. Tidak dapat memverifikasi, mengubah identitas langsung, atau mengimpor.
+- **Admin TUK:** `applicants.view`, `view_history`; hanya asesi pada `tuk_id` miliknya.
+- **Asesor:** `applicants.view`, `view_history`; hanya asesi yang ditugaskan pada asesmen/jadwalnya.
+- **Asesi:** `applicants.view`, `update`, `manage_documents`, `view_history`; hanya data sendiri. Perubahan identitas sensitif harus melalui permintaan persetujuan Admin LSP/Superadmin.
+
+Policy `App\Policies\ApplicantPolicy` dan `DataScope::applicants()` menegakkan scope server-side. Rute dokumen admin memakai ability `manageDocumentsAsAdmin` agar Asesi tidak dapat memanggil endpoint unggah/arsip/verifikasi admin meskipun memiliki `applicants.manage_documents` untuk portal. Detail: [Matriks Permission Master Asesi](../applicants/applicant-permission-matrix.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **166**.
+Katalog permission: **174**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 166 |
-| `admin_lsp` | 137 |
-| `direktur` | 47 |
-| `admin_mitra` | 34 |
-| `admin_tuk` | 32 |
-| `asesor` | 46 |
-| `asesi` | 29 |
+| `superadmin` | 174 |
+| `admin_lsp` | 145 |
+| `direktur` | 50 |
+| `admin_mitra` | 37 |
+| `admin_tuk` | 33 |
+| `asesor` | 47 |
+| `asesi` | 31 |

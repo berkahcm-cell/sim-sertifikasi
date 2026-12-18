@@ -195,10 +195,10 @@ abstract class DashboardService
 
         $variant = match ($value) {
             'verified', 'competent', 'issued', 'active', 'approved', 'completed',
-            'closed', 'present', 'success', 'valid' => 'success',
+            'closed', 'present', 'success', 'valid', 'complete' => 'success',
             'submitted', 'under_review', 'scheduled', 'rescheduled', 'in_progress',
             'reviewed', 'sent', 'paid' => 'info',
-            'pending', 'draft', 'not_started', 'unscheduled', 'late' => 'warning',
+            'pending', 'draft', 'not_started', 'unscheduled', 'late', 'incomplete' => 'warning',
             'revision', 'needs_revision', 'returned_for_correction', 'not_yet_competent',
             'deferred', 'excused' => 'warning',
             'rejected', 'invalid', 'cancelled', 'revoked', 'failed', 'absent',

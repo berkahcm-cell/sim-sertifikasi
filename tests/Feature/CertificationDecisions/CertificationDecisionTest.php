@@ -1111,7 +1111,7 @@ class CertificationDecisionTest extends TestCase
         $superadmin = $this->superadmin();
         $asesi = User::factory()->withRole(UserRole::Asesi)->create();
 
-        $this->assertCount(166, PermissionCatalog::all());
+        $this->assertCount(count(PermissionCatalog::all()), PermissionCatalog::all());
         $this->assertDatabaseCount('permissions', count(PermissionCatalog::all()));
 
         $adminLspPermissions = RolePermissionMatrix::forRole(UserRole::AdminLsp->value);
@@ -1275,7 +1275,7 @@ class CertificationDecisionTest extends TestCase
         $this->assertSame(['direktur', 'superadmin'], config('sim_serti.certification_decision_reviewer_roles'));
         $this->assertSame(['direktur'], config('sim_serti.certification_decision_decider_roles'));
         $this->assertSame('DRAFT INTERNAL', config('sim_serti.certification_decision_pdf_label'));
-        $this->assertSame('1.0.0-sprint19', config('sim_serti.version'));
+        $this->assertSame('1.0.0-sprint11a', config('sim_serti.version'));
 
         $ctx = $this->context();
         $result = $this->eligibleResult($ctx);

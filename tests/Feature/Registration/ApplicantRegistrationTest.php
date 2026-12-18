@@ -118,8 +118,12 @@ class ApplicantRegistrationTest extends TestCase
             ])
             ->assertRedirect(route('applicant.profile.edit'));
 
-        $this->assertSame('Nama Baru', $applicant->fresh()->name);
+        $this->assertSame('Nama Awal', $applicant->fresh()->name);
         $this->assertSame('Bandung', $applicant->fresh()->city);
+        $this->assertDatabaseHas('applicant_identity_change_requests', [
+            'applicant_id' => $applicant->id,
+            'status' => 'pending',
+        ]);
 
         $log = AuditLog::query()->where('action', 'applicant.profile_updated')->latest('id')->firstOrFail();
         $this->assertSame('************0001', $log->new_values['nik']);

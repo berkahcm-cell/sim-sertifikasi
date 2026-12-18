@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint19'),
+    'version' => env('APP_VERSION', '1.0.0-sprint11a'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -323,6 +323,79 @@ return [
     'certification_decision_attachment_max_kb' => (int) env('CERTIFICATION_DECISION_ATTACHMENT_MAX_KB', 5120),
 
     'certification_decision_attachment_mimes' => env('CERTIFICATION_DECISION_ATTACHMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Master data asesi (Sprint 11A)
+    |--------------------------------------------------------------------------
+    |
+    | Nomor asesi dibuat otomatis dan unik. Format dapat diubah lewat env;
+    | token {sequence} wajib berada di akhir. Status profil terpisah dari
+    | status akun dan status pendaftaran. Dokumen memakai private local disk.
+    |
+    */
+
+    'applicant_number' => [
+        'format' => env('APPLICANT_NUMBER_FORMAT', 'ASE-{org}-{year}-{sequence}'),
+        'prefix' => env('APPLICANT_NUMBER_PREFIX', 'ASE'),
+        'organization_code' => env('APPLICANT_NUMBER_ORG_CODE', 'KMS'),
+        'sequence_length' => (int) env('APPLICANT_NUMBER_SEQUENCE_LENGTH', 6),
+    ],
+
+    'applicant_number_max_retries' => (int) env('APPLICANT_NUMBER_MAX_RETRIES', 5),
+
+    'applicant_allow_profile_without_account' => (bool) env('APPLICANT_ALLOW_PROFILE_WITHOUT_ACCOUNT', true),
+
+    'applicant_employment_statuses' => [
+        'bekerja' => 'Bekerja',
+        'wirausaha' => 'Wirausaha',
+        'belum_bekerja' => 'Belum Bekerja',
+        'pelajar_mahasiswa' => 'Pelajar/Mahasiswa',
+        'lainnya' => 'Lainnya',
+    ],
+
+    'applicant_document_types' => [
+        'ktp' => 'KTP',
+        'pas_foto' => 'Pas Foto',
+        'ijazah' => 'Ijazah',
+        'cv' => 'Curriculum Vitae (CV)',
+        'surat_pengalaman_kerja' => 'Surat Pengalaman Kerja',
+        'sertifikat_pelatihan' => 'Sertifikat Pelatihan',
+        'lainnya' => 'Dokumen Pendukung Lainnya',
+    ],
+
+    'applicant_document_max_kb' => (int) env('APPLICANT_DOCUMENT_MAX_KB', 5120),
+
+    'applicant_document_mimes' => env('APPLICANT_DOCUMENT_MIMES', 'pdf,jpg,jpeg,png,doc,docx'),
+
+    'applicant_photo_max_kb' => (int) env('APPLICANT_PHOTO_MAX_KB', 2048),
+
+    'applicant_import_max_kb' => (int) env('APPLICANT_IMPORT_MAX_KB', 5120),
+
+    'applicant_import_queue_threshold' => (int) env('APPLICANT_IMPORT_QUEUE_THRESHOLD', 100),
+
+    'applicant_citizenships' => [
+        'WNI' => 'Warga Negara Indonesia (WNI)',
+        'WNA' => 'Warga Negara Asing (WNA)',
+    ],
+
+    'applicant_religions' => [
+        'Islam' => 'Islam',
+        'Kristen' => 'Kristen',
+        'Katolik' => 'Katolik',
+        'Hindu' => 'Hindu',
+        'Buddha' => 'Buddha',
+        'Konghucu' => 'Konghucu',
+        'Kepercayaan' => 'Kepercayaan',
+        'Lainnya' => 'Lainnya',
+    ],
+
+    'applicant_marital_statuses' => [
+        'belum_kawin' => 'Belum Kawin',
+        'kawin' => 'Kawin',
+        'cerai_hidup' => 'Cerai Hidup',
+        'cerai_mati' => 'Cerai Mati',
+    ],
 
     /*
     |--------------------------------------------------------------------------

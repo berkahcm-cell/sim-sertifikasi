@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\ApplicantManagement\Models\Applicant;
+use App\Modules\Applicants\Models\ApplicantIdentityChangeRequest;
 use App\Modules\Assessment\Models\Assessment;
 use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\Assessment\Models\AssessorRecommendation;
@@ -91,6 +92,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Certificate::class, CertificatePolicy::class);
         Gate::policy(CertificationDecision::class, CertificationDecisionPolicy::class);
         Gate::policy(Applicant::class, ApplicantPolicy::class);
+        Gate::policy(ApplicantIdentityChangeRequest::class, ApplicantPolicy::class);
 
         $this->registerDashboardCacheInvalidation();
     }

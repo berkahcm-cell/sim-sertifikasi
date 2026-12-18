@@ -30,7 +30,7 @@ class ApplicantFactory extends Factory
             'district' => fake()->city(),
             'village' => 'Desa '.fake()->word(),
             'postal_code' => fake()->postcode(),
-            'education_level' => 'SMK',
+            'education_level' => 'SMA',
             'occupation' => fake()->jobTitle(),
             'institution_name' => fake()->company(),
             'position' => fake()->jobTitle(),

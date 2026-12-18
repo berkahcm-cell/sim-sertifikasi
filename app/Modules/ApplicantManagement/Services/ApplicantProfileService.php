@@ -6,13 +6,17 @@ use App\Enums\EntityStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\ApplicantManagement\Models\Applicant;
+use App\Modules\Applicants\Services\ApplicantProfileStatusService;
 use App\Modules\UserManagement\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ApplicantProfileService
 {
-    public function __construct(private readonly AuditLogService $audit) {}
+    public function __construct(
+        private readonly AuditLogService $audit,
+        private readonly ApplicantProfileStatusService $statuses,
+    ) {}
 
     /**
      * Membuat akun Asesi sekaligus profil awalnya. Profil selalu tertaut ke
@@ -48,6 +52,8 @@ class ApplicantProfileService
                 ],
             ));
 
+            $this->statuses->refresh($applicant, false, true);
+
             $this->audit->record(
                 $user,
                 'applicant.account_registered',
@@ -59,37 +65,6 @@ class ApplicantProfileService
             );
 
             return ['user' => $user, 'applicant' => $applicant];
-        });
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    public function updateProfile(Applicant $applicant, array $data, User $actor, Request $request): Applicant
-    {
-        $old = $this->auditValues($applicant);
-
-        return DB::transaction(function () use ($applicant, $data, $actor, $request, $old): Applicant {
-            $applicant->fill($this->attributes($data))->save();
-
-            if ($applicant->user && $applicant->user->is($actor)) {
-                $applicant->user->forceFill([
-                    'name' => $applicant->name,
-                    'phone' => $applicant->phone,
-                ])->save();
-            }
-
-            $this->audit->record(
-                $actor,
-                'applicant.profile_updated',
-                $applicant,
-                $old,
-                $this->auditValues($applicant->fresh()),
-                "Profil Asesi {$applicant->name} diperbarui.",
-                $request,
-            );
-
-            return $applicant;
         });
     }
 
@@ -107,6 +82,9 @@ class ApplicantProfileService
             'gender' => $this->nullable($data['gender'] ?? null),
             'birth_place' => $this->nullable($data['birth_place'] ?? null),
             'birth_date' => $data['birth_date'] ?? null,
+            'citizenship' => $this->nullable($data['citizenship'] ?? null) ?? 'WNI',
+            'religion' => $this->nullable($data['religion'] ?? null),
+            'marital_status' => $this->nullable($data['marital_status'] ?? null),
             'address' => $this->nullable($data['address'] ?? null),
             'province' => $this->nullable($data['province'] ?? null),
             'city' => $this->nullable($data['city'] ?? null),
@@ -118,32 +96,6 @@ class ApplicantProfileService
             'institution_name' => $this->nullable($data['institution_name'] ?? null),
             'position' => $this->nullable($data['position'] ?? null),
             'notes' => $this->nullable($data['notes'] ?? null),
-        ];
-    }
-
-    /**
-     * Audit tidak boleh memuat NIK penuh.
-     *
-     * @return array<string, mixed>
-     */
-    private function auditValues(Applicant $applicant): array
-    {
-        return [
-            'name' => $applicant->name,
-            'email' => $applicant->email,
-            'phone' => $applicant->phone,
-            'nik' => $applicant->maskedNik(),
-            'birth_place' => $applicant->birth_place,
-            'birth_date' => $applicant->birth_date?->format('Y-m-d'),
-            'gender' => $applicant->gender,
-            'province' => $applicant->province,
-            'city' => $applicant->city,
-            'district' => $applicant->district,
-            'village' => $applicant->village,
-            'education_level' => $applicant->education_level,
-            'occupation' => $applicant->occupation,
-            'institution_name' => $applicant->institution_name,
-            'position' => $applicant->position,
         ];
     }
 
