@@ -30,6 +30,7 @@ class MenuBuilder
                 'items' => [
                     $this->item($this->dashboardLabel($role), 'bi-speedometer2', 'dashboard', 'dashboard.view', 'dashboard'),
                     $this->item('Profil Saya', 'bi-person-circle', 'profile.show', null, 'profile.*'),
+                    $this->item('Notifikasi', 'bi-bell', 'notifications.index', 'notifications.view', 'notifications.*'),
                 ],
             ],
             [
@@ -91,6 +92,28 @@ class MenuBuilder
                         'certification-decisions.*',
                     ),
                     $this->item('Sertifikat', 'bi-award', null, 'certificates.view'),
+                ],
+            ],
+            [
+                'label' => 'KEUANGAN',
+                'items' => [
+                    $this->item('Tarif Sertifikasi', 'bi-cash-coin', 'admin.certification-fees.index', 'certification-fees.view', 'admin.certification-fees.*'),
+                    $this->item(
+                        $this->label($role, ['asesi' => 'Invoice Saya', 'admin_mitra' => 'Invoice Mitra', 'admin_tuk' => 'Invoice TUK'], 'Invoice'),
+                        'bi-receipt',
+                        in_array($role, [UserRole::AdminLsp, UserRole::Superadmin], true) ? 'admin.invoices.index' : 'payments.my.invoices.index',
+                        'invoices.view',
+                        in_array($role, [UserRole::AdminLsp, UserRole::Superadmin], true) ? 'admin.invoices.*' : 'payments.my.invoices.*',
+                    ),
+                    $this->item(
+                        $this->label($role, ['asesi' => 'Pembayaran Saya', 'admin_mitra' => 'Pembayaran Mitra', 'admin_tuk' => 'Pembayaran TUK'], 'Pembayaran'),
+                        'bi-credit-card',
+                        in_array($role, [UserRole::AdminLsp, UserRole::Superadmin], true) ? 'admin.payments.index' : 'payments.my.index',
+                        'payments.view',
+                        in_array($role, [UserRole::AdminLsp, UserRole::Superadmin], true) ? 'admin.payments.*' : 'payments.my.*',
+                    ),
+                    $this->item('Laporan Keuangan', 'bi-graph-up-arrow', 'admin.finance.index', 'payment-reports.view', 'admin.finance.*'),
+                    $this->item('Pengaturan Pembayaran', 'bi-credit-card-2-front', 'admin.payment-settings.edit', 'payment-settings.view', 'admin.payment-settings.*'),
                 ],
             ],
             [

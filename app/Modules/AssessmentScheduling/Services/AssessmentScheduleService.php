@@ -7,6 +7,7 @@ use App\Enums\ScheduleStatus;
 use App\Models\User;
 use App\Modules\AssessorAssignment\Services\AssessorAssignmentService;
 use App\Modules\AssessorAssignment\Services\AssignmentReadinessService;
+use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\Scheduling\Models\AssessmentScheduleHistory;
@@ -29,6 +30,7 @@ class AssessmentScheduleService
         private readonly AuditLogService $audit,
         private readonly AssignmentReadinessService $assignmentReadiness,
         private readonly AssessorAssignmentService $assessorAssignments,
+        private readonly NotificationService $platformNotifications,
     ) {}
 
     /**
@@ -56,7 +58,10 @@ class AssessmentScheduleService
             $this->recordHistory($schedule, 'created', null, $this->historyValues($schedule), 'Jadwal asesmen dibuat.', $actor);
             $this->audit($schedule, $actor, 'created', null, $this->historyValues($schedule), $request);
 
-            return $schedule->fresh(['scheme', 'tuk', 'mitra']);
+            $fresh = $schedule->fresh(['scheme', 'tuk', 'mitra']);
+            $this->platformNotifications->scheduleCreated($fresh, $actor);
+
+            return $fresh;
         });
     }
 
@@ -100,6 +105,7 @@ class AssessmentScheduleService
 
             if ($locked->published_at) {
                 $this->notifications->scheduleChanged($locked, (string) ($data['reason'] ?? 'Perubahan informasi jadwal'));
+                $this->platformNotifications->scheduleChanged($locked, (string) ($data['reason'] ?? 'Perubahan informasi jadwal'));
             }
 
             return $locked->fresh(['scheme', 'tuk', 'mitra']);

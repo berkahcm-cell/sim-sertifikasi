@@ -9,6 +9,7 @@ use App\Enums\ScheduleStatus;
 use App\Models\User;
 use App\Modules\AssessorAssignment\Models\AssessorAssignmentHistory;
 use App\Modules\AssessorAssignment\Models\AssignmentRequirement;
+use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\Scheduling\Models\ScheduleAssessor;
 use App\Modules\UserManagement\Models\Assessor;
@@ -25,6 +26,7 @@ class AssessorAssignmentService
         private readonly AssessorEligibilityService $eligibility,
         private readonly AssessorAssignmentNotificationService $notifications,
         private readonly AuditLogService $audit,
+        private readonly NotificationService $platformNotifications,
     ) {}
 
     /**
@@ -364,6 +366,7 @@ class AssessorAssignmentService
         ]);
         $this->audit($assignment, $actor, 'offered', null, AssessorAssignmentStatus::Offered->value, $request);
         $this->notifications->offered($assignment->fresh(['schedule', 'assessor.user']));
+        $this->platformNotifications->assignmentCreated($assignment->fresh(['schedule', 'assessor.user']));
 
         return $assignment;
     }

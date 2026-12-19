@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint11a'),
+    'version' => env('APP_VERSION', '1.0.0-sprint21'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -395,6 +395,44 @@ return [
         'kawin' => 'Kawin',
         'cerai_hidup' => 'Cerai Hidup',
         'cerai_mati' => 'Cerai Mati',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pembayaran, invoice, dan notifikasi (Sprint 21)
+    |--------------------------------------------------------------------------
+    |
+    | Tarif disimpan di database; konfigurasi di bawah mengatur nomor invoice,
+    | pembayaran, bukti pembayaran, dan notifikasi. Kredensial payment gateway
+    | tidak pernah ditulis di source code dan hanya dibaca dari environment.
+    |
+    */
+
+    'payment_number_prefix' => env('PAYMENT_NUMBER_PREFIX', 'PAY'),
+    'invoice_number_prefix' => env('INVOICE_NUMBER_PREFIX', 'INV'),
+    'invoice_number_sequence_length' => (int) env('INVOICE_NUMBER_SEQUENCE_LENGTH', 6),
+    'invoice_number_max_retries' => (int) env('INVOICE_NUMBER_MAX_RETRIES', 5),
+    'invoice_default_due_days' => (int) env('INVOICE_DEFAULT_DUE_DAYS', 7),
+    'invoice_due_soon_days' => (int) env('INVOICE_DUE_SOON_DAYS', 3),
+    'payment_proof_max_kb' => (int) env('PAYMENT_PROOF_MAX_KB', 5120),
+    'payment_proof_mimes' => env('PAYMENT_PROOF_MIMES', 'jpg,jpeg,png,pdf'),
+    'payment_allow_cash' => filter_var(env('PAYMENT_ALLOW_CASH', true), FILTER_VALIDATE_BOOLEAN),
+    'payment_allow_partial' => filter_var(env('PAYMENT_ALLOW_PARTIAL', true), FILTER_VALIDATE_BOOLEAN),
+    'payment_partial_minimum' => (float) env('PAYMENT_PARTIAL_MINIMUM', 100000),
+    'payment_webhook_secret' => env('PAYMENT_GATEWAY_WEBHOOK_SECRET'),
+    'payment_gateway_driver' => env('PAYMENT_GATEWAY_DRIVER', 'null'),
+    'payment_gateway_provider' => env('PAYMENT_GATEWAY_PROVIDER', 'null'),
+    'notification_email_enabled' => filter_var(env('NOTIFICATION_EMAIL_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+
+    'payment_default_settings' => [
+        'bank_name' => env('PAYMENT_BANK_NAME', 'Bank Pusat LSP Komsindo'),
+        'bank_account_name' => env('PAYMENT_BANK_ACCOUNT_NAME', 'LSP Komsindo'),
+        'bank_account_number' => env('PAYMENT_BANK_ACCOUNT_NUMBER', '0000000000000000'),
+        'payment_instructions' => env('PAYMENT_INSTRUCTIONS', 'Transfer sesuai nominal invoice dan cantumkan nomor invoice pada berita transfer.'),
+        'due_days' => (int) env('INVOICE_DEFAULT_DUE_DAYS', 7),
+        'allow_cash' => filter_var(env('PAYMENT_ALLOW_CASH', true), FILTER_VALIDATE_BOOLEAN),
+        'allow_partial' => filter_var(env('PAYMENT_ALLOW_PARTIAL', true), FILTER_VALIDATE_BOOLEAN),
+        'partial_minimum' => (float) env('PAYMENT_PARTIAL_MINIMUM', 100000),
     ],
 
     /*

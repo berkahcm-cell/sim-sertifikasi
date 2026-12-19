@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **174** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, dijelaskan pada bagian setelah tabel.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **200** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A dan Sprint 21, dijelaskan pada bagian setelah tabel.
 
 ## Legenda
 
@@ -256,16 +256,32 @@ Baseline role:
 
 Policy `App\Policies\ApplicantPolicy` dan `DataScope::applicants()` menegakkan scope server-side. Rute dokumen admin memakai ability `manageDocumentsAsAdmin` agar Asesi tidak dapat memanggil endpoint unggah/arsip/verifikasi admin meskipun memiliki `applicants.manage_documents` untuk portal. Detail: [Matriks Permission Master Asesi](../applicants/applicant-permission-matrix.md).
 
+## Sprint 21 - Pembayaran, Invoice, dan Notifikasi
+
+Permission baru: `certification-fees.*` (4), `invoices.*` (7), `payments.*` (9), `payment-settings.*` (2), `payment-reports.*` (2), dan `notifications.*` (2), total **26** permission. Katalog permission menjadi **200**.
+
+Baseline role:
+
+- **Superadmin:** seluruh 26 permission baru.
+- **Admin LSP:** seluruh permission tarif, invoice, pembayaran, pengaturan, laporan keuangan, dan notifikasi.
+- **Direktur:** `certification-fees.view`, `invoices.view`, `invoices.print`, `payments.view`, `payments.print`, `payment-settings.view`, `payment-reports.view`, `payment-reports.export`, `notifications.view`, `notifications.preferences`.
+- **Admin Mitra:** `invoices.view`, `invoices.print`, `payments.view`, `payments.create`, `payments.submit`, `payments.print`, `notifications.view`, `notifications.preferences`; seluruh query dibatasi `mitra_id`.
+- **Admin TUK:** `invoices.view`, `invoices.print`, `payments.view`, `payments.print`, `notifications.view`, `notifications.preferences`; seluruh query dibatasi `tuk_id`.
+- **Asesor:** tidak memiliki permission finansial; hanya `notifications.view` dan `notifications.preferences`.
+- **Asesi:** `invoices.view`, `invoices.print`, `payments.view`, `payments.create`, `payments.submit`, `payments.print`, `notifications.view`, `notifications.preferences`; hanya data sendiri.
+
+Route admin pembayaran memakai `role:superadmin|admin_lsp|direktur|admin_mitra|admin_tuk` agar Asesi tidak dapat memanggil endpoint admin meskipun memiliki `invoices.print`/`payments.print` untuk portal. Webhook gateway berada di `/api/payments/webhook/{provider?}` tanpa sesi/CSRF dan hanya memverifikasi pembayaran dari HMAC signature yang valid. Detail lengkap: [Matriks Permission Pembayaran](../payments/payment-permission-matrix.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **174**.
+Katalog permission: **200**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 174 |
-| `admin_lsp` | 145 |
-| `direktur` | 50 |
-| `admin_mitra` | 37 |
-| `admin_tuk` | 33 |
-| `asesor` | 47 |
-| `asesi` | 31 |
+| `superadmin` | 200 |
+| `admin_lsp` | 171 |
+| `direktur` | 60 |
+| `admin_mitra` | 45 |
+| `admin_tuk` | 39 |
+| `asesor` | 49 |
+| `asesi` | 39 |

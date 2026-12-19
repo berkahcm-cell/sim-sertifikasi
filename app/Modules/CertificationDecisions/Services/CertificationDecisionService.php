@@ -11,6 +11,7 @@ use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionApproval;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionReview;
+use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\UserManagement\Models\Assessor;
 use App\Modules\UserManagement\Services\AuditLogService;
@@ -36,6 +37,7 @@ class CertificationDecisionService
         private readonly DecisionNumberGenerator $numbers,
         private readonly DecisionHistoryRecorder $histories,
         private readonly AuditLogService $audit,
+        private readonly NotificationService $platformNotifications,
     ) {}
 
     /**
@@ -482,7 +484,10 @@ class CertificationDecisionService
                 $request,
             );
 
-            return $locked->refresh();
+            $fresh = $locked->refresh();
+            $this->platformNotifications->certificationDecisionDecided($fresh);
+
+            return $fresh;
         });
     }
 

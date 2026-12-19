@@ -17,7 +17,15 @@ use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionApproval;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionHistory;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionReview;
+use App\Modules\Notifications\Observers\CertificateObserver;
 use App\Modules\PartnerManagement\Models\Mitra;
+use App\Modules\PaymentManagement\Models\Payment;
+use App\Modules\Payments\Models\CertificationFee;
+use App\Modules\Payments\Models\Invoice;
+use App\Modules\Payments\Models\InvoiceHistory;
+use App\Modules\Payments\Models\PaymentHistory;
+use App\Modules\Payments\Models\PaymentProof;
+use App\Modules\Payments\Models\PaymentSetting;
 use App\Modules\Registration\Models\Apl01Document;
 use App\Modules\Registration\Models\Apl01Form;
 use App\Modules\Registration\Models\Apl01Requirement;
@@ -43,8 +51,12 @@ use App\Policies\AssessmentSchedulePolicy;
 use App\Policies\AssessorPolicy;
 use App\Policies\CertificatePolicy;
 use App\Policies\CertificationDecisionPolicy;
+use App\Policies\CertificationFeePolicy;
 use App\Policies\CompetencyUnitPolicy;
+use App\Policies\InvoicePolicy;
 use App\Policies\MitraPolicy;
+use App\Policies\PaymentPolicy;
+use App\Policies\PaymentSettingPolicy;
 use App\Policies\RegistrationPolicy;
 use App\Policies\ScheduleAssessorPolicy;
 use App\Policies\SchemePolicy;
@@ -91,8 +103,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ScheduleAssessor::class, ScheduleAssessorPolicy::class);
         Gate::policy(Certificate::class, CertificatePolicy::class);
         Gate::policy(CertificationDecision::class, CertificationDecisionPolicy::class);
+        Gate::policy(CertificationFee::class, CertificationFeePolicy::class);
+        Gate::policy(Invoice::class, InvoicePolicy::class);
+        Gate::policy(Payment::class, PaymentPolicy::class);
+        Gate::policy(PaymentSetting::class, PaymentSettingPolicy::class);
         Gate::policy(Applicant::class, ApplicantPolicy::class);
         Gate::policy(ApplicantIdentityChangeRequest::class, ApplicantPolicy::class);
+
+        Certificate::observe(CertificateObserver::class);
 
         $this->registerDashboardCacheInvalidation();
     }
@@ -131,6 +149,13 @@ class AppServiceProvider extends ServiceProvider
             CertificationDecisionHistory::class,
             CertificationDecisionApproval::class,
             Certificate::class,
+            CertificationFee::class,
+            Invoice::class,
+            InvoiceHistory::class,
+            Payment::class,
+            PaymentHistory::class,
+            PaymentProof::class,
+            PaymentSetting::class,
         ];
 
         foreach ($models as $model) {

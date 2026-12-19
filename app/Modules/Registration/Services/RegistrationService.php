@@ -8,6 +8,7 @@ use App\Enums\TukStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\PartnerManagement\Models\Mitra;
+use App\Modules\Payments\Services\InvoiceService;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Registration\Models\RegistrationStatusHistory;
 use App\Modules\SchemeManagement\Models\Scheme;
@@ -24,6 +25,7 @@ class RegistrationService
         private readonly RegistrationNumberGenerator $numbers,
         private readonly RegistrationNotifier $notifier,
         private readonly AuditLogService $audit,
+        private readonly InvoiceService $invoices,
     ) {}
 
     /**
@@ -189,6 +191,10 @@ class RegistrationService
                         'Pendaftaran berhasil dikirim',
                         "Pendaftaran {$number} telah diterima dan menunggu verifikasi.",
                     );
+
+                    // Buat invoice draf otomatis bila tarif efektif tersedia.
+                    // Tanpa tarif, pendaftaran tetap berjalan normal.
+                    $this->invoices->autoCreateForRegistration($locked, $actor, $request);
 
                     return $locked;
                 });

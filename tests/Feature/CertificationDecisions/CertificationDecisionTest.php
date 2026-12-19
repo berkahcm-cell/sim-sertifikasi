@@ -1275,7 +1275,7 @@ class CertificationDecisionTest extends TestCase
         $this->assertSame(['direktur', 'superadmin'], config('sim_serti.certification_decision_reviewer_roles'));
         $this->assertSame(['direktur'], config('sim_serti.certification_decision_decider_roles'));
         $this->assertSame('DRAFT INTERNAL', config('sim_serti.certification_decision_pdf_label'));
-        $this->assertSame('1.0.0-sprint11a', config('sim_serti.version'));
+        $this->assertSame('1.0.0-sprint21', config('sim_serti.version'));
 
         $ctx = $this->context();
         $result = $this->eligibleResult($ctx);

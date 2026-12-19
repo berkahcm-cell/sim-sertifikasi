@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('app:prune-login-logs')->dailyAt('02:00');
 Schedule::command('app:send-schedule-reminders')->dailyAt('08:00');
+Schedule::command('app:send-invoice-due-soon')->dailyAt('07:00');

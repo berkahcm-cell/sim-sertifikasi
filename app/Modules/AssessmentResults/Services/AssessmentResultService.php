@@ -11,6 +11,7 @@ use App\Modules\Assessment\Models\Assessment;
 use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\AssessmentResults\Models\AssessmentResultDetail;
 use App\Modules\AssessmentResults\Models\AssessmentResultReview;
+use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\SchemeManagement\Models\CompetencyUnit;
 use App\Modules\UserManagement\Services\AuditLogService;
 use Illuminate\Database\QueryException;
@@ -32,6 +33,7 @@ class AssessmentResultService
         private readonly ResultCompletenessService $completeness,
         private readonly ResultHistoryRecorder $histories,
         private readonly AuditLogService $audit,
+        private readonly NotificationService $platformNotifications,
     ) {}
 
     /**
@@ -414,7 +416,10 @@ class AssessmentResultService
                 $request,
             );
 
-            return $locked->refresh();
+            $fresh = $locked->refresh();
+            $this->platformNotifications->assessmentResultSubmitted($fresh);
+
+            return $fresh;
         });
     }
 
@@ -500,7 +505,10 @@ class AssessmentResultService
 
             $this->audit->record($actor, 'assessment_result.returned', $locked, ['status' => $oldStatus], ['status' => $locked->result_status->value, 'reason' => $reason], 'Mengembalikan laporan hasil asesmen.', $request);
 
-            return $locked->refresh();
+            $fresh = $locked->refresh();
+            $this->platformNotifications->assessmentResultReturned($fresh, $reason);
+
+            return $fresh;
         });
     }
 

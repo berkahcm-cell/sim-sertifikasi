@@ -24,6 +24,44 @@
                     Status Sistem
                 </a>
             </li>
+            @if ($currentUser && $currentUser->can('notifications.view') && \Illuminate\Support\Facades\Route::has('notifications.index'))
+                @php
+                    $navbarUnread = \App\Modules\Notification\Models\Notification::query()
+                        ->where('user_id', $currentUser->getKey())
+                        ->whereNull('read_at')
+                        ->count();
+                    $navbarNotifications = \App\Modules\Notification\Models\Notification::query()
+                        ->where('user_id', $currentUser->getKey())
+                        ->orderByDesc('id')
+                        ->limit(5)
+                        ->get();
+                @endphp
+                <li class="nav-item dropdown">
+                    <a class="nav-link position-relative px-2" href="#" id="navbar-notifications" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi">
+                        <i class="bi bi-bell"></i>
+                        @if ($navbarUnread > 0)
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger" style="font-size: .6rem;">{{ $navbarUnread > 99 ? '99+' : $navbarUnread }}</span>
+                        @endif
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="navbar-notifications" style="min-width: 320px;">
+                        <li class="d-flex justify-content-between align-items-center px-3 py-1">
+                            <span class="fw-semibold small">Notifikasi</span>
+                            <a href="{{ route('notifications.index') }}" class="small text-decoration-none">Lihat semua</a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        @forelse ($navbarNotifications as $navNotification)
+                            <li>
+                                <a class="dropdown-item small text-wrap {{ $navNotification->isUnread() ? 'fw-semibold' : '' }}" href="{{ route('notifications.index') }}">
+                                    <div>{{ $navNotification->title }}</div>
+                                    <div class="text-muted fw-normal" style="font-size: .72rem;">{{ $navNotification->created_at?->diffForHumans() }}</div>
+                                </a>
+                            </li>
+                        @empty
+                            <li><span class="dropdown-item-text small text-muted">Belum ada notifikasi.</span></li>
+                        @endforelse
+                    </ul>
+                </li>
+            @endif
             <li class="nav-item">
                 <a class="nav-link px-2" href="{{ route('home') }}" data-bs-toggle="tooltip" title="Beranda publik" aria-label="Beranda publik">
                     <i class="bi bi-house-door"></i>

@@ -10,6 +10,7 @@ use App\Modules\Certification\Models\Certificate;
 use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\PaymentManagement\Models\Payment;
+use App\Modules\Payments\Models\Invoice;
 use App\Modules\Scheduling\Models\AttendanceRecord;
 use App\Modules\Scheduling\Models\ScheduleApplicant;
 use App\Modules\SchemeManagement\Models\Scheme;
@@ -124,6 +125,11 @@ class Registration extends ModuleModel
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
     }
 
     public function decisions(): HasMany

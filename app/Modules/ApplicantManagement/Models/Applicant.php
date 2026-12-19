@@ -12,6 +12,8 @@ use App\Modules\Applicants\Models\ApplicantIdentityChangeHistory;
 use App\Modules\Applicants\Models\ApplicantIdentityChangeRequest;
 use App\Modules\Applicants\Services\ApplicantNumberGenerator;
 use App\Modules\Certification\Models\Certificate;
+use App\Modules\PaymentManagement\Models\Payment;
+use App\Modules\Payments\Models\Invoice;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\ScheduleApplicant;
 use App\Support\Models\ModuleModel;
@@ -178,6 +180,16 @@ class Applicant extends ModuleModel
     public function registrations(): HasMany
     {
         return $this->hasMany(Registration::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 
     public function certificates(): HasMany

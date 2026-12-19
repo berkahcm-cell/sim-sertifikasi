@@ -2,6 +2,7 @@
 
 namespace App\Support\Rbac;
 
+use App\Enums\CertificationFeeStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\ApplicantManagement\Models\Applicant;
@@ -10,6 +11,11 @@ use App\Modules\Assessment\Models\AssessmentResult;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\PartnerManagement\Models\Mitra;
+use App\Modules\PaymentManagement\Models\Payment;
+use App\Modules\Payments\Models\CertificationFee;
+use App\Modules\Payments\Models\Invoice;
+use App\Modules\Payments\Models\PaymentProof;
+use App\Modules\Payments\Models\PaymentSetting;
 use App\Modules\Registration\Models\Apl01Form;
 use App\Modules\Registration\Models\Apl02Form;
 use App\Modules\Registration\Models\Registration;
@@ -377,6 +383,135 @@ class DataScope
             return $assessorId
                 ? $query->where('assessor_id', $assessorId)
                 : $this->deny($query);
+        }
+
+        return $this->deny($query);
+    }
+
+    /**
+     * Tarif sertifikasi dikelola Admin LSP; Mitra hanya dapat melihat tarif
+     * yang berlaku untuk mitranya (termasuk tarif global) bila diberi akses.
+     */
+    public function certificationFees(User $user): Builder
+    {
+        $query = CertificationFee::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->where(function (Builder $q) use ($user): void {
+                    $q->whereNull('mitra_id')->orWhere('mitra_id', $user->mitra_id);
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->where('status', CertificationFeeStatus::Active->value);
+        }
+
+        return $this->deny($query);
+    }
+
+    /**
+     * Invoice mengikuti kewenangan pendaftaran: Admin Mitra hanya invoice
+     * mitranya, Admin TUK hanya invoice TUK-nya, Asesi hanya miliknya.
+     */
+    public function invoices(User $user): Builder
+    {
+        $query = Invoice::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->where(function (Builder $q) use ($user): void {
+                    $q->where('mitra_id', $user->mitra_id)
+                        ->orWhereHas('registration', fn (Builder $r) => $r->where('mitra_id', $user->mitra_id));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->where(function (Builder $q) use ($user): void {
+                    $q->where('tuk_id', $user->tuk_id)
+                        ->orWhereHas('registration', fn (Builder $r) => $r->where('tuk_id', $user->tuk_id));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->where(function (Builder $q) use ($user): void {
+                $q->whereHas('applicant', fn (Builder $a) => $a->where('user_id', $user->getKey()))
+                    ->orWhereHas('registration.applicant', fn (Builder $a) => $a->where('user_id', $user->getKey()));
+            });
+        }
+
+        return $this->deny($query);
+    }
+
+    /**
+     * Pembayaran mengikuti invoice/ pendaftaran induk. Asesor tidak memiliki
+     * akses ke data keuangan.
+     */
+    public function payments(User $user): Builder
+    {
+        $query = Payment::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
+        }
+
+        if ($user->hasRole(UserRole::AdminMitra->value)) {
+            return $user->mitra_id
+                ? $query->where(function (Builder $q) use ($user): void {
+                    $q->whereHas('invoice', function (Builder $i) use ($user): void {
+                        $i->where('mitra_id', $user->mitra_id)
+                            ->orWhereHas('registration', fn (Builder $r) => $r->where('mitra_id', $user->mitra_id));
+                    })->orWhereHas('registration', fn (Builder $r) => $r->where('mitra_id', $user->mitra_id));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::AdminTuk->value)) {
+            return $user->tuk_id
+                ? $query->where(function (Builder $q) use ($user): void {
+                    $q->whereHas('invoice', function (Builder $i) use ($user): void {
+                        $i->where('tuk_id', $user->tuk_id)
+                            ->orWhereHas('registration', fn (Builder $r) => $r->where('tuk_id', $user->tuk_id));
+                    })->orWhereHas('registration', fn (Builder $r) => $r->where('tuk_id', $user->tuk_id));
+                })
+                : $this->deny($query);
+        }
+
+        if ($user->hasRole(UserRole::Asesi->value)) {
+            return $query->where(function (Builder $q) use ($user): void {
+                $q->whereHas('applicant', fn (Builder $a) => $a->where('user_id', $user->getKey()))
+                    ->orWhereHas('registration.applicant', fn (Builder $a) => $a->where('user_id', $user->getKey()));
+            });
+        }
+
+        return $this->deny($query);
+    }
+
+    public function paymentProofs(User $user): Builder
+    {
+        return PaymentProof::query()->whereHas('payment', function (Builder $query) use ($user): void {
+            $query->whereIn('id', $this->payments($user)->select('id'));
+        });
+    }
+
+    public function paymentSettings(User $user): Builder
+    {
+        $query = PaymentSetting::query();
+
+        if ($this->hasLspWideAccess($user)) {
+            return $query;
         }
 
         return $this->deny($query);
