@@ -352,7 +352,7 @@ class AdminLspDashboardService extends DashboardService
                     $this->shortcut('Jadwal Asesmen', 'bi-calendar3', null, 'schedules.view'),
                     $this->shortcut('Penugasan Asesor', 'bi-person-badge', null, 'schedules.update'),
                     $this->shortcut('Keputusan Sertifikasi', 'bi-check2-square', null, 'certification_decisions.manage'),
-                    $this->shortcut('Sertifikat', 'bi-award', null, 'certificates.view'),
+                    $this->shortcut('Sertifikat', 'bi-award', 'certificates.index', 'certificates.view'),
                     $this->shortcut('Laporan', 'bi-bar-chart-line', null, 'reports.view'),
                 ],
             ];

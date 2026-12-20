@@ -206,7 +206,7 @@ class DirekturDashboardService extends DashboardService
                     $this->shortcut('Data TUK', 'bi-geo-alt', null, 'tuks.view'),
                     $this->shortcut('Data Asesor', 'bi-person-badge', null, 'assessors.view'),
                     $this->shortcut('Keputusan Sertifikasi', 'bi-check2-square', null, 'certification_decisions.view'),
-                    $this->shortcut('Sertifikat', 'bi-award', null, 'certificates.view'),
+                    $this->shortcut('Sertifikat', 'bi-award', 'certificates.index', 'certificates.view'),
                 ],
             ];
         });

@@ -13,6 +13,7 @@ use App\Modules\AssessmentResults\Models\AssessmentResultEvidence;
 use App\Modules\AssessmentResults\Models\AssessmentResultHistory;
 use App\Modules\AssessmentResults\Models\AssessmentResultReview;
 use App\Modules\Certification\Models\Certificate;
+use App\Modules\Certification\Models\CertificateTemplate;
 use App\Modules\Certification\Models\CertificationDecision;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionApproval;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionHistory;
@@ -50,6 +51,7 @@ use App\Policies\AssessmentResultPolicy;
 use App\Policies\AssessmentSchedulePolicy;
 use App\Policies\AssessorPolicy;
 use App\Policies\CertificatePolicy;
+use App\Policies\CertificateTemplatePolicy;
 use App\Policies\CertificationDecisionPolicy;
 use App\Policies\CertificationFeePolicy;
 use App\Policies\CompetencyUnitPolicy;
@@ -63,9 +65,12 @@ use App\Policies\SchemePolicy;
 use App\Policies\TukPolicy;
 use App\Policies\UserPolicy;
 use App\Services\Dashboard\DashboardCache;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -102,6 +107,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AssessmentSchedule::class, AssessmentSchedulePolicy::class);
         Gate::policy(ScheduleAssessor::class, ScheduleAssessorPolicy::class);
         Gate::policy(Certificate::class, CertificatePolicy::class);
+        Gate::policy(CertificateTemplate::class, CertificateTemplatePolicy::class);
         Gate::policy(CertificationDecision::class, CertificationDecisionPolicy::class);
         Gate::policy(CertificationFee::class, CertificationFeePolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
@@ -111,6 +117,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ApplicantIdentityChangeRequest::class, ApplicantPolicy::class);
 
         Certificate::observe(CertificateObserver::class);
+
+        RateLimiter::for('certificate-verification', function (Request $request): Limit {
+            $maxAttempts = max(1, (int) config('sim_serti.certificate_verification_rate_limit', 30));
+
+            return Limit::perMinute($maxAttempts)->by($request->ip());
+        });
 
         $this->registerDashboardCacheInvalidation();
     }

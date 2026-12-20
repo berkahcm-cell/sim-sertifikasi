@@ -35,7 +35,7 @@ class CertificateObserver
             }
 
             if ($certificate->status === CertificateStatus::Suspended) {
-                $this->notifications->certificateSuspended($certificate, $certificate->revocation_reason);
+                $this->notifications->certificateSuspended($certificate, $certificate->suspension_reason ?: $certificate->revocation_reason);
 
                 return;
             }

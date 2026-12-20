@@ -424,6 +424,21 @@ return [
     'payment_gateway_provider' => env('PAYMENT_GATEWAY_PROVIDER', 'null'),
     'notification_email_enabled' => filter_var(env('NOTIFICATION_EMAIL_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
 
+    'certificate_organization_name' => env('CERTIFICATE_ORGANIZATION_NAME', 'LSP Komsindo'),
+    'certificate_organization_address' => env('CERTIFICATE_ORGANIZATION_ADDRESS', 'Alamat LSP belum diatur.'),
+    'certificate_organization_contact' => env('CERTIFICATE_ORGANIZATION_CONTACT', 'Kontak LSP belum diatur.'),
+    'certificate_organization_website' => env('CERTIFICATE_ORGANIZATION_WEBSITE', ''),
+    'certificate_organization_code' => env('CERTIFICATE_ORGANIZATION_CODE', 'KOMSINDO'),
+    'certificate_default_validity_years' => (int) env('CERTIFICATE_DEFAULT_VALIDITY_YEARS', 3),
+    'certificate_number_format' => env('CERTIFICATE_NUMBER_FORMAT', 'KOMSINDO/{scheme}/{year}/{sequence}'),
+    'certificate_number_sequence_length' => (int) env('CERTIFICATE_NUMBER_SEQUENCE_LENGTH', 6),
+    'certificate_number_reset_policy' => env('CERTIFICATE_NUMBER_RESET_POLICY', 'yearly'),
+    'certificate_pdf_label' => env('CERTIFICATE_PDF_LABEL', 'DRAFT TEMPLATE'),
+    'certificate_pdf_paper_size' => env('CERTIFICATE_PDF_PAPER_SIZE', 'A4'),
+    'certificate_pdf_orientation' => env('CERTIFICATE_PDF_ORIENTATION', 'portrait'),
+    'certificate_verification_rate_limit' => (int) env('CERTIFICATE_VERIFICATION_RATE_LIMIT', 30),
+    'certificate_verification_notice' => env('CERTIFICATE_VERIFICATION_NOTICE', 'Halaman verifikasi hanya menampilkan ringkasan status sertifikat.'),
+
     'payment_default_settings' => [
         'bank_name' => env('PAYMENT_BANK_NAME', 'Bank Pusat LSP Komsindo'),
         'bank_account_name' => env('PAYMENT_BANK_ACCOUNT_NAME', 'LSP Komsindo'),

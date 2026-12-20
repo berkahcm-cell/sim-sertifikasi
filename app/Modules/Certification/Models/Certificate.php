@@ -23,18 +23,31 @@ class Certificate extends ModuleModel
         'applicant_id',
         'scheme_id',
         'certificate_template_id',
+        'template_version',
         'status',
         'issued_at',
         'valid_from',
         'valid_until',
+        'expired_at',
         'file_path',
+        'pdf_hash',
+        'pdf_generated_at',
         'qr_code_path',
         'verification_code',
+        'verification_token',
         'verification_url',
         'issued_by',
         'revoked_at',
+        'revoked_by',
         'revocation_reason',
+        'suspension_reason',
+        'suspended_at',
+        'suspended_by',
+        'activated_at',
+        'replaced_at',
+        'replacement_of_certificate_id',
         'metadata',
+        'snapshot',
     ];
 
     protected function casts(): array
@@ -44,8 +57,14 @@ class Certificate extends ModuleModel
             'issued_at' => 'datetime',
             'valid_from' => 'date',
             'valid_until' => 'date',
+            'expired_at' => 'datetime',
+            'pdf_generated_at' => 'datetime',
             'revoked_at' => 'datetime',
+            'suspended_at' => 'datetime',
+            'activated_at' => 'datetime',
+            'replaced_at' => 'datetime',
             'metadata' => 'array',
+            'snapshot' => 'array',
         ];
     }
 
@@ -62,6 +81,16 @@ class Certificate extends ModuleModel
                 throw new LogicException(
                     'Sertifikat hanya dapat dibuat dari keputusan sertifikasi berstatus kompeten.'
                 );
+            }
+        });
+
+        static::updating(function (self $certificate): void {
+            if ($certificate->getOriginal('snapshot') !== null && $certificate->isDirty('snapshot')) {
+                throw new LogicException('Snapshot sertifikat yang telah dibekukan tidak boleh diubah.');
+            }
+
+            if ($certificate->getOriginal('pdf_hash') !== null && $certificate->isDirty(['pdf_hash', 'file_path'])) {
+                throw new LogicException('Hash dan berkas PDF sertifikat yang telah dikunci tidak boleh diubah.');
             }
         });
     }
@@ -94,6 +123,36 @@ class Certificate extends ModuleModel
     public function issuer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'issued_by');
+    }
+
+    public function revokedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'revoked_by');
+    }
+
+    public function suspendedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'suspended_by');
+    }
+
+    public function replacementOf(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'replacement_of_certificate_id');
+    }
+
+    public function replacements(): HasMany
+    {
+        return $this->hasMany(CertificateReplacement::class, 'certificate_id');
+    }
+
+    public function replacementsMade(): HasMany
+    {
+        return $this->hasMany(CertificateReplacement::class, 'replacement_certificate_id');
+    }
+
+    public function histories(): HasMany
+    {
+        return $this->hasMany(CertificateHistory::class);
     }
 
     public function verifications(): HasMany

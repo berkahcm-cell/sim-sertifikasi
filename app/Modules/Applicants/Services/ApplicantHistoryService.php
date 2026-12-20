@@ -145,7 +145,8 @@ class ApplicantHistoryService
             return ['status' => 'suspended', 'label' => 'Ditangguhkan'];
         }
 
-        $replaced = ($metadata['is_superseded'] ?? false)
+        $replaced = $certificate->status === CertificateStatus::Replaced
+            || ($metadata['is_superseded'] ?? false)
             || ! empty($metadata['superseded_by'])
             || ! empty($metadata['replaced_by'])
             || ! empty($metadata['replacement_certificate_id'])

@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **200** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A dan Sprint 21, dijelaskan pada bagian setelah tabel.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **214** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, Sprint 20, dan Sprint 21, dijelaskan pada bagian setelah tabel.
 
 ## Legenda
 
@@ -272,16 +272,32 @@ Baseline role:
 
 Route admin pembayaran memakai `role:superadmin|admin_lsp|direktur|admin_mitra|admin_tuk` agar Asesi tidak dapat memanggil endpoint admin meskipun memiliki `invoices.print`/`payments.print` untuk portal. Webhook gateway berada di `/api/payments/webhook/{provider?}` tanpa sesi/CSRF dan hanya memverifikasi pembayaran dari HMAC signature yang valid. Detail lengkap: [Matriks Permission Pembayaran](../payments/payment-permission-matrix.md).
 
+## Sprint 20 - Sertifikat Digital dan Verifikasi QR Code
+
+Permission baru: `certificates.check-eligibility`, `certificates.download`, `certificates.print`, `certificates.export`, `certificates.view-history`, `certificates.view-verifications`, `certificates.activate`, `certificates.suspend`, `certificates.reactivate`, `certificates.request-replacement`, `certificates.approve-replacement`, `certificates.manage-templates`, `certificates.manage-settings`, dan `certificates.manage-numbering` (14 permission). Grup `certificates.*` kini berisi 17 permission dan katalog permission menjadi **214**.
+
+Baseline role:
+
+- **Superadmin:** seluruh 17 permission sertifikat, termasuk `certificates.manage-settings` dan `certificates.manage-numbering`.
+- **Admin LSP:** 15 permission sertifikat (seluruh permission sertifikat kecuali `certificates.manage-settings` dan `certificates.manage-numbering`).
+- **Direktur:** `certificates.view`, `certificates.download`, `certificates.print`, `certificates.export`, `certificates.view-history`, dan `certificates.view-verifications`.
+- **Admin Mitra:** `certificates.view`, `certificates.download`, dan `certificates.print`; seluruh query dibatasi `mitra_id`.
+- **Admin TUK:** `certificates.view`, `certificates.download`, dan `certificates.print`; seluruh query dibatasi `tuk_id`.
+- **Asesor:** tidak memiliki permission sertifikat.
+- **Asesi:** `certificates.view` dan `certificates.download`; hanya sertifikat milik sendiri.
+
+Policy `App\Policies\CertificatePolicy` dan `App\Support\Rbac\DataScope::certificates()` menegakkan scope server-side. Aksi siklus hidup (`activate`, `suspend`, `reactivate`, `revoke`, `request-replacement`, `approve-replacement`) mensyaratkan role `superadmin` atau `admin_lsp`; pengaturan dan penomoran hanya untuk `superadmin`. Pengelolaan template mensyaratkan `certificates.manage-templates` dengan role `superadmin` atau `admin_lsp`. Halaman verifikasi publik `/verify/{token}` menggunakan rate limiter `certificate-verification` dan tidak memerlukan autentikasi, tetapi hanya mengembalikan ringkasan tanpa PII atau data internal. Detail lengkap: [Sertifikat Digital](../certificates/certificate-permission-matrix.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **200**.
+Katalog permission: **214**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 200 |
-| `admin_lsp` | 171 |
-| `direktur` | 60 |
-| `admin_mitra` | 45 |
-| `admin_tuk` | 39 |
+| `superadmin` | 214 |
+| `admin_lsp` | 183 |
+| `direktur` | 65 |
+| `admin_mitra` | 47 |
+| `admin_tuk` | 41 |
 | `asesor` | 49 |
-| `asesi` | 39 |
+| `asesi` | 40 |

@@ -18,6 +18,7 @@ class CertificateFactory extends Factory
     {
         $decision = CertificationDecision::factory()->competent()->create();
         $decision->loadMissing('registration');
+        $token = bin2hex(random_bytes(24));
 
         return [
             'certificate_number' => 'CERT-'.now()->format('Y').'-'.fake()->unique()->numerify('######'),
@@ -31,7 +32,8 @@ class CertificateFactory extends Factory
             'valid_from' => now()->toDateString(),
             'valid_until' => now()->addYears(3)->toDateString(),
             'verification_code' => 'VER-'.fake()->unique()->bothify('????####????'),
-            'verification_url' => null,
+            'verification_token' => $token,
+            'verification_url' => rtrim((string) config('app.url'), '/').'/verify/'.$token,
             'metadata' => ['source' => 'factory'],
         ];
     }

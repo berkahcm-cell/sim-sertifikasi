@@ -91,7 +91,7 @@ class MenuBuilder
                         'certification-decision.view',
                         'certification-decisions.*',
                     ),
-                    $this->item('Sertifikat', 'bi-award', null, 'certificates.view'),
+                    $this->item('Sertifikat', 'bi-award', 'certificates.index', 'certificates.view', 'certificates.*'),
                 ],
             ],
             [
