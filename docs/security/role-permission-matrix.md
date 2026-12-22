@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **214** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, Sprint 20, dan Sprint 21, dijelaskan pada bagian setelah tabel.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **229** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, Sprint 20, Sprint 21, dan Sprint 22, dijelaskan pada bagian setelah tabel.
 
 ## Legenda
 
@@ -288,16 +288,32 @@ Baseline role:
 
 Policy `App\Policies\CertificatePolicy` dan `App\Support\Rbac\DataScope::certificates()` menegakkan scope server-side. Aksi siklus hidup (`activate`, `suspend`, `reactivate`, `revoke`, `request-replacement`, `approve-replacement`) mensyaratkan role `superadmin` atau `admin_lsp`; pengaturan dan penomoran hanya untuk `superadmin`. Pengelolaan template mensyaratkan `certificates.manage-templates` dengan role `superadmin` atau `admin_lsp`. Halaman verifikasi publik `/verify/{token}` menggunakan rate limiter `certificate-verification` dan tidak memerlukan autentikasi, tetapi hanya mengembalikan ringkasan tanpa PII atau data internal. Detail lengkap: [Sertifikat Digital](../certificates/certificate-permission-matrix.md).
 
+## Sprint 22 - Laporan dan Rekapitulasi
+
+Permission baru: `reports.dashboard.view`, `reports.applicants.view`, `reports.registrations.view`, `reports.apl01.view`, `reports.apl02.view`, `reports.mitra.view`, `reports.tuk.view`, `reports.assessors.view`, `reports.assessments.view`, `reports.decisions.view`, `reports.certificates.view`, `reports.finance.view`, `reports.export.pdf`, `reports.export.xlsx`, dan `reports.export.csv` (15 permission). Dua permission warisan `reports.view` dan `reports.export` tetap dipertahankan. Katalog permission menjadi **229**.
+
+Baseline role:
+
+- **Superadmin:** seluruh 17 permission laporan (15 baru + 2 warisan).
+- **Admin LSP:** seluruh 17 permission laporan.
+- **Direktur:** seluruh 17 permission laporan (baca-saja dan ekspor).
+- **Admin Mitra:** 13 permission laporan (`dashboard.view`, `applicants.view`, `registrations.view`, `apl01.view`, `apl02.view`, `mitra.view`, `tuk.view`, `assessments.view`, `certificates.view`, `reports.view`, `reports.export.pdf`, `reports.export.xlsx`, `reports.export.csv`), scope `mitra_id`.
+- **Admin TUK:** 13 permission laporan yang sama dengan Admin Mitra, scope `tuk_id`.
+- **Asesor:** 6 permission laporan (`dashboard.view`, `assessors.view`, `assessments.view`, dan 3 permission format ekspor), scope penugasan asesmen/jadwal miliknya.
+- **Asesi:** tidak memiliki akses modul laporan internal.
+
+Policy `App\Modules\Reports\Policies\ReportPolicy` memeriksa permission laporan dan format ekspor; seluruh kueri memakai `DataScope` dan filter ID di luar scope ditolak. Ekspor PDF/XLSX/CSV bersifat privat, dicatat sebagai `report.export` di `audit_logs` tanpa PII atau istilah pencarian, dan tidak mengubah data. Detail: [Permission Laporan](../reports/report-permissions.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **214**.
+Katalog permission: **229**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 214 |
-| `admin_lsp` | 183 |
-| `direktur` | 65 |
-| `admin_mitra` | 47 |
-| `admin_tuk` | 41 |
-| `asesor` | 49 |
+| `superadmin` | 229 |
+| `admin_lsp` | 198 |
+| `direktur` | 80 |
+| `admin_mitra` | 59 |
+| `admin_tuk` | 53 |
+| `asesor` | 55 |
 | `asesi` | 40 |

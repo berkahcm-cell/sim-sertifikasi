@@ -97,6 +97,7 @@ class RolePermissionMatrix
                 'payment-reports.view', 'payment-reports.export',
                 'notifications.view', 'notifications.preferences',
                 'reports.view', 'reports.export',
+                ...self::reportPermissions(true),
                 'audit_logs.view',
             ],
             UserRole::Direktur->value => [
@@ -132,6 +133,7 @@ class RolePermissionMatrix
                 'payment-reports.view', 'payment-reports.export',
                 'notifications.view', 'notifications.preferences',
                 'reports.view', 'reports.export',
+                ...self::reportPermissions(true),
             ],
             UserRole::AdminMitra->value => [
                 'dashboard.view',
@@ -156,6 +158,7 @@ class RolePermissionMatrix
                 'payments.view', 'payments.create', 'payments.submit', 'payments.print',
                 'notifications.view', 'notifications.preferences',
                 'reports.view',
+                ...self::reportPermissions(false),
             ],
             UserRole::AdminTuk->value => [
                 'dashboard.view',
@@ -182,6 +185,7 @@ class RolePermissionMatrix
                 'payments.view', 'payments.print',
                 'notifications.view', 'notifications.preferences',
                 'reports.view',
+                ...self::reportPermissions(false),
             ],
             UserRole::Asesor->value => [
                 'dashboard.view',
@@ -212,6 +216,8 @@ class RolePermissionMatrix
                 'assessment-observation.update',
                 'certification-decision.view',
                 'notifications.view', 'notifications.preferences',
+                'reports.dashboard.view', 'reports.assessors.view', 'reports.assessments.view',
+                'reports.export.pdf', 'reports.export.xlsx', 'reports.export.csv',
             ],
             UserRole::Asesi->value => [
                 'dashboard.view',
@@ -232,6 +238,49 @@ class RolePermissionMatrix
                 'payments.view', 'payments.create', 'payments.submit', 'payments.print',
                 'notifications.view', 'notifications.preferences',
             ],
+        ];
+    }
+
+    /**
+     * Permission laporan Sprint 22. Mitra dan TUK hanya menerima laporan
+     * operasional yang relevan dengan lingkupnya, tanpa laporan asesor,
+     * keputusan sertifikasi, maupun keuangan LSP.
+     *
+     * @return list<string>
+     */
+    private static function reportPermissions(bool $lspWide): array
+    {
+        $permissions = [
+            'reports.dashboard.view',
+            'reports.applicants.view',
+            'reports.registrations.view',
+            'reports.apl01.view',
+            'reports.apl02.view',
+            'reports.mitra.view',
+            'reports.tuk.view',
+        ];
+
+        if ($lspWide) {
+            $permissions[] = 'reports.assessors.view';
+        }
+
+        $permissions[] = 'reports.assessments.view';
+
+        if ($lspWide) {
+            $permissions[] = 'reports.decisions.view';
+        }
+
+        $permissions[] = 'reports.certificates.view';
+
+        if ($lspWide) {
+            $permissions[] = 'reports.finance.view';
+        }
+
+        return [
+            ...$permissions,
+            'reports.export.pdf',
+            'reports.export.xlsx',
+            'reports.export.csv',
         ];
     }
 

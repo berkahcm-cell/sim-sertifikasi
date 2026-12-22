@@ -117,9 +117,25 @@ class MenuBuilder
                 ],
             ],
             [
+                'label' => 'Laporan dan Rekapitulasi',
+                'items' => [
+                    $this->item('Dashboard Laporan', 'bi-speedometer2', 'admin.reports.dashboard', 'reports.dashboard.view', 'admin.reports.dashboard'),
+                    $this->item('Laporan Asesi', 'bi-person-vcard', 'admin.reports.applicants.index', 'reports.applicants.view', 'admin.reports.applicants.*'),
+                    $this->item('Laporan Pendaftaran', 'bi-clipboard-plus', 'admin.reports.registrations.index', 'reports.registrations.view', 'admin.reports.registrations.*'),
+                    $this->item('Laporan APL-01', 'bi-file-earmark-text', 'admin.reports.apl01.index', 'reports.apl01.view', 'admin.reports.apl01.*'),
+                    $this->item('Laporan APL-02', 'bi-file-earmark-check', 'admin.reports.apl02.index', 'reports.apl02.view', 'admin.reports.apl02.*'),
+                    $this->item('Laporan Mitra', 'bi-building', 'admin.reports.mitras.index', 'reports.mitra.view', 'admin.reports.mitras.*'),
+                    $this->item('Laporan TUK', 'bi-geo-alt', 'admin.reports.tuks.index', 'reports.tuk.view', 'admin.reports.tuks.*'),
+                    $this->item('Laporan Asesor', 'bi-person-badge', 'admin.reports.assessors.index', 'reports.assessors.view', 'admin.reports.assessors.*'),
+                    $this->item('Laporan Asesmen', 'bi-clipboard2-check', 'admin.reports.assessments.index', 'reports.assessments.view', 'admin.reports.assessments.*'),
+                    $this->item('Laporan Keputusan Sertifikasi', 'bi-check2-square', 'admin.reports.decisions.index', 'reports.decisions.view', 'admin.reports.decisions.*'),
+                    $this->item('Laporan Sertifikat', 'bi-award', 'admin.reports.certificates.index', 'reports.certificates.view', 'admin.reports.certificates.*'),
+                    $this->item('Laporan Keuangan', 'bi-cash-stack', 'admin.reports.finance.index', 'reports.finance.view', 'admin.reports.finance*'),
+                ],
+            ],
+            [
                 'label' => 'LAPORAN & SISTEM',
                 'items' => [
-                    $this->item('Laporan', 'bi-bar-chart-line', null, 'reports.view'),
                     $this->item('Pengaturan', 'bi-gear', null, 'settings.view'),
                     $this->item('Audit Log', 'bi-clock-history', null, 'audit_logs.view'),
                 ],

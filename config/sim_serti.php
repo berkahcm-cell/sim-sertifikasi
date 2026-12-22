@@ -463,6 +463,29 @@ return [
 
     'login_log_retention_days' => (int) env('LOGIN_LOG_RETENTION_DAYS', 180),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Laporan dan rekapitulasi (Sprint 22)
+    |--------------------------------------------------------------------------
+    |
+    | Batas rentang tanggal, jumlah baris per halaman, batas aman ekspor, logo
+    | lokal opsional, dan label dokumen internal. Laporan tidak pernah mengklaim
+    | format resmi BNSP; template resmi hanya dipakai jika asetnya tersedia.
+    |
+    */
+
+    'reports' => [
+        'timezone' => 'Asia/Jakarta',
+        'max_range_days' => (int) env('REPORT_MAX_RANGE_DAYS', 366),
+        'per_page' => (int) env('REPORT_PER_PAGE', 20),
+        'export_max_rows' => (int) env('REPORT_EXPORT_MAX_ROWS', 5000),
+        'logo_path' => env('REPORT_LOGO_PATH'),
+        'organization_name' => env('REPORT_ORGANIZATION_NAME', env('CERTIFICATE_ORGANIZATION_NAME', 'LSP Komsindo')),
+        'organization_address' => env('REPORT_ORGANIZATION_ADDRESS', env('CERTIFICATE_ORGANIZATION_ADDRESS', 'Alamat LSP belum diatur.')),
+        'organization_contact' => env('REPORT_ORGANIZATION_CONTACT', env('CERTIFICATE_ORGANIZATION_CONTACT', 'Kontak LSP belum diatur.')),
+        'internal_label' => 'DOKUMEN INTERNAL LSP KOMSINDO',
+    ],
+
     'module_namespace' => 'App\\Modules',
 
     /*
