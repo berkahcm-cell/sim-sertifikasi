@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **229** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, Sprint 20, Sprint 21, dan Sprint 22, dijelaskan pada bagian setelah tabel.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **252** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, Sprint 20, Sprint 21, Sprint 22, dan Addendum Sprint 22 Administrasi Asesmen dan Cetak Dokumen, dijelaskan pada bagian setelah tabel.
 
 ## Legenda
 
@@ -304,16 +304,32 @@ Baseline role:
 
 Policy `App\Modules\Reports\Policies\ReportPolicy` memeriksa permission laporan dan format ekspor; seluruh kueri memakai `DataScope` dan filter ID di luar scope ditolak. Ekspor PDF/XLSX/CSV bersifat privat, dicatat sebagai `report.export` di `audit_logs` tanpa PII atau istilah pencarian, dan tidak mengubah data. Detail: [Permission Laporan](../reports/report-permissions.md).
 
+## Addendum Sprint 22 - Administrasi Asesmen dan Cetak Dokumen
+
+Permission baru: `assessment-admin.dashboard.view`, `assessment-admin.attendance.applicant.view`, `assessment-admin.attendance.applicant.print`, `assessment-admin.attendance.assessor.view`, `assessment-admin.attendance.assessor.print`, `assessment-admin.assignment-letter.view`, `assessment-admin.assignment-letter.print`, `assessment-admin.preparation-documents.view`, `assessment-admin.preparation-documents.print`, `assessment-admin.forms.view`, `assessment-admin.forms.print`, `assessment-admin.minutes.create`, `assessment-admin.minutes.review`, `assessment-admin.minutes.finalize`, `assessment-admin.minutes.print`, `assessment-admin.results.view`, `assessment-admin.results.print`, `assessment-admin.recommendations.view`, `assessment-admin.recommendations.print`, `assessment-admin.decisions.view`, `assessment-admin.decisions.print`, `assessment-admin.document-history.view`, dan `assessment-admin.templates.manage` (23 permission). Katalog permission menjadi **252**.
+
+Baseline role:
+
+- **Superadmin:** seluruh 23 permission administrasi asesmen (total 252).
+- **Admin LSP:** seluruh 23 permission administrasi asesmen (total 221).
+- **Direktur:** 0 permission administrasi asesmen (total 80).
+- **Admin Mitra:** 0 permission administrasi asesmen (total 59).
+- **Admin TUK:** 12 permission (`dashboard.view`, `attendance.applicant.view/print`, `attendance.assessor.view/print`, `preparation-documents.view/print`, `minutes.create`, `minutes.print`, `results.view/print`, `document-history.view`), scope `tuk_id` (total 65). Tanpa surat tugas, formulir, rekomendasi, keputusan, review/finalisasi/revisi/arsip berita acara, template, atau penomoran; endpoint terkait 403.
+- **Asesor:** 16 permission (`dashboard.view`, `attendance.applicant.view/print`, `attendance.assessor.view/print`, `assignment-letter.view/print`, `preparation-documents.view/print`, `forms.view/print`, `results.view/print`, `recommendations.view/print`, `document-history.view`), scope penugasan valid miliknya (total 71). Tanpa berita acara, keputusan sertifikasi, template, atau penomoran; endpoint terkait 403.
+- **Asesi:** 0 permission administrasi asesmen (total 40).
+
+Policy `AssessmentAdminDocumentPolicy`, `AssessmentAdminMinutePolicy`, dan `AssessmentAdminTemplatePolicy` bersama `AssessmentAdminScopeService` menegakkan permission, scope TUK/penugasan, larangan tulis balik ke data Sprint 15-19, serta pencatatan audit. Sidebar **Administrasi Sertifikasi** berisi 14 item untuk Superadmin/Admin LSP, 9 item untuk Admin TUK, dan 11 item untuk Asesor. Detail: [Administrasi Asesmen dan Cetak Dokumen](../certification-administration/assessment-administration-overview.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **229**.
+Katalog permission: **252**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 229 |
-| `admin_lsp` | 198 |
+| `superadmin` | 252 |
+| `admin_lsp` | 221 |
 | `direktur` | 80 |
 | `admin_mitra` | 59 |
-| `admin_tuk` | 53 |
-| `asesor` | 55 |
+| `admin_tuk` | 65 |
+| `asesor` | 71 |
 | `asesi` | 40 |

@@ -486,6 +486,52 @@ return [
         'internal_label' => 'DOKUMEN INTERNAL LSP KOMSINDO',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Administrasi asesmen dan cetak dokumen (Sprint 22 addendum)
+    |--------------------------------------------------------------------------
+    |
+    | Modul administrasi hanya menyimpan template, penomoran, registri dokumen,
+    | berita acara, dan riwayat cetak. Data jadwal, peserta, asesor, hasil, dan
+    | keputusan tetap dibaca dari modul Sprint 15-19 tanpa duplikasi. Dokumen
+    | berlabel internal dan tidak mengklaim format resmi BNSP. Logo/kop resmi
+    | hanya dimuat bila aset lokal tersedia.
+    |
+    */
+
+    'assessment_admin' => [
+        'timezone' => 'Asia/Jakarta',
+        'internal_label' => env('ASSESSMENT_ADMIN_INTERNAL_LABEL', 'DOKUMEN INTERNAL LSP KOMSINDO'),
+        'draft_label' => env('ASSESSMENT_ADMIN_DRAFT_LABEL', 'DRAFT'),
+        'organization_name' => env('ASSESSMENT_ADMIN_ORGANIZATION_NAME', env('REPORT_ORGANIZATION_NAME', 'LSP Komsindo')),
+        'organization_address' => env('ASSESSMENT_ADMIN_ORGANIZATION_ADDRESS', env('REPORT_ORGANIZATION_ADDRESS', 'Alamat LSP belum diatur.')),
+        'organization_contact' => env('ASSESSMENT_ADMIN_ORGANIZATION_CONTACT', env('REPORT_ORGANIZATION_CONTACT', 'Kontak LSP belum diatur.')),
+        'organization_license_number' => env('ASSESSMENT_ADMIN_ORGANIZATION_LICENSE_NUMBER'),
+        'logo_path' => env('ASSESSMENT_ADMIN_LOGO_PATH', env('REPORT_LOGO_PATH', 'assessment-admin/logo.png')),
+        'logo_path_legacy' => env('ASSESSMENT_ADMIN_LOGO_PATH', env('REPORT_LOGO_PATH')),
+        'template_max_kb' => (int) env('ASSESSMENT_ADMIN_TEMPLATE_MAX_KB', 2048),
+        'template_mimes' => env('ASSESSMENT_ADMIN_TEMPLATE_MIMES', 'jpg,jpeg,png'),
+        'per_page' => (int) env('ASSESSMENT_ADMIN_PER_PAGE', 20),
+        'minutes_min_reason_length' => (int) env('ASSESSMENT_ADMIN_MIN_REASON_LENGTH', 5),
+        'numbering' => [
+            'organization_code' => env('ASSESSMENT_ADMIN_ORG_CODE', 'KOM'),
+            'sequence_length' => (int) env('ASSESSMENT_ADMIN_SEQUENCE_LENGTH', 5),
+            'format' => env('ASSESSMENT_ADMIN_NUMBER_FORMAT', '{prefix}/{org}/{year}/{sequence}'),
+            'max_retries' => (int) env('ASSESSMENT_ADMIN_NUMBER_MAX_RETRIES', 5),
+        ],
+        'numbering_defaults' => [
+            'attendance_applicant' => ['prefix' => 'DHA', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+            'attendance_assessor' => ['prefix' => 'DHT', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+            'assignment_letter' => ['prefix' => 'ST', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+            'preparation' => ['prefix' => 'PRS', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+            'forms' => ['prefix' => 'FRM', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+            'minutes' => ['prefix' => 'BA', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+            'results' => ['prefix' => 'HSL', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+            'recommendation' => ['prefix' => 'REK', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+            'decisions' => ['prefix' => 'KEP', 'format' => '{prefix}/{org}/{year}/{sequence}'],
+        ],
+    ],
+
     'module_namespace' => 'App\\Modules',
 
     /*

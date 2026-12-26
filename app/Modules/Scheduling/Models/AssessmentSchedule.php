@@ -145,6 +145,11 @@ class AssessmentSchedule extends ModuleModel
         return $this->hasOne(AssignmentRequirement::class, 'assessment_schedule_id');
     }
 
+    public function minutes(): HasMany
+    {
+        return $this->hasMany(\App\Modules\CertificationAdministration\Models\AssessmentAdminMinute::class, 'assessment_schedule_id');
+    }
+
     public function attendanceRecords(): HasMany
     {
         return $this->hasMany(AttendanceRecord::class);
@@ -282,3 +287,4 @@ class AssessmentSchedule extends ModuleModel
         ];
     }
 }
+

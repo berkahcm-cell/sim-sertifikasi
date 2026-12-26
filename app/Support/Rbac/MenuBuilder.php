@@ -134,6 +134,25 @@ class MenuBuilder
                 ],
             ],
             [
+                'label' => 'Administrasi Sertifikasi',
+                'items' => [
+                    $this->item('Dashboard Administrasi', 'bi-speedometer2', 'admin.assessment-admin.dashboard', 'assessment-admin.dashboard.view', 'admin.assessment-admin.dashboard'),
+                    $this->item('Administrasi Asesmen', 'bi-file-earmark-text', 'admin.assessment-admin.documents.index', 'assessment-admin.document-history.view', 'admin.assessment-admin.documents.index'),
+                    $this->item('Daftar Hadir Asesi', 'bi-person-check', 'admin.assessment-admin.attendance.applicant.index', 'assessment-admin.attendance.applicant.view', 'admin.assessment-admin.attendance.applicant.*'),
+                    $this->item('Daftar Hadir Asesor', 'bi-person-badge', 'admin.assessment-admin.attendance.assessor.index', 'assessment-admin.attendance.assessor.view', 'admin.assessment-admin.attendance.assessor.*'),
+                    $this->item('Surat Tugas Asesor', 'bi-envelope-paper', 'admin.assessment-admin.assignment-letters.index', 'assessment-admin.assignment-letter.view', 'admin.assessment-admin.assignment-letters.*'),
+                    $this->item('Dokumen Persiapan Asesmen', 'bi-journal-text', 'admin.assessment-admin.preparation.index', 'assessment-admin.preparation-documents.view', 'admin.assessment-admin.preparation.*'),
+                    $this->item('Formulir Pelaksanaan Asesmen', 'bi-ui-checks', 'admin.assessment-admin.forms.index', 'assessment-admin.forms.view', 'admin.assessment-admin.forms.*'),
+                    $this->item('Berita Acara Asesmen', 'bi-file-earmark-medical', 'admin.assessment-admin.minutes.index', 'assessment-admin.minutes.create', 'admin.assessment-admin.minutes.*'),
+                    $this->item('Hasil Asesmen', 'bi-clipboard-data', 'admin.assessment-admin.results.index', 'assessment-admin.results.view', 'admin.assessment-admin.results.*'),
+                    $this->item('Rekomendasi Asesor', 'bi-chat-square-quote', 'admin.assessment-admin.recommendations.index', 'assessment-admin.recommendations.view', 'admin.assessment-admin.recommendations.*'),
+                    $this->item('Keputusan Sertifikasi', 'bi-check2-square', 'admin.assessment-admin.decisions.index', 'assessment-admin.decisions.view', 'admin.assessment-admin.decisions.*'),
+                    $this->item('Rekapitulasi Dokumen', 'bi-bar-chart-steps', 'admin.assessment-admin.documents.recap', 'assessment-admin.document-history.view', 'admin.assessment-admin.documents.recap'),
+                    $this->item('Template Dokumen', 'bi-layout-text-window-reverse', 'admin.assessment-admin.templates.index', 'assessment-admin.templates.manage', 'admin.assessment-admin.templates.*'),
+                    $this->item('Riwayat Cetak', 'bi-clock-history', 'admin.assessment-admin.print-history.index', 'assessment-admin.document-history.view', 'admin.assessment-admin.print-history.*'),
+                ],
+            ],
+            [
                 'label' => 'LAPORAN & SISTEM',
                 'items' => [
                     $this->item('Pengaturan', 'bi-gear', null, 'settings.view'),

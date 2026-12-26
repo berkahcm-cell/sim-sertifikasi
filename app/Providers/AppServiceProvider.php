@@ -64,6 +64,12 @@ use App\Policies\ScheduleAssessorPolicy;
 use App\Policies\SchemePolicy;
 use App\Policies\TukPolicy;
 use App\Policies\UserPolicy;
+use App\Modules\CertificationAdministration\Models\AssessmentAdminDocument;
+use App\Modules\CertificationAdministration\Models\AssessmentAdminMinute;
+use App\Modules\CertificationAdministration\Models\AssessmentAdminTemplate;
+use App\Modules\CertificationAdministration\Policies\AssessmentAdminDocumentPolicy;
+use App\Modules\CertificationAdministration\Policies\AssessmentAdminMinutePolicy;
+use App\Modules\CertificationAdministration\Policies\AssessmentAdminTemplatePolicy;
 use App\Services\Dashboard\DashboardCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -115,6 +121,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(PaymentSetting::class, PaymentSettingPolicy::class);
         Gate::policy(Applicant::class, ApplicantPolicy::class);
         Gate::policy(ApplicantIdentityChangeRequest::class, ApplicantPolicy::class);
+        Gate::policy(AssessmentAdminDocument::class, AssessmentAdminDocumentPolicy::class);
+        Gate::policy(AssessmentAdminTemplate::class, AssessmentAdminTemplatePolicy::class);
+        Gate::policy(AssessmentAdminMinute::class, AssessmentAdminMinutePolicy::class);
 
         Certificate::observe(CertificateObserver::class);
 

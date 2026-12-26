@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Modules\CertificationAdministration\Services;
+
+use App\Modules\CertificationAdministration\Models\AssessmentAdminDocument;
+use App\Modules\CertificationAdministration\Models\AssessmentAdminTemplate;
+use App\Modules\CertificationAdministration\Support\TemplateType;
+use Dompdf\Dompdf;
+use Dompdf\Options;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+
+/**
+ * Penyaji dokumen internal: HTML pratinjau/cetak dan PDF privat via Dompdf.
+ *
+ * Seluruh dokumen memakai satu layout dengan label internal, header/kop dari
+ * template aktif (bila ada), blok konten terstruktur, area tanda tangan, dan
+ * footer. Tanda tangan tidak dipalsukan.
+ */
+final class PrintDocumentService
+{
+    public function __construct(private readonly TemplateService $templates) {}
+
+    /** @param array<string, mixed> $data */
+    public function view(array $data): View
+    {
+        return view('certification-administration.print.document', $this->prepare($data));
+    }
+
+    /** @param array<string, mixed> $data */
+    public function pdf(array $data, string $filename = 'dokumen-internal.pdf'): Response
+    {
+        $prepared = $this->prepare($data);
+        $html = view('certification-administration.print.document', $prepared)->render();
+
+        $options = new Options;
+        $options->set('isRemoteEnabled', false);
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('defaultFont', 'DejaVu Sans');
+        $options->set('chroot', base_path());
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html, 'UTF-8');
+        $orientation = ($prepared['orientation'] ?? 'portrait') === 'landscape' ? 'landscape' : 'portrait';
+        $dompdf->setPaper('A4', $orientation);
+        $dompdf->render();
+
+        $safeName = preg_replace('/[^A-Za-z0-9._-]+/', '-', $filename) ?: 'dokumen-internal.pdf';
+        if (! str_ends_with($safeName, '.pdf')) {
+            $safeName .= '.pdf';
+        }
+
+        return response($dompdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$safeName.'"',
+            'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function prepare(array $data): array
+    {
+        /** @var AssessmentAdminDocument|null $document */
+        $document = $data['document'] ?? null;
+        $templateType = $data['template_type'] ?? null;
+        $template = $data['template'] ?? null;
+
+        if (! $template instanceof AssessmentAdminTemplate) {
+            $template = $this->templates->activeTemplate($templateType instanceof TemplateType ? $templateType : (is_string($templateType) ? TemplateType::tryFrom($templateType) : null));
+        }
+
+        $isDraft = $document ? ! $document->isFinal() : true;
+
+        return [
+            ...$data,
+            'template' => $template,
+            'logoDataUri' => $this->templates->logoDataUri($template),
+            'signers' => $this->templates->signers($template, $data['signers'] ?? []),
+            'isDraft' => $isDraft,
+            'internalLabel' => config('sim_serti.assessment_admin.internal_label', 'DOKUMEN INTERNAL LSP KOMSINDO'),
+            'draftLabel' => config('sim_serti.assessment_admin.draft_label', 'DRAFT'),
+            'organizationName' => $template?->header_title ?: config('sim_serti.assessment_admin.organization_name', 'LSP Komsindo'),
+            'organizationAddress' => $template?->header_subtitle ?: config('sim_serti.assessment_admin.organization_address', 'Alamat LSP belum diatur.'),
+            'organizationContact' => config('sim_serti.assessment_admin.organization_contact', 'Kontak LSP belum diatur.'),
+            'organizationLicense' => config('sim_serti.assessment_admin.organization_license_number'),
+            'orientation' => $template?->orientation ?: ($data['orientation'] ?? 'portrait'),
+            'paperSize' => $template?->paper_size ?: 'A4',
+            'footerText' => $template?->footer_text ?: ($data['footer_text'] ?? null),
+            'generatedAt' => now('Asia/Jakarta'),
+        ];
+    }
+}

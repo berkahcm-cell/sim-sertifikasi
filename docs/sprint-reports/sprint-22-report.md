@@ -2,7 +2,7 @@
 
 **Tanggal:** 22 Desember 2026
 **Versi aplikasi:** `1.0.0-sprint22`
-**Status:** Modul laporan dan rekapitulasi selesai; pengujian terarah lulus 48/48 tes (1.301 asersi). Addendum Administrasi Asesmen dan Cetak Dokumen dibahas pada bagian terpisah di bawah.
+**Status:** Modul laporan dan rekapitulasi selesai; pengujian terarah lulus 48/48 tes (1.301 asersi). Addendum Administrasi Asesmen dan Cetak Dokumen selesai; 20/20 skenario integrasi PostgreSQL lulus (1.679 asersi), lihat bagian 10.
 
 ## 1. Kondisi Awal
 
@@ -99,4 +99,39 @@ Regresi terarah (82 tes, 1.478 asersi): `SidebarTest`, `RbacSeederTest`, `DataSc
 
 ## 10. Addendum - Administrasi Asesmen dan Cetak Dokumen
 
-_Diisi setelah implementasi addendum._
+**Status:** selesai; pengujian integrasi PostgreSQL addendum lulus 20/20 skenario (4 + 10 + 6 tes). Lihat [dokumentasi addendum](../certification-administration/assessment-administration-overview.md).
+
+### Cakupan yang Diimplementasikan
+
+- Modul baru `App\Modules\CertificationAdministration` dengan 5 migration aditif (6 tabel: `assessment_admin_templates`, `assessment_admin_number_sequences`, `assessment_admin_documents`, `assessment_admin_document_histories`, `assessment_admin_print_logs`, `assessment_admin_minutes`), 6 model, 4 support enum, 14 service, 3 policy, konfigurasi `config/sim_serti.php`, 12 controller, 62 named route berprefix `admin/administrasi-asesmen`, dan 23 berkas Blade.
+- Sidebar **Administrasi Sertifikasi**: 14 item untuk Superadmin/Admin LSP, 9 item untuk Admin TUK, 11 item untuk Asesor; Direktur/Admin Mitra/Asesi tidak melihat grup.
+- Dashboard 10 kartu metrik dari PostgreSQL nyata dan filter tervalidasi (periode, skema, mitra, TUK, asesor, status).
+- Dokumen cetak/pratinjau/PDF: daftar hadir asesi (Hadir/Terlambat/Tidak Hadir/Izin/Belum dikonfirmasi), daftar hadir asesor (penugasan valid), surat tugas asesor (penugasan valid, asesor hanya miliknya), dokumen persiapan blok A-I, 11 jenis formulir pelaksanaan dari snapshot instrumen, hasil asesmen individu + rekap per jadwal/TUK/skema tanpa mencampur APL-02, rekomendasi hanya hasil submitted, keputusan sertifikasi hanya final/diratifikasi berlaku.
+- Berita acara berversi: draf dari data nyata, pratinjau, cetak draf tidak memfinalisasi, review, finalisasi bernomor atomik, imutabilitas final, revisi beralasan dengan riwayat dan supersede versi lama, arsip, riwayat cetak.
+- Template 7 jenis: CRUD, pratinjau, logo privat, header/kop/footer, hingga 4 penandatangan, orientasi A4, aktivasi/nonaktivasi (satu aktif per jenis), versi otomatis.
+- Penomoran per jenis/periode dengan transaksi PostgreSQL, `pg_advisory_xact_lock`, `lockForUpdate`, unique index, retry, dan pelewatan nomor yang sudah terpakai.
+- Registry tunggal, rekapitulasi dokumen, riwayat cetak, label `DOKUMEN INTERNAL LSP KOMSINDO`, catatan bukan format resmi BNSP, auth scope anti-IDOR, serta log IP/user-agent ter-hash SHA-256.
+- RBAC: 23 permission `assessment-admin.*` baru, katalog menjadi 252. Superadmin 252, Admin LSP 221, Admin TUK 65 (12 baru), Asesor 71 (16 baru), Direktur 80, Admin Mitra 59, Asesi 40.
+
+### Pengujian Addendum
+
+```text
+tests/Feature/CertificationAdministration/AssessmentAdministrationRbacTest.php ............. 4 tes, 887 asersi
+tests/Feature/CertificationAdministration/AssessmentAdministrationDocumentsTest.php ........ 10 tes, 364 asersi
+tests/Feature/CertificationAdministration/AssessmentAdministrationMinutesTemplatesTest.php . 6 tes, 428 asersi
+Total addendum: 20 tes, 1.679 asersi (PostgreSQL, RefreshDatabase)
+Regresi terarah (Reports, RBAC, Sidebar, DataScope, Decisions, Certificates, Payments): 130 tes, 2.802 asersi lulus
+```
+
+Verifikasi tambahan: `composer validate`, `php artisan migrate --force` (5 migration aditif), `php artisan view:cache`, `npm run build`, dan `route:list --name=assessment-admin` (62 route).
+
+### Kendala dan Pekerjaan Belum Selesai
+
+- Docker CLI tidak tersedia lokal; verifikasi Docker Compose **BLOCKED**.
+- Template/logo/nomor lisensi/penandatangan resmi LSP/BNSP tidak tersedia; digunakan label dan layout internal.
+- Ekspor DOCX belum diimplementasikan (pustaka DOCX tidak terpasang); tersedia HTML cetak dan PDF via Dompdf.
+- Tanda tangan elektronik tersertifikasi dan penomoran halaman PDF yang terjamin belum diimplementasikan.
+
+### Dokumentasi Addendum
+
+13 dokumen di `docs/certification-administration/`: `assessment-administration-overview.md`, `permissions-and-scope.md`, `data-model-and-migrations.md`, `dashboard-and-filters.md`, `attendance-documents.md`, `assignment-and-preparation-documents.md`, `forms-and-results-documents.md`, `recommendations-and-decisions.md`, `assessment-minutes.md`, `document-templates.md`, `numbering-and-registry.md`, `print-history-security.md`, `testing-and-limitations.md`.

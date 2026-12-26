@@ -98,6 +98,7 @@ class RolePermissionMatrix
                 'notifications.view', 'notifications.preferences',
                 'reports.view', 'reports.export',
                 ...self::reportPermissions(true),
+                ...self::assessmentAdminPermissions(UserRole::AdminLsp->value),
                 'audit_logs.view',
             ],
             UserRole::Direktur->value => [
@@ -186,6 +187,7 @@ class RolePermissionMatrix
                 'notifications.view', 'notifications.preferences',
                 'reports.view',
                 ...self::reportPermissions(false),
+                ...self::assessmentAdminPermissions(UserRole::AdminTuk->value),
             ],
             UserRole::Asesor->value => [
                 'dashboard.view',
@@ -218,6 +220,7 @@ class RolePermissionMatrix
                 'notifications.view', 'notifications.preferences',
                 'reports.dashboard.view', 'reports.assessors.view', 'reports.assessments.view',
                 'reports.export.pdf', 'reports.export.xlsx', 'reports.export.csv',
+                ...self::assessmentAdminPermissions(UserRole::Asesor->value),
             ],
             UserRole::Asesi->value => [
                 'dashboard.view',
@@ -282,6 +285,80 @@ class RolePermissionMatrix
             'reports.export.xlsx',
             'reports.export.csv',
         ];
+    }
+
+    /**
+     * Permission administrasi asesmen dan cetak dokumen (Sprint 22 addendum).
+     * Superadmin memperoleh seluruh katalog secara eksplisit; Admin LSP
+     * seluruh 23 permission modul; Admin TUK 12 permission operasional TUK;
+     * Asesor 16 permission untuk penugasan dan dokumen miliknya.
+     *
+     * @return list<string>
+     */
+    private static function assessmentAdminPermissions(string $role): array
+    {
+        $all = [
+            'assessment-admin.dashboard.view',
+            'assessment-admin.attendance.applicant.view',
+            'assessment-admin.attendance.applicant.print',
+            'assessment-admin.attendance.assessor.view',
+            'assessment-admin.attendance.assessor.print',
+            'assessment-admin.assignment-letter.view',
+            'assessment-admin.assignment-letter.print',
+            'assessment-admin.preparation-documents.view',
+            'assessment-admin.preparation-documents.print',
+            'assessment-admin.forms.view',
+            'assessment-admin.forms.print',
+            'assessment-admin.minutes.create',
+            'assessment-admin.minutes.review',
+            'assessment-admin.minutes.finalize',
+            'assessment-admin.minutes.print',
+            'assessment-admin.results.view',
+            'assessment-admin.results.print',
+            'assessment-admin.recommendations.view',
+            'assessment-admin.recommendations.print',
+            'assessment-admin.decisions.view',
+            'assessment-admin.decisions.print',
+            'assessment-admin.templates.manage',
+            'assessment-admin.document-history.view',
+        ];
+
+        return match ($role) {
+            UserRole::AdminLsp->value => $all,
+            UserRole::AdminTuk->value => [
+                'assessment-admin.dashboard.view',
+                'assessment-admin.attendance.applicant.view',
+                'assessment-admin.attendance.applicant.print',
+                'assessment-admin.attendance.assessor.view',
+                'assessment-admin.attendance.assessor.print',
+                'assessment-admin.preparation-documents.view',
+                'assessment-admin.preparation-documents.print',
+                'assessment-admin.minutes.create',
+                'assessment-admin.minutes.print',
+                'assessment-admin.results.view',
+                'assessment-admin.results.print',
+                'assessment-admin.document-history.view',
+            ],
+            UserRole::Asesor->value => [
+                'assessment-admin.dashboard.view',
+                'assessment-admin.attendance.applicant.view',
+                'assessment-admin.attendance.applicant.print',
+                'assessment-admin.attendance.assessor.view',
+                'assessment-admin.attendance.assessor.print',
+                'assessment-admin.assignment-letter.view',
+                'assessment-admin.assignment-letter.print',
+                'assessment-admin.preparation-documents.view',
+                'assessment-admin.preparation-documents.print',
+                'assessment-admin.forms.view',
+                'assessment-admin.forms.print',
+                'assessment-admin.results.view',
+                'assessment-admin.results.print',
+                'assessment-admin.recommendations.view',
+                'assessment-admin.recommendations.print',
+                'assessment-admin.document-history.view',
+            ],
+            default => [],
+        };
     }
 
     /**
