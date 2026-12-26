@@ -173,7 +173,11 @@ final class DocumentRegistryService
         return DB::transaction(function () use ($document, $actor, $request, $format, $context, $finalize): AssessmentAdminDocument {
             $locked = AssessmentAdminDocument::query()->whereKey($document->getKey())->lockForUpdate()->firstOrFail();
             $type = DocumentType::from((string) $locked->document_type);
-            $action = $format === 'pdf' ? 'pdf' : 'print';
+            $action = match ($format) {
+                'pdf' => 'pdf',
+                'docx' => 'docx',
+                default => 'print',
+            };
             $fromStatus = (string) $locked->status;
 
             if ($finalize && ! $locked->isFinal()) {

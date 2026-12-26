@@ -190,6 +190,18 @@ final class MinuteController extends Controller
         return $print->pdf($data, $data['filename']);
     }
 
+    public function docx(Request $request, AssessmentAdminScopeService $scope, AssessmentMinuteService $minutes, PrintDocumentService $print, int $minute): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $model = $this->findMinute($user, $scope, $minute);
+        Gate::authorize('print', $model);
+        $document = $minutes->recordPrint($model, $user, $request, 'docx');
+        $data = $minutes->presentData($model, $document);
+
+        return $print->docx($data, $data['filename']);
+    }
+
     private function findMinute(User $user, AssessmentAdminScopeService $scope, int $minuteId): AssessmentAdminMinute
     {
         $minute = $scope->minutes($user)->whereKey($minuteId)->first();

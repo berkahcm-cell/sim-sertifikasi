@@ -119,6 +119,7 @@
                                         @if ($canPrint)
                                             <a href="{{ route('admin.assessment-admin.decisions.print', $decision->id) }}" class="btn btn-outline-secondary btn-sm">Cetak</a>
                                             <a href="{{ route('admin.assessment-admin.decisions.pdf', $decision->id) }}" class="btn btn-outline-danger btn-sm">PDF</a>
+<a href="{{ route('admin.assessment-admin.decisions.docx', $decision->id) }}" class="btn btn-outline-primary btn-sm">DOCX</a>
                                         @endif
                                     @else
                                         <span class="badge text-bg-warning">Belum final/diratifikasi</span>

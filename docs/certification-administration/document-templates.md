@@ -50,4 +50,5 @@ Field yang didukung: kode unik (2-30 karakter alfanumerik/`_`/`-`), nama, jenis,
 
 - Pratinjau template (`admin.assessment-admin.templates.preview`) menampilkan contoh blok identitas dan tabel dengan orientasi/ukuran A4, header/kop, footer, logo, penandatangan, nomor, dan label internal, berstatus `DRAFT`.
 - Dokumen nyata memakai template aktif sesuai jenisnya; badge menampilkan `Template: {kode} v{versi}` atau `Template bawaan internal`.
-- Pratinjau/dokumen selalu memuat `DOKUMEN INTERNAL LSP KOMSINDO`, tidak mengklaim format resmi BNSP, dan PDF memakai orientasi template.
+- Pratinjau/dokumen selalu memuat `DOKUMEN INTERNAL LSP KOMSINDO`, tidak mengklaim format resmi BNSP, dan PDF/DOCX memakai orientasi template.
+- Ekspor DOCX memakai data yang sama dengan HTML/PDF: kop/header, subjudul, logo tertanam, footer, penandatangan, orientasi lanskap, serta footer Word berisi `Halaman {PAGE} dari {NUMPAGES}` dan label internal.

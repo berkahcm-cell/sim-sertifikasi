@@ -17,6 +17,7 @@
             @if (auth()->user()?->can('assessment-admin.results.print'))
                 <a href="{{ route('admin.assessment-admin.results.recap-print', request()->query()) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-printer me-1"></i> Cetak Rekap</a>
                 <a href="{{ route('admin.assessment-admin.results.recap-pdf', request()->query()) }}" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i> PDF Rekap</a>
+        <a href="{{ route('admin.assessment-admin.results.recap-docx', request()->query()) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-word me-1"></i> DOCX Rekap</a>
             @endif
         </x-slot:actions>
     </x-page-header>

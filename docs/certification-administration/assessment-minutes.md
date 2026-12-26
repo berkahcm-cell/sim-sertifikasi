@@ -11,12 +11,13 @@ Route `admin.assessment-admin.minutes.*` di bawah `/admin/administrasi-asesmen/b
 | Pratinjau | `GET /{minute}/pratinjau` | salah satu dari 4 izin |
 | Cetak HTML | `GET /{minute}/cetak` | `assessment-admin.minutes.print` |
 | PDF | `GET /{minute}/pdf` | `assessment-admin.minutes.print` |
+| DOCX | `GET /{minute}/docx` | `assessment-admin.minutes.print` |
 | Review | `POST /{minute}/review` | `assessment-admin.minutes.review` |
 | Finalisasi | `POST /{minute}/finalize` | `assessment-admin.minutes.finalize` |
 | Revisi | `POST /{minute}/revisi` | `assessment-admin.minutes.finalize` |
 | Arsip | `POST /{minute}/arsip` | `assessment-admin.minutes.finalize` |
 
-Admin TUK hanya memiliki `create` dan `print`; review/finalisasi/revisi/arsip mengembalikan **403**. Asesor tidak memiliki izin modul berita acara sama sekali (403).
+Admin TUK hanya memiliki `create` dan `print`; review/finalisasi/revisi/arsip mengembalikan **403**. Asesor tidak memiliki izin modul berita acara sama sekali (403). Cetak HTML, PDF, dan DOCX memakai izin `print`; DOCX mengikuti aturan draf (tetap draf, tidak memfinalisasi).
 
 ## Alur Status
 
@@ -60,4 +61,4 @@ draft -> reviewed -> final -> archived (arsip)
 
 ## Tampilan
 
-Halaman detail menampilkan identitas, status, versi, hash konten, snapshot kehadiran peserta, snapshot asesor, catatan pelaksanaan, rantai revisi, riwayat dokumen registry, dan riwayat cetak. Aksi yang tampil mengikuti izin pengguna. Pratinjau, cetak, dan PDF memuat label `DOKUMEN INTERNAL LSP KOMSINDO`, status `DRAFT`/`FINAL`, nomor, versi, dan template aktif bila ada.
+Halaman detail menampilkan identitas, status, versi, hash konten, snapshot kehadiran peserta, snapshot asesor, catatan pelaksanaan, rantai revisi, riwayat dokumen registry, dan riwayat cetak. Aksi yang tampil mengikuti izin pengguna. Pratinjau, cetak, PDF, dan DOCX memuat label `DOKUMEN INTERNAL LSP KOMSINDO`, status `DRAFT`/`FINAL`, nomor, versi, dan template aktif bila ada.

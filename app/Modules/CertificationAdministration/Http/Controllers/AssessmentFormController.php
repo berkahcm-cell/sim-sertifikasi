@@ -81,6 +81,18 @@ final class AssessmentFormController extends Controller
         return $print->pdf($data, $data['filename']);
     }
 
+    public function docx(Request $request, AssessmentAdminScopeService $scope, AssessmentFormService $forms, PrintDocumentService $print, int $item): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $model = $this->scopedItem($user, $scope, $item);
+        $document = $forms->ensureDocument($user, $model);
+        $document = $forms->recordPrint($document, $user, $request, 'docx');
+        $data = $forms->presentData($model, $document);
+
+        return $print->docx($data, $data['filename']);
+    }
+
     private function scopedItem(User $user, AssessmentAdminScopeService $scope, int $itemId): AssessmentExecutionInstrument
     {
         $item = AssessmentExecutionInstrument::query()

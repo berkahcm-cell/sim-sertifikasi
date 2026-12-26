@@ -75,4 +75,17 @@ final class RecommendationController extends Controller
 
         return $print->pdf($data, $data['filename']);
     }
+
+    public function docx(Request $request, AssessmentAdminScopeService $scope, RecommendationDocumentService $recommendations, PrintDocumentService $print, int $result): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $model = $scope->result($user, $result);
+        $recommendations->assertSubmitted($model);
+        $document = $recommendations->ensureDocument($user, $model);
+        $document = $recommendations->recordPrint($document, $user, $request, 'docx');
+        $data = $recommendations->presentData($model, $document);
+
+        return $print->docx($data, $data['filename']);
+    }
 }

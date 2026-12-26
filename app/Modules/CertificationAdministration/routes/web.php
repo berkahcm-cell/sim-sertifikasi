@@ -61,6 +61,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('schedule')
                 ->middleware('permission:assessment-admin.attendance.applicant.print')
                 ->name('pdf');
+            Route::get('/{schedule}/docx', [AttendanceController::class, 'applicantDocx'])
+                ->whereNumber('schedule')
+                ->middleware('permission:assessment-admin.attendance.applicant.print')
+                ->name('docx');
         });
 
         // Daftar hadir asesor.
@@ -80,6 +84,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('schedule')
                 ->middleware('permission:assessment-admin.attendance.assessor.print')
                 ->name('pdf');
+            Route::get('/{schedule}/docx', [AttendanceController::class, 'assessorDocx'])
+                ->whereNumber('schedule')
+                ->middleware('permission:assessment-admin.attendance.assessor.print')
+                ->name('docx');
         });
 
         // Surat tugas asesor.
@@ -99,6 +107,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('assignment')
                 ->middleware('permission:assessment-admin.assignment-letter.print')
                 ->name('pdf');
+            Route::get('/{assignment}/docx', [AssignmentLetterController::class, 'docx'])
+                ->whereNumber('assignment')
+                ->middleware('permission:assessment-admin.assignment-letter.print')
+                ->name('docx');
         });
 
         // Dokumen persiapan asesmen.
@@ -118,6 +130,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('schedule')
                 ->middleware('permission:assessment-admin.preparation-documents.print')
                 ->name('pdf');
+            Route::get('/{schedule}/docx', [PreparationDocumentController::class, 'docx'])
+                ->whereNumber('schedule')
+                ->middleware('permission:assessment-admin.preparation-documents.print')
+                ->name('docx');
         });
 
         // Formulir pelaksanaan asesmen (11 jenis dari snapshot instrumen).
@@ -137,6 +153,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('item')
                 ->middleware('permission:assessment-admin.forms.print')
                 ->name('pdf');
+            Route::get('/{item}/docx', [AssessmentFormController::class, 'docx'])
+                ->whereNumber('item')
+                ->middleware('permission:assessment-admin.forms.print')
+                ->name('docx');
         });
 
         // Berita acara asesmen.
@@ -158,6 +178,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('minute')
                 ->middleware('permission:assessment-admin.minutes.print')
                 ->name('pdf');
+            Route::get('/{minute}/docx', [MinuteController::class, 'docx'])
+                ->whereNumber('minute')
+                ->middleware('permission:assessment-admin.minutes.print')
+                ->name('docx');
             Route::post('/{minute}/review', [MinuteController::class, 'review'])
                 ->whereNumber('minute')
                 ->middleware('permission:assessment-admin.minutes.review')
@@ -190,6 +214,9 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
             Route::get('/rekap/pdf', [ResultController::class, 'recapPdf'])
                 ->middleware('permission:assessment-admin.results.print')
                 ->name('recap-pdf');
+            Route::get('/rekap/docx', [ResultController::class, 'recapDocx'])
+                ->middleware('permission:assessment-admin.results.print')
+                ->name('recap-docx');
             Route::get('/{result}', [ResultController::class, 'show'])
                 ->whereNumber('result')
                 ->middleware('permission:assessment-admin.results.view')
@@ -202,6 +229,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('result')
                 ->middleware('permission:assessment-admin.results.print')
                 ->name('pdf');
+            Route::get('/{result}/docx', [ResultController::class, 'docx'])
+                ->whereNumber('result')
+                ->middleware('permission:assessment-admin.results.print')
+                ->name('docx');
         });
 
         // Rekomendasi asesor (hanya hasil terajukan resmi).
@@ -221,6 +252,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('result')
                 ->middleware('permission:assessment-admin.recommendations.print')
                 ->name('pdf');
+            Route::get('/{result}/docx', [RecommendationController::class, 'docx'])
+                ->whereNumber('result')
+                ->middleware('permission:assessment-admin.recommendations.print')
+                ->name('docx');
         });
 
         // Keputusan sertifikasi (hanya final dan diratifikasi).
@@ -240,6 +275,10 @@ Route::middleware(['auth', 'role:superadmin|admin_lsp|admin_tuk|asesor'])
                 ->whereNumber('decision')
                 ->middleware('permission:assessment-admin.decisions.print')
                 ->name('pdf');
+            Route::get('/{decision}/docx', [DecisionController::class, 'docx'])
+                ->whereNumber('decision')
+                ->middleware('permission:assessment-admin.decisions.print')
+                ->name('docx');
         });
 
         // Template dan konfigurasi penomoran dokumen.

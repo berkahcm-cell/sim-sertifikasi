@@ -53,6 +53,16 @@ final class AttendanceController extends Controller
         return $this->pdfResponse($request, $scope, $attendance, $print, $schedule, true);
     }
 
+    public function applicantDocx(Request $request, AssessmentAdminScopeService $scope, AttendanceService $attendance, PrintDocumentService $print, int $schedule): Response
+    {
+        return $this->docxResponse($request, $scope, $attendance, $print, $schedule, false);
+    }
+
+    public function assessorDocx(Request $request, AssessmentAdminScopeService $scope, AttendanceService $attendance, PrintDocumentService $print, int $schedule): Response
+    {
+        return $this->docxResponse($request, $scope, $attendance, $print, $schedule, true);
+    }
+
     private function indexView(Request $request, AssessmentAdminScopeService $scope, bool $assessor): View
     {
         /** @var User $user */
@@ -112,5 +122,17 @@ final class AttendanceController extends Controller
         $data = $attendance->presentData($user, $schedule, $document, $assessor);
 
         return $print->pdf($data, $data['filename']);
+    }
+
+    private function docxResponse(Request $request, AssessmentAdminScopeService $scope, AttendanceService $attendance, PrintDocumentService $print, int $scheduleId, bool $assessor): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $schedule = $scope->schedule($user, $scheduleId);
+        $document = $attendance->ensureDocument($user, $schedule, $assessor);
+        $document = $attendance->recordPrint($document, $user, $request, 'docx');
+        $data = $attendance->presentData($user, $schedule, $document, $assessor);
+
+        return $print->docx($data, $data['filename']);
     }
 }

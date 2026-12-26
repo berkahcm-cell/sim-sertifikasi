@@ -19,7 +19,10 @@ use Illuminate\View\View;
  */
 final class PrintDocumentService
 {
-    public function __construct(private readonly TemplateService $templates) {}
+    public function __construct(
+        private readonly TemplateService $templates,
+        private readonly DocxDocumentService $docx,
+    ) {}
 
     /** @param array<string, mixed> $data */
     public function view(array $data): View
@@ -45,10 +48,20 @@ final class PrintDocumentService
         $dompdf->setPaper('A4', $orientation);
         $dompdf->render();
 
-        $safeName = preg_replace('/[^A-Za-z0-9._-]+/', '-', $filename) ?: 'dokumen-internal.pdf';
-        if (! str_ends_with($safeName, '.pdf')) {
-            $safeName .= '.pdf';
-        }
+        // Nomor halaman dijamin digambar pada setiap halaman PDF oleh canvas Dompdf.
+        $canvas = $dompdf->getCanvas();
+        $width = $canvas->get_width();
+        $height = $canvas->get_height();
+        $canvas->page_text(
+            max(36.0, $width - 150.0),
+            $height - 26.0,
+            'Halaman {PAGE_NUM} dari {PAGE_COUNT}',
+            'DejaVu Sans',
+            8.0,
+            [0.29, 0.33, 0.38],
+        );
+
+        $safeName = $this->safeFilename($filename, 'pdf');
 
         return response($dompdf->output(), 200, [
             'Content-Type' => 'application/pdf',
@@ -56,6 +69,33 @@ final class PrintDocumentService
             'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
             'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    /**
+     * Dokumen DOCX internal untuk diunduh; format privat dan tercatat di registry.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function docx(array $data, string $filename = 'dokumen-internal.docx'): Response
+    {
+        $prepared = $this->prepare($data);
+        $binary = $this->docx->build($prepared);
+        $safeName = $this->safeFilename($filename, 'docx');
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'Content-Disposition' => 'attachment; filename="'.$safeName.'"',
+            'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function safeFilename(string $filename, string $extension): string
+    {
+        $name = preg_replace('/\.(pdf|docx)$/i', '', trim($filename)) ?: 'dokumen-internal';
+        $safeName = preg_replace('/[^A-Za-z0-9._-]+/', '-', $name) ?: 'dokumen-internal';
+
+        return $safeName.'.'.$extension;
     }
 
     /**

@@ -70,4 +70,16 @@ final class PreparationDocumentController extends Controller
 
         return $print->pdf($data, $data['filename']);
     }
+
+    public function docx(Request $request, AssessmentAdminScopeService $scope, PreparationDocumentService $preparation, PrintDocumentService $print, int $schedule): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $model = $scope->schedule($user, $schedule);
+        $document = $preparation->ensureDocument($user, $model);
+        $document = $preparation->recordPrint($document, $user, $request, 'docx');
+        $data = $preparation->presentData($model, $document);
+
+        return $print->docx($data, $data['filename']);
+    }
 }

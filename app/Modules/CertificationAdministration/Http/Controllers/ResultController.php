@@ -85,6 +85,18 @@ final class ResultController extends Controller
         return $print->pdf($data, $data['filename']);
     }
 
+    public function docx(Request $request, AssessmentAdminScopeService $scope, ResultDocumentService $results, PrintDocumentService $print, int $result): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $model = $scope->result($user, $result);
+        $document = $results->ensureDocument($user, $model);
+        $document = $results->recordPrint($document, $user, $request, 'docx');
+        $data = $results->presentData($model, $document);
+
+        return $print->docx($data, $data['filename']);
+    }
+
     public function recap(Request $request, AssessmentAdminScopeService $scope, ResultDocumentService $results): View
     {
         /** @var User $user */
@@ -125,6 +137,19 @@ final class ResultController extends Controller
         $data = $results->recapPresentData($document, $rows);
 
         return $print->pdf($data, $data['filename']);
+    }
+
+    public function recapDocx(Request $request, AssessmentAdminScopeService $scope, ResultDocumentService $results, PrintDocumentService $print): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $filters = $this->recapFilters($request, $scope, $user);
+        $document = $results->ensureRecapDocument($user, $filters);
+        $document = $results->recordPrint($document, $user, $request, 'docx');
+        $rows = $results->recapRows($user, $filters);
+        $data = $results->recapPresentData($document, $rows);
+
+        return $print->docx($data, $data['filename']);
     }
 
     /**

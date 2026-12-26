@@ -81,4 +81,16 @@ final class AssignmentLetterController extends Controller
 
         return $print->pdf($data, $data['filename']);
     }
+
+    public function docx(Request $request, AssessmentAdminScopeService $scope, AssignmentLetterService $letters, PrintDocumentService $print, int $assignment): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $model = $scope->assignment($user, $assignment);
+        $document = $letters->ensureDocument($user, $model);
+        $document = $letters->recordPrint($document, $user, $request, 'docx');
+        $data = $letters->presentData($model, $document);
+
+        return $print->docx($data, $data['filename']);
+    }
 }

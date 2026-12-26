@@ -111,6 +111,113 @@ abstract class AssessmentAdminTestCase extends ReportsTestCase
         $this->assertStringStartsWith('%PDF', (string) $response->getContent());
     }
 
+    /**
+     * Memvalidasi respons DOCX privat, struktur OOXML minimal, dan teks yang diharapkan.
+     *
+     * @param  list<string>  $expectedTexts
+     * @return array{entries: list<string>, document: string, footer: string, rels: string}
+     */
+    protected function assertDocx(TestResponse $response, string $filename, array $expectedTexts = []): array
+    {
+        $response->assertOk();
+        $response->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        $response->assertHeader('Content-Disposition', 'attachment; filename="'.$filename.'"');
+        $response->assertHeader('Cache-Control', 'must-revalidate, no-cache, no-store, private');
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+
+        $content = (string) $response->getContent();
+        $this->assertStringStartsWith('PK', $content, 'DOCX harus berupa arsip ZIP.');
+
+        $tmp = tempnam(sys_get_temp_dir(), 'simdocx_test_');
+        $this->assertNotFalse($tmp);
+        file_put_contents($tmp, $content);
+
+        try {
+            $zip = new \ZipArchive;
+            $this->assertSame(true, $zip->open($tmp, \ZipArchive::RDONLY), 'Arsip DOCX harus dapat dibuka.');
+
+            $entries = [];
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $name = (string) $zip->getNameIndex($i);
+                $entries[] = $name;
+                if (str_ends_with($name, '.xml') || str_ends_with($name, '.rels')) {
+                    $xml = (string) $zip->getFromIndex($i);
+                    $this->assertNotSame('', $xml, "Entri {$name} tidak boleh kosong.");
+                    $dom = new \DOMDocument;
+                    $previous = libxml_use_internal_errors(true);
+                    $loaded = $dom->loadXML($xml);
+                    libxml_clear_errors();
+                    libxml_use_internal_errors($previous);
+                    $this->assertTrue($loaded, "Entri {$name} harus XML valid.");
+                }
+            }
+
+            foreach ([
+                '[Content_Types].xml',
+                '_rels/.rels',
+                'word/document.xml',
+                'word/_rels/document.xml.rels',
+                'word/styles.xml',
+                'word/footer1.xml',
+                'docProps/core.xml',
+                'docProps/app.xml',
+            ] as $entry) {
+                $this->assertContains($entry, $entries, "Entri wajib {$entry} tidak ditemukan.");
+            }
+
+            $document = (string) $zip->getFromName('word/document.xml');
+            $footer = (string) $zip->getFromName('word/footer1.xml');
+            $rels = (string) $zip->getFromName('word/_rels/document.xml.rels');
+            $zip->close();
+        } finally {
+            if (is_file($tmp)) {
+                @unlink($tmp);
+            }
+        }
+
+        $decodedDocument = html_entity_decode($document, ENT_QUOTES | ENT_XML1, 'UTF-8');
+        foreach ($expectedTexts as $text) {
+            $this->assertStringContainsString($text, $decodedDocument, "Teks '{$text}' tidak ditemukan pada DOCX.");
+        }
+
+        $this->assertStringContainsString('DOKUMEN INTERNAL LSP KOMSINDO', html_entity_decode($footer, ENT_QUOTES | ENT_XML1, 'UTF-8'));
+        $this->assertStringContainsString('PAGE', $footer);
+        $this->assertStringContainsString('NUMPAGES', $footer);
+        $this->assertStringContainsString('footer1.xml', $rels);
+        $this->assertStringContainsString('styles.xml', $rels);
+
+        return ['entries' => $entries, 'document' => $document, 'footer' => $footer, 'rels' => $rels];
+    }
+
+    /**
+     * Memastikan setiap halaman PDF memuat teks nomor halaman.
+     */
+    protected function assertPdfHasGuaranteedPageNumbers(TestResponse $response): void
+    {
+        $this->assertPdf($response, (string) preg_match('/filename="([^"]+)"/', (string) $response->headers->get('Content-Disposition'), $matches) ? $matches[1] : 'dokumen.pdf');
+
+        $content = (string) $response->getContent();
+        $pageCount = preg_match_all('/\/Type\s*\/Page(?![s\w])/', $content);
+        $this->assertGreaterThanOrEqual(1, $pageCount, 'Jumlah halaman PDF tidak terdeteksi.');
+
+        preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $content, $streams);
+        $decoded = '';
+        foreach ($streams[1] as $stream) {
+            $inflated = @gzuncompress($stream);
+            $decoded .= $inflated !== false ? $inflated : $stream;
+        }
+
+        // Teks PDF Dompdf memakai font Identity-H dengan byte nol antar karakter ASCII.
+        $pageText = str_replace("\0", '', $decoded);
+        for ($page = 1; $page <= $pageCount; $page++) {
+            $this->assertMatchesRegularExpression(
+                '/Halaman\s+'.$page.'\s+dari\s+'.$pageCount.'/',
+                $pageText,
+                "Nomor halaman {$page} dari {$pageCount} tidak ditemukan pada PDF.",
+            );
+        }
+    }
+
     private function buildDocumentContentFixtures(): void
     {
         if ($this->contentFixturesBuilt) {

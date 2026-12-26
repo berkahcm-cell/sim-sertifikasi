@@ -88,7 +88,7 @@ class AssessmentAdministrationRbacTest extends AssessmentAdminTestCase
                 $adminRoutes[] = $name;
             }
         }
-        $this->assertCount(62, $adminRoutes);
+        $this->assertCount(72, $adminRoutes);
 
         $this->actingAs($this->superadmin)
             ->get(route('admin.assessment-admin.dashboard'))
@@ -181,43 +181,53 @@ class AssessmentAdministrationRbacTest extends AssessmentAdminTestCase
             ['attendance.applicant.show', ['schedule' => $params['schedule']]],
             ['attendance.applicant.print', ['schedule' => $params['schedule']]],
             ['attendance.applicant.pdf', ['schedule' => $params['schedule']]],
+            ['attendance.applicant.docx', ['schedule' => $params['schedule']]],
             ['attendance.assessor.index', []],
             ['attendance.assessor.show', ['schedule' => $params['schedule']]],
             ['attendance.assessor.print', ['schedule' => $params['schedule']]],
             ['attendance.assessor.pdf', ['schedule' => $params['schedule']]],
+            ['attendance.assessor.docx', ['schedule' => $params['schedule']]],
             ['assignment-letters.index', []],
             ['assignment-letters.show', ['assignment' => $params['assignment']]],
             ['assignment-letters.print', ['assignment' => $params['assignment']]],
             ['assignment-letters.pdf', ['assignment' => $params['assignment']]],
+            ['assignment-letters.docx', ['assignment' => $params['assignment']]],
             ['preparation.index', []],
             ['preparation.show', ['schedule' => $params['schedule']]],
             ['preparation.print', ['schedule' => $params['schedule']]],
             ['preparation.pdf', ['schedule' => $params['schedule']]],
+            ['preparation.docx', ['schedule' => $params['schedule']]],
             ['forms.index', []],
             ['forms.show', ['item' => $params['item']]],
             ['forms.print', ['item' => $params['item']]],
             ['forms.pdf', ['item' => $params['item']]],
+            ['forms.docx', ['item' => $params['item']]],
             ['minutes.index', []],
             ['minutes.create', []],
             ['minutes.show', ['minute' => $params['minute']]],
             ['minutes.preview', ['minute' => $params['minute']]],
             ['minutes.print', ['minute' => $params['minute']]],
             ['minutes.pdf', ['minute' => $params['minute']]],
+            ['minutes.docx', ['minute' => $params['minute']]],
             ['results.index', []],
             ['results.recap', []],
             ['results.recap-print', []],
             ['results.recap-pdf', []],
+            ['results.recap-docx', []],
             ['results.show', ['result' => $params['result']]],
             ['results.print', ['result' => $params['result']]],
             ['results.pdf', ['result' => $params['result']]],
+            ['results.docx', ['result' => $params['result']]],
             ['recommendations.index', []],
             ['recommendations.show', ['result' => $params['result']]],
             ['recommendations.print', ['result' => $params['result']]],
             ['recommendations.pdf', ['result' => $params['result']]],
+            ['recommendations.docx', ['result' => $params['result']]],
             ['decisions.index', []],
             ['decisions.show', ['decision' => $params['decision']]],
             ['decisions.print', ['decision' => $params['decision']]],
             ['decisions.pdf', ['decision' => $params['decision']]],
+            ['decisions.docx', ['decision' => $params['decision']]],
             ['templates.index', []],
             ['templates.create', []],
             ['templates.edit', ['template' => $params['template']]],
@@ -269,10 +279,10 @@ class AssessmentAdministrationRbacTest extends AssessmentAdminTestCase
 
         // Admin TUK: endpoint yang tidak diizinkan 403.
         $adminTukForbiddenGets = [
-            'assignment-letters.index', 'assignment-letters.show', 'assignment-letters.print', 'assignment-letters.pdf',
-            'forms.index', 'forms.show', 'forms.print', 'forms.pdf',
-            'recommendations.index', 'recommendations.show', 'recommendations.print', 'recommendations.pdf',
-            'decisions.index', 'decisions.show', 'decisions.print', 'decisions.pdf',
+            'assignment-letters.index', 'assignment-letters.show', 'assignment-letters.print', 'assignment-letters.pdf', 'assignment-letters.docx',
+            'forms.index', 'forms.show', 'forms.print', 'forms.pdf', 'forms.docx',
+            'recommendations.index', 'recommendations.show', 'recommendations.print', 'recommendations.pdf', 'recommendations.docx',
+            'decisions.index', 'decisions.show', 'decisions.print', 'decisions.pdf', 'decisions.docx',
             'templates.index', 'templates.create', 'templates.edit', 'templates.preview', 'numbering.edit',
         ];
         foreach ($getRoutes as [$name, $query]) {
@@ -306,11 +316,11 @@ class AssessmentAdministrationRbacTest extends AssessmentAdminTestCase
         // Admin TUK dapat mengakses endpoint dalam scope-nya.
         foreach ([
             'dashboard', 'documents.index', 'documents.show', 'documents.recap', 'print-history.index',
-            'attendance.applicant.index', 'attendance.applicant.show', 'attendance.applicant.print',
-            'attendance.assessor.index', 'attendance.assessor.show', 'attendance.assessor.print',
-            'preparation.index', 'preparation.show', 'preparation.print',
-            'minutes.index', 'minutes.create', 'minutes.show', 'minutes.preview', 'minutes.print',
-            'results.index', 'results.recap', 'results.recap-print', 'results.show', 'results.print',
+            'attendance.applicant.index', 'attendance.applicant.show', 'attendance.applicant.print', 'attendance.applicant.docx',
+            'attendance.assessor.index', 'attendance.assessor.show', 'attendance.assessor.print', 'attendance.assessor.docx',
+            'preparation.index', 'preparation.show', 'preparation.print', 'preparation.docx',
+            'minutes.index', 'minutes.create', 'minutes.show', 'minutes.preview', 'minutes.print', 'minutes.docx',
+            'results.index', 'results.recap', 'results.recap-print', 'results.recap-docx', 'results.show', 'results.print', 'results.docx',
         ] as $name) {
             $query = collect($getRoutes)->firstWhere(0, $name)[1] ?? [];
             $response = $this->actingAs($this->adminTuk)->get(route('admin.assessment-admin.'.$name, $query));
@@ -324,8 +334,8 @@ class AssessmentAdministrationRbacTest extends AssessmentAdminTestCase
 
         // Asesor: endpoint terlarang 403.
         $asesorForbiddenGets = [
-            'minutes.index', 'minutes.create', 'minutes.show', 'minutes.preview', 'minutes.print', 'minutes.pdf',
-            'decisions.index', 'decisions.show', 'decisions.print', 'decisions.pdf',
+            'minutes.index', 'minutes.create', 'minutes.show', 'minutes.preview', 'minutes.print', 'minutes.pdf', 'minutes.docx',
+            'decisions.index', 'decisions.show', 'decisions.print', 'decisions.pdf', 'decisions.docx',
             'templates.index', 'templates.create', 'templates.edit', 'templates.preview', 'numbering.edit',
         ];
         foreach ($getRoutes as [$name, $query]) {
@@ -357,13 +367,13 @@ class AssessmentAdministrationRbacTest extends AssessmentAdminTestCase
         // Asesor dapat mengakses endpoint dalam penugasan validnya.
         foreach ([
             'dashboard', 'documents.index', 'documents.show', 'documents.recap', 'print-history.index',
-            'attendance.applicant.index', 'attendance.applicant.show', 'attendance.applicant.print',
-            'attendance.assessor.index', 'attendance.assessor.show', 'attendance.assessor.print',
-            'assignment-letters.index', 'assignment-letters.show', 'assignment-letters.print',
-            'preparation.index', 'preparation.show', 'preparation.print',
-            'forms.index', 'forms.show', 'forms.print',
-            'results.index', 'results.recap', 'results.recap-print', 'results.show', 'results.print',
-            'recommendations.index', 'recommendations.show', 'recommendations.print',
+            'attendance.applicant.index', 'attendance.applicant.show', 'attendance.applicant.print', 'attendance.applicant.docx',
+            'attendance.assessor.index', 'attendance.assessor.show', 'attendance.assessor.print', 'attendance.assessor.docx',
+            'assignment-letters.index', 'assignment-letters.show', 'assignment-letters.print', 'assignment-letters.docx',
+            'preparation.index', 'preparation.show', 'preparation.print', 'preparation.docx',
+            'forms.index', 'forms.show', 'forms.print', 'forms.docx',
+            'results.index', 'results.recap', 'results.recap-print', 'results.recap-docx', 'results.show', 'results.print', 'results.docx',
+            'recommendations.index', 'recommendations.show', 'recommendations.print', 'recommendations.docx',
         ] as $name) {
             $query = collect($getRoutes)->firstWhere(0, $name)[1] ?? [];
             $response = $this->actingAs($this->asesor1User)->get(route('admin.assessment-admin.'.$name, $query));

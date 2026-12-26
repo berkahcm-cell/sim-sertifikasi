@@ -18,6 +18,7 @@
             @if ($canPrint)
                 <a href="{{ route('admin.assessment-admin.minutes.print', $minute->id) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-printer me-1"></i> Cetak</a>
                 <a href="{{ route('admin.assessment-admin.minutes.pdf', $minute->id) }}" class="btn btn-outline-danger btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i> PDF</a>
+<a href="{{ route('admin.assessment-admin.minutes.docx', $minute->id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-word me-1"></i> DOCX</a>
             @endif
         </x-slot:actions>
     </x-page-header>

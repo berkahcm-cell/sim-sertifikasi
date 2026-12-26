@@ -5,11 +5,12 @@ Addendum ini menambahkan modul `App\Modules\CertificationAdministration` untuk a
 ## Prinsip Utama
 
 - **Sumber data nyata**: seluruh dokumen disusun dari tabel PostgreSQL yang sudah ada (jadwal, peserta, kehadiran, penugasan asesor, unit kompetensi, instrumen, hasil, keputusan).
-- **Dokumen internal**: semua halaman cetak, pratinjau, PDF, dan registri diberi label `DOKUMEN INTERNAL LSP KOMSINDO` dan tidak mengklaim format resmi BNSP/LSP.
+- **Dokumen internal**: semua halaman cetak, pratinjau, PDF, DOCX, dan registri diberi label `DOKUMEN INTERNAL LSP KOMSINDO` dan tidak mengklaim format resmi BNSP/LSP.
 - **Registry tunggal**: seluruh dokumen administrasi tercatat pada `assessment_admin_documents` beserta `assessment_admin_document_histories` dan `assessment_admin_print_logs`.
+- **Ekspor privat**: setiap dokumen yang dapat dicetak tersedia dalam HTML cetak, PDF, dan DOCX (OOXML/ZIP native tanpa dependensi Composer baru). PDF dan DOCX dikirim sebagai attachment dengan header `Cache-Control: must-revalidate, no-cache, no-store, private` dan `X-Content-Type-Options: nosniff`. Setiap halaman PDF memuat nomor `Halaman N dari M`.
 - **Imutabilitas final**: dokumen final tidak diubah isinya; perubahan hanya melalui revisi beralasan dengan riwayat.
 - **Scope server-side**: Superadmin/Admin LSP melihat seluruh data; Admin TUK hanya TUK sendiri; Asesor hanya jadwal dengan penugasan valid miliknya. ID lintas scope ditolak 404.
-- **Privat**: PDF dikirim sebagai attachment dengan header `Cache-Control: must-revalidate, no-cache, no-store, private` dan `X-Content-Type-Options: nosniff`.
+- **Privat**: PDF dan DOCX dikirim sebagai attachment dengan header `Cache-Control: must-revalidate, no-cache, no-store, private` dan `X-Content-Type-Options: nosniff`; tidak ada resource jaringan eksternal.
 
 ## Struktur Modul
 
@@ -20,10 +21,10 @@ Addendum ini menambahkan modul `App\Modules\CertificationAdministration` untuk a
 | Support enum | `app/Modules/CertificationAdministration/Support/` |
 | Service domain | `app/Modules/CertificationAdministration/Services/` |
 | Controller (12) | `app/Modules/CertificationAdministration/Http/Controllers/` |
-| Route (62 named route) | `app/Modules/CertificationAdministration/routes/web.php` |
+| Route (72 named route) | `app/Modules/CertificationAdministration/routes/web.php` |
 | Policy (3) | `app/Modules/CertificationAdministration/Policies/` |
 | Tampilan Blade (23 berkas + partial) | `resources/views/certification-administration/` |
-| Pengujian integrasi PostgreSQL (20 skenario) | `tests/Feature/CertificationAdministration/` |
+| Pengujian integrasi PostgreSQL (24 skenario) | `tests/Feature/CertificationAdministration/` |
 
 ## Navigasi
 

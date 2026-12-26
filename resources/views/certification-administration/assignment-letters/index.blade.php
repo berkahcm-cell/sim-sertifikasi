@@ -78,6 +78,7 @@
                                     @if ($canPrint)
                                         <a href="{{ route('admin.assessment-admin.assignment-letters.print', $assignment->id) }}" class="btn btn-outline-secondary btn-sm">Cetak</a>
                                         <a href="{{ route('admin.assessment-admin.assignment-letters.pdf', $assignment->id) }}" class="btn btn-outline-danger btn-sm">PDF</a>
+<a href="{{ route('admin.assessment-admin.assignment-letters.docx', $assignment->id) }}" class="btn btn-outline-primary btn-sm">DOCX</a>
                                     @endif
                                 </div>
                             </td>

@@ -2,7 +2,7 @@
 
 ## Surat Tugas Asesor
 
-Route `admin.assessment-admin.assignment-letters.{index,show,print,pdf}` dengan izin `assessment-admin.assignment-letter.view` dan `...print`.
+Route `admin.assessment-admin.assignment-letters.{index,show,print,pdf,docx}` dengan izin `assessment-admin.assignment-letter.view` dan `...print`.
 
 Aturan:
 
@@ -16,7 +16,7 @@ Aturan:
 
 ## Dokumen Persiapan Asesmen
 
-Route `admin.assessment-admin.preparation.{index,show,print,pdf}` dengan izin `assessment-admin.preparation-documents.view` dan `...print`.
+Route `admin.assessment-admin.preparation.{index,show,print,pdf,docx}` dengan izin `assessment-admin.preparation-documents.view` dan `...print`.
 
 Dokumen persiapan terdiri dari sembilan blok (A-I) yang dihitung dari data nyata:
 
@@ -38,4 +38,4 @@ Karakteristik:
 - Penugasan asesor tidak valid dikecualikan dari blok E.
 - Nomor dokumen default berprefix `PRS/KOM/...` saat dicetak/difinalisasi.
 - Admin TUK hanya melihat jadwal TUK sendiri; filter `tuk_id` lintas TUK ditolak dengan error validasi.
-- Pratinjau menampilkan `DRAFT`; cetak/PDF bersifat privat dan tercatat di registry serta riwayat cetak.
+- Pratinjau menampilkan `DRAFT`; cetak/PDF/DOCX bersifat privat dan tercatat di registry serta riwayat cetak.

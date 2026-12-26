@@ -87,4 +87,17 @@ final class DecisionController extends Controller
 
         return $print->pdf($data, $data['filename']);
     }
+
+    public function docx(Request $request, AssessmentAdminScopeService $scope, DecisionDocumentService $decisions, PrintDocumentService $print, int $decision): Response
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $model = $scope->decision($user, $decision);
+        $decisions->assertPrintable($model);
+        $document = $decisions->ensureDocument($user, $model);
+        $document = $decisions->recordPrint($document, $user, $request, 'docx');
+        $data = $decisions->presentData($model, $document);
+
+        return $print->docx($data, $data['filename']);
+    }
 }

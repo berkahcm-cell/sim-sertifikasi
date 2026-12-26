@@ -82,6 +82,7 @@
                                     @if ($canPrint)
                                         <a href="{{ route($routePrefix.'print', $schedule->id) }}" class="btn btn-outline-secondary btn-sm">Cetak</a>
                                         <a href="{{ route($routePrefix.'pdf', $schedule->id) }}" class="btn btn-outline-danger btn-sm">PDF</a>
+                            <a href="{{ route($routePrefix.'docx', $schedule->id) }}" class="btn btn-outline-primary btn-sm">DOCX</a>
                                     @endif
                                 </div>
                             </td>
