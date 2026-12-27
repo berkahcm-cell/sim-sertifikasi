@@ -28,6 +28,11 @@ class AssessorPolicy
         return $user->can('assessors.create') && $this->isLspAdministrator($user);
     }
 
+    public function import(User $user): bool
+    {
+        return $user->can('assessors.create') && $this->isLspAdministrator($user);
+    }
+
     public function update(User $user, Assessor $assessor): bool
     {
         return $user->can('assessors.update')

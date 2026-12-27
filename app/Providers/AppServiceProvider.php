@@ -138,6 +138,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute($maxAttempts)->by($request->ip());
         });
 
+        RateLimiter::for('asesi-registration', function (Request $request): Limit {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('account-activation', function (Request $request): Limit {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
         $this->registerDashboardCacheInvalidation();
 
         if ($this->app->runningInConsole()) {

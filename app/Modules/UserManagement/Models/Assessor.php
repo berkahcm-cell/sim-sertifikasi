@@ -33,6 +33,7 @@ class Assessor extends ModuleModel
         'registration_number',
         'name',
         'title',
+        'competency_field',
         'email',
         'phone',
         'national_id',
@@ -73,6 +74,11 @@ class Assessor extends ModuleModel
     public function qualifications(): HasMany
     {
         return $this->hasMany(AssessorQualification::class);
+    }
+
+    public function authorizationHistories(): HasMany
+    {
+        return $this->hasMany(AssessorAuthorizationHistory::class)->latest('id');
     }
 
     public function schemes(): BelongsToMany

@@ -3,6 +3,7 @@
 namespace App\Modules\Applicants\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PreviewApplicantImportRequest extends FormRequest
 {
@@ -21,8 +22,9 @@ class PreviewApplicantImportRequest extends FormRequest
                 'required',
                 'file',
                 'max:'.(int) config('sim_serti.applicant_import_max_kb', 5120),
-                'mimes:csv,txt',
             ],
+            'mode' => ['nullable', Rule::in(['add_only', 'update_limited'])],
+            'create_account' => ['nullable', 'boolean'],
         ];
     }
 
@@ -32,7 +34,8 @@ class PreviewApplicantImportRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'file' => 'berkas CSV',
+            'file' => 'berkas impor',
+            'mode' => 'mode impor',
         ];
     }
 }

@@ -374,6 +374,18 @@ return [
 
     'applicant_import_queue_threshold' => (int) env('APPLICANT_IMPORT_QUEUE_THRESHOLD', 100),
 
+    'applicant_import_chunk_size' => (int) env('APPLICANT_IMPORT_CHUNK_SIZE', 100),
+
+    'assessor_import_max_kb' => (int) env('ASSESSOR_IMPORT_MAX_KB', 5120),
+
+    'assessor_import_queue_threshold' => (int) env('ASSESSOR_IMPORT_QUEUE_THRESHOLD', 100),
+
+    'assessor_import_chunk_size' => (int) env('ASSESSOR_IMPORT_CHUNK_SIZE', 100),
+
+    'applicant_registration_verification_hours' => (int) env('APPLICANT_REGISTRATION_VERIFICATION_HOURS', 24),
+
+    'account_invitation_expiry_hours' => (int) env('ACCOUNT_INVITATION_EXPIRY_HOURS', 72),
+
     'applicant_citizenships' => [
         'WNI' => 'Warga Negara Indonesia (WNI)',
         'WNA' => 'Warga Negara Asing (WNA)',

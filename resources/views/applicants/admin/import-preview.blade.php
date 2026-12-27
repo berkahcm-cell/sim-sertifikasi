@@ -8,7 +8,7 @@
             <x-breadcrumb :items="[
                 ['label' => 'Beranda', 'url' => route('home')],
                 ['label' => 'Master Asesi', 'url' => route('applicants.index')],
-                ['label' => 'Impor CSV', 'url' => route('applicants.import.index')],
+                ['label' => 'Impor Data Asesi', 'url' => route('applicants.import.index')],
                 ['label' => 'Pratinjau'],
             ]" />
         </x-slot:breadcrumb>
@@ -32,6 +32,7 @@
             <div class="card sim-card h-100"><div class="card-body">
                 <div class="text-muted small">Baris Valid</div>
                 <div class="fs-3 fw-bold text-success">{{ $summary['valid_rows'] }}</div>
+                <div class="small text-muted">Baru: {{ $summary['create_rows'] ?? 0 }} · Update: {{ $summary['update_rows'] ?? 0 }}</div>
             </div></div>
         </div>
         <div class="col-6 col-lg-3">
@@ -44,7 +45,7 @@
             <div class="card sim-card h-100"><div class="card-body">
                 <div class="text-muted small">Berkas</div>
                 <div class="small fw-semibold text-break">{{ $batch->original_name }}</div>
-                <div class="small text-muted">Status: {{ $batch->status }}</div>
+                <div class="small text-muted">Status: {{ $batch->status }} · Mode: {{ ($mode ?? $batch->mode) === 'update_limited' ? 'Update terbatas' : 'Tambah baru' }}</div>
             </div></div>
         </div>
     </div>
@@ -59,6 +60,7 @@
                 <thead>
                     <tr>
                         <th>Baris</th>
+                        <th>Aksi</th>
                         <th>Nama</th>
                         <th>NIK</th>
                         <th>Email</th>
@@ -70,6 +72,13 @@
                     @forelse ($rows as $row)
                         <tr class="{{ $row['errors'] !== [] ? 'table-danger' : '' }}">
                             <td>{{ $row['line'] }}</td>
+                            <td class="small">
+                                @if (($row['action'] ?? 'create') === 'update')
+                                    <span class="badge text-bg-info">Perbarui terbatas</span>
+                                @else
+                                    <span class="badge text-bg-light">Baru</span>
+                                @endif
+                            </td>
                             <td>{{ $row['data']['name'] ?: '-' }}</td>
                             <td class="font-monospace small">{{ \App\Modules\Applicants\Support\ApplicantDataMapper::maskNik($row['data']['nik']) ?? '-' }}</td>
                             <td class="small">{{ $row['data']['email'] ?: '-' }}</td>
@@ -87,14 +96,14 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada baris data pada berkas.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Tidak ada baris data pada berkas.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
         <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="small text-muted">
-                Hanya baris valid yang akan dibuat. Data yang sudah ada tidak akan ditimpa.
+                Hanya baris valid yang akan dibuat/diperbarui. Mode tambah baru tidak akan menimpa data yang sudah ada.
             </div>
             <form method="POST" action="{{ route('applicants.import.confirm') }}"
                   onsubmit="return confirm('Konfirmasi impor {{ $summary['valid_rows'] }} baris valid?');">

@@ -1,9 +1,11 @@
 <?php
 
 use App\Modules\UserManagement\Http\Controllers\AssessorController;
+use App\Modules\UserManagement\Http\Controllers\AssessorImportController;
 use App\Modules\UserManagement\Http\Controllers\AssessorDocumentController;
 use App\Modules\UserManagement\Http\Controllers\AssessorQualificationController;
 use App\Modules\UserManagement\Http\Controllers\AssessorSchemeController;
+use App\Modules\UserManagement\Http\Controllers\Auth\AccountActivationController;
 use App\Modules\UserManagement\Http\Controllers\Auth\ForgotPasswordController;
 use App\Modules\UserManagement\Http\Controllers\Auth\LoginController;
 use App\Modules\UserManagement\Http\Controllers\Auth\ResetPasswordController;
@@ -37,6 +39,13 @@ Route::middleware('guest')->group(function (): void {
         ->name('password.reset');
     Route::post('/reset-password', [ResetPasswordController::class, 'store'])
         ->name('password.store');
+
+    Route::get('/account/activation/{token}', [AccountActivationController::class, 'show'])
+        ->middleware('throttle:account-activation')
+        ->name('account.activation.show');
+    Route::post('/account/activation/{token}', [AccountActivationController::class, 'store'])
+        ->middleware('throttle:account-activation')
+        ->name('account.activation.store');
 });
 
 Route::middleware('auth')->group(function (): void {
@@ -105,6 +114,24 @@ Route::middleware(['auth', 'permission:permissions.view'])->group(function (): v
 | memperluas akses lintas mitra/TUK.
 |
 */
+
+/*
+|--------------------------------------------------------------------------
+| Import asesor (Sprint 21A)
+|--------------------------------------------------------------------------
+|
+| Didaftarkan sebelum route /assessors/{assessor} agar /assessors/import
+| tidak tertangkap sebagai parameter ID asesor.
+|
+*/
+Route::middleware(['auth', 'permission:assessors.create'])->prefix('assessors/import')->name('assessors.import.')->group(function (): void {
+    Route::get('/', [AssessorImportController::class, 'index'])->name('index');
+    Route::get('/template', [AssessorImportController::class, 'template'])->name('template');
+    Route::post('/preview', [AssessorImportController::class, 'preview'])->name('preview');
+    Route::post('/mapping', [AssessorImportController::class, 'applyMapping'])->name('mapping');
+    Route::post('/confirm', [AssessorImportController::class, 'confirm'])->name('confirm');
+    Route::get('/{token}/laporan', [AssessorImportController::class, 'report'])->name('report');
+});
 
 Route::middleware(['auth', 'permission:assessors.create'])->group(function (): void {
     Route::get('/assessors/create', [AssessorController::class, 'create'])->name('assessors.create');

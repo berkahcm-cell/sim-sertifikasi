@@ -11,6 +11,11 @@
             ]" />
         </x-slot:breadcrumb>
         <x-slot:actions>
+            @can('import', \App\Modules\UserManagement\Models\Assessor::class)
+                <a href="{{ route('assessors.import.index') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-upload me-1"></i> Import Asesor
+                </a>
+            @endcan
             @can('create', \App\Modules\UserManagement\Models\Assessor::class)
                 <a href="{{ route('assessors.create') }}" class="btn btn-primary">
                     <i class="bi bi-person-plus me-1"></i> Tambah Asesor

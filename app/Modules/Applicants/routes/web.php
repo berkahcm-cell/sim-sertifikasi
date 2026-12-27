@@ -6,7 +6,35 @@ use App\Modules\Applicants\Http\Controllers\Admin\ApplicantExportController;
 use App\Modules\Applicants\Http\Controllers\Admin\ApplicantIdentityChangeController;
 use App\Modules\Applicants\Http\Controllers\Admin\ApplicantImportController;
 use App\Modules\Applicants\Http\Controllers\Portal\ApplicantPortalController;
+use App\Modules\Applicants\Http\Controllers\Public\ApplicantRegistrationController;
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Pendaftaran akun Asesi publik (Sprint 21A)
+|--------------------------------------------------------------------------
+|
+| Hanya membuat akun dengan role `asesi` setelah verifikasi email. Route
+| publik dilindungi rate limiter, honeypot, dan validasi backend.
+|
+*/
+Route::prefix('register/asesi')->name('register.asesi')->group(function (): void {
+    Route::middleware('guest')->group(function (): void {
+        Route::get('/', [ApplicantRegistrationController::class, 'show'])->name('.form');
+        Route::post('/', [ApplicantRegistrationController::class, 'store'])
+            ->middleware('throttle:asesi-registration')
+            ->name('.store');
+    });
+
+    Route::get('/verifikasi/{registration}', [ApplicantRegistrationController::class, 'showVerify'])
+        ->middleware('signed')
+        ->name('.verify');
+    Route::post('/verifikasi/{registration}', [ApplicantRegistrationController::class, 'verify'])
+        ->middleware('signed')
+        ->name('.verify.confirm');
+    Route::get('/status/{registration?}', [ApplicantRegistrationController::class, 'status'])
+        ->name('.status');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -38,7 +66,9 @@ Route::prefix('admin/asesi')->name('applicants.')->middleware('auth')->group(fun
         Route::get('/impor', [ApplicantImportController::class, 'index'])->name('import.index');
         Route::get('/impor/template', [ApplicantImportController::class, 'template'])->name('import.template');
         Route::post('/impor/pratinjau', [ApplicantImportController::class, 'preview'])->name('import.preview');
+        Route::post('/impor/pemetaan', [ApplicantImportController::class, 'applyMapping'])->name('import.mapping');
         Route::post('/impor/konfirmasi', [ApplicantImportController::class, 'confirm'])->name('import.confirm');
+        Route::get('/impor/{token}/laporan', [ApplicantImportController::class, 'report'])->name('import.report');
     });
 
     Route::middleware('permission:applicants.create')->group(function (): void {

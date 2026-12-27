@@ -85,8 +85,15 @@ class ApplicantPolicy
 
     public function import(User $user): bool
     {
+        // Admin Mitra hanya boleh mengimpor bila secara eksplisit diberi
+        // permission applicants.import; service membatasi ke mode update
+        // terbatas pada asesi dalam DataScope mitranya.
         return $user->can('applicants.import')
-            && $user->hasAnyRole([UserRole::Superadmin->value, UserRole::AdminLsp->value]);
+            && $user->hasAnyRole([
+                UserRole::Superadmin->value,
+                UserRole::AdminLsp->value,
+                UserRole::AdminMitra->value,
+            ]);
     }
 
     public function viewHistory(User $user, Applicant $applicant): bool

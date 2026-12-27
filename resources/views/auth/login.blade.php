@@ -112,7 +112,9 @@
 
                         <div class="sim-login-note p-3 mt-4 small text-muted">
                             <i class="bi bi-info-circle me-1"></i>
-                            Tidak memiliki akun? Hubungi administrator LSP Komsindo untuk mendapatkan akses.
+                            Belum memiliki akun Asesi?
+                            <a href="{{ route('register.asesi.form') }}" class="fw-semibold text-decoration-none">Daftar akun Asesi di sini</a>.
+                            Untuk role lain, hubungi administrator LSP Komsindo.
                         </div>
                     </div>
                 </div>
