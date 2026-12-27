@@ -68,7 +68,9 @@ RUN apk add --no-cache --virtual .build-deps \
         libpq \
         libzip \
         oniguruma \
-        su-exec
+        postgresql16-client \
+        su-exec \
+        tzdata
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -85,6 +87,7 @@ RUN chmod +x /usr/local/bin/docker-entrypoint \
         bootstrap/cache \
         storage/app/private \
         storage/app/public \
+        storage/app/backups \
         storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/views \

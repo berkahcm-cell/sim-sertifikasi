@@ -99,6 +99,7 @@ class RolePermissionMatrix
                 'reports.view', 'reports.export',
                 ...self::reportPermissions(true),
                 ...self::assessmentAdminPermissions(UserRole::AdminLsp->value),
+                'backup.view', 'backup.create', 'backup.download', 'backup.view_history',
                 'audit_logs.view',
             ],
             UserRole::Direktur->value => [
@@ -135,6 +136,7 @@ class RolePermissionMatrix
                 'notifications.view', 'notifications.preferences',
                 'reports.view', 'reports.export',
                 ...self::reportPermissions(true),
+                'backup.view', 'backup.view_history',
             ],
             UserRole::AdminMitra->value => [
                 'dashboard.view',

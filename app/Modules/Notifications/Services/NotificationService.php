@@ -536,6 +536,8 @@ class NotificationService
             str_starts_with($type, 'assessor_assignment.'),
             str_starts_with($type, 'assessment_result.'),
             str_starts_with($type, 'assessment_execution.') => 'assessment',
+            str_starts_with($type, 'backup.'),
+            str_starts_with($type, 'restore.') => 'backup',
             default => 'general',
         };
     }

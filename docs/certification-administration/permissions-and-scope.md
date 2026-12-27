@@ -1,6 +1,6 @@
 # Permission dan Scope Administrasi Asesmen
 
-Katalog permission total setelah addendum: **252** permission. Addendum menambahkan **23 permission** `assessment-admin.*` dan menyesuaikannya pada `App\Support\Rbac\PermissionCatalog`, `RolePermissionMatrix`, `MenuBuilder`, serta policy modul.
+Katalog permission total setelah addendum: **252** permission (snapshot saat addendum selesai). **Catatan pembaruan Sprint 23A:** katalog permission terkini telah bertambah 10 permission `backup.*` sehingga total menjadi **262** permission; angka total role terkini: Superadmin 262, Admin LSP 225, Direktur 82, Admin Mitra 59, Admin TUK 65, Asesor 71, Asesi 40. Lihat [Matriks Role dan Permission](../security/role-permission-matrix.md) untuk angka terbaru. Addendum menambahkan **23 permission** `assessment-admin.*` dan menyesuaikannya pada `App\Support\Rbac\PermissionCatalog`, `RolePermissionMatrix`, `MenuBuilder`, serta policy modul.
 
 ## Daftar 23 Permission
 
@@ -21,15 +21,17 @@ Katalog permission total setelah addendum: **252** permission. Addendum menambah
 
 ## Matriks Role
 
-| Role | Jumlah total permission | Permission baru addendum | Cakupan data |
+| Role | Jumlah total permission (Sprint 23A) | Permission baru addendum | Cakupan data |
 | --- | ---: | ---: | --- |
-| `superadmin` | 252 | 23 | Seluruh data LSP |
-| `admin_lsp` | 221 | 23 | Seluruh data LSP |
-| `direktur` | 80 | 0 | Tidak akses modul administrasi asesmen |
+| `superadmin` | 262 | 23 | Seluruh data LSP |
+| `admin_lsp` | 225 | 23 | Seluruh data LSP |
+| `direktur` | 82 | 0 | Tidak akses modul administrasi asesmen |
 | `admin_mitra` | 59 | 0 | Tidak akses modul administrasi asesmen |
 | `admin_tuk` | 65 | 12 | Hanya `tuk_id` milik pengguna |
 | `asesor` | 71 | 16 | Hanya jadwal dengan penugasan valid milik sendiri |
 | `asesi` | 40 | 0 | Tidak akses modul administrasi asesmen |
+
+\* Angka total role pada tabel adalah angka terkini setelah Sprint 23A (10 permission `backup.*`); jumlah permission baru addendum Administrasi Asesmen tetap 23.
 
 ### Permission Admin TUK (12)
 

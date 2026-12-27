@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.0.0-sprint21'),
+    'version' => env('APP_VERSION', '1.0.0-sprint23a'),
 
     'organization' => env('APP_ORGANIZATION', 'LSP Komsindo'),
 
@@ -530,6 +530,63 @@ return [
             'recommendation' => ['prefix' => 'REK', 'format' => '{prefix}/{org}/{year}/{sequence}'],
             'decisions' => ['prefix' => 'KEP', 'format' => '{prefix}/{org}/{year}/{sequence}'],
         ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Backup & Restore (Sprint 23A)
+    |--------------------------------------------------------------------------
+    |
+    | Modul backup menyimpan arsip privat di storage/app/backups (di luar
+    | public). Kunci enkripsi hanya dibaca dari environment/secret manager dan
+    | tidak pernah ditampilkan, dicatat, atau disimpan bersama arsip. Password
+    | PostgreSQL dibaca dari konfigurasi koneksi dan diteruskan ke proses anak
+    | melalui environment PGPASSWORD, bukan argumen command line.
+    |
+    */
+
+    'backup' => [
+        'timezone' => 'Asia/Jakarta',
+        'default_disk' => env('BACKUP_DISK', 'backups'),
+        'disks' => [
+            'backups' => 'Local Backup Storage (privat)',
+            'backup_external' => 'External Storage (S3-compatible)',
+            'backup_object' => 'Object Storage (S3-compatible)',
+        ],
+        'encryption_key' => env('BACKUP_ENCRYPTION_KEY'),
+        'encryption_cipher' => 'aes-256-gcm',
+        'encryption_chunk_bytes' => (int) env('BACKUP_ENCRYPTION_CHUNK_BYTES', 1048576),
+        'pg_bin' => env('BACKUP_PG_BIN'),
+        'pg_timeout' => (int) env('BACKUP_PG_TIMEOUT', 3600),
+        'source_roots' => [
+            'storage/app/private',
+            'storage/app/public',
+        ],
+        'excluded_directories' => [
+            'storage/app/backups',
+            'storage/framework',
+            'storage/logs',
+            'storage/app/private/backups',
+        ],
+        'retention' => [
+            'daily_days' => (int) env('BACKUP_RETENTION_DAILY_DAYS', 7),
+            'weekly_days' => (int) env('BACKUP_RETENTION_WEEKLY_DAYS', 28),
+            'monthly_days' => (int) env('BACKUP_RETENTION_MONTHLY_DAYS', 365),
+            'manual_days' => (int) env('BACKUP_RETENTION_MANUAL_DAYS', 0),
+        ],
+        'capacity_warning_percent' => (int) env('BACKUP_CAPACITY_WARNING_PERCENT', 85),
+        'min_free_bytes' => (int) env('BACKUP_MIN_FREE_BYTES', 52428800),
+        'missed_grace_minutes' => (int) env('BACKUP_MISSED_GRACE_MINUTES', 15),
+        'queue_large_backup_bytes' => (int) env('BACKUP_QUEUE_LARGE_BYTES', 52428800),
+        'restore_auth_ttl_minutes' => (int) env('BACKUP_RESTORE_AUTH_TTL', 10),
+        'restore_reason_min_length' => (int) env('BACKUP_RESTORE_REASON_MIN_LENGTH', 10),
+        'restore_maintenance' => filter_var(env('BACKUP_RESTORE_MAINTENANCE', true), FILTER_VALIDATE_BOOLEAN),
+        'restore_connection' => env('BACKUP_RESTORE_CONNECTION'),
+        'source_connection' => env('BACKUP_SOURCE_CONNECTION'),
+        'restore_async' => filter_var(env('BACKUP_RESTORE_ASYNC', false), FILTER_VALIDATE_BOOLEAN),
+        'safety_backup_enabled' => filter_var(env('BACKUP_SAFETY_BACKUP_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'per_page' => (int) env('BACKUP_PER_PAGE', 20),
+        'recommended_offsite_note' => 'Simpan salinan arsip di lokasi/server terpisah secara berkala untuk perlindungan bencana.',
     ],
 
     'module_namespace' => 'App\\Modules',

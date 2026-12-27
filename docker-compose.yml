@@ -1,5 +1,34 @@
 name: sim-serti-komsindo
 
+x-app-environment: &app-environment
+    APP_ENV: ${APP_ENV:-local}
+    APP_DEBUG: ${APP_DEBUG:-true}
+    APP_URL: ${DOCKER_APP_URL:-http://localhost:8080}
+    APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Jakarta}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: 5432
+    DB_DATABASE: ${DB_DATABASE:-sim_serti_komsindo}
+    DB_USERNAME: ${DB_USERNAME:-sim_serti_user}
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
+    BACKUP_DISK: ${BACKUP_DISK:-backups}
+    BACKUP_ENCRYPTION_KEY: ${BACKUP_ENCRYPTION_KEY:-}
+    BACKUP_RETENTION_DAILY_DAYS: ${BACKUP_RETENTION_DAILY_DAYS:-7}
+    BACKUP_RETENTION_WEEKLY_DAYS: ${BACKUP_RETENTION_WEEKLY_DAYS:-28}
+    BACKUP_RETENTION_MONTHLY_DAYS: ${BACKUP_RETENTION_MONTHLY_DAYS:-365}
+    BACKUP_EXTERNAL_BUCKET: ${BACKUP_EXTERNAL_BUCKET:-}
+    BACKUP_EXTERNAL_ENDPOINT: ${BACKUP_EXTERNAL_ENDPOINT:-}
+    BACKUP_EXTERNAL_KEY: ${BACKUP_EXTERNAL_KEY:-}
+    BACKUP_EXTERNAL_SECRET: ${BACKUP_EXTERNAL_SECRET:-}
+    BACKUP_EXTERNAL_REGION: ${BACKUP_EXTERNAL_REGION:-us-east-1}
+
+x-app-volumes: &app-volumes
+    - ./:/var/www/html
+    - vendor:/var/www/html/vendor
+    - storage:/var/www/html/storage
+    - backup_data:/var/www/html/storage/app/backups
+
 services:
     app:
         build:
@@ -8,20 +37,9 @@ services:
         image: sim-serti-komsindo/app:local
         restart: unless-stopped
         working_dir: /var/www/html
-        volumes:
-            - ./:/var/www/html
-            - vendor:/var/www/html/vendor
-            - storage:/var/www/html/storage
+        volumes: *app-volumes
         environment:
-            APP_ENV: ${APP_ENV:-local}
-            APP_DEBUG: ${APP_DEBUG:-true}
-            APP_URL: ${DOCKER_APP_URL:-http://localhost:8080}
-            DB_CONNECTION: pgsql
-            DB_HOST: postgres
-            DB_PORT: 5432
-            DB_DATABASE: ${DB_DATABASE:-sim_serti_komsindo}
-            DB_USERNAME: ${DB_USERNAME:-sim_serti_user}
-            DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+            <<: *app-environment
             RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
         depends_on:
             postgres:
@@ -37,6 +55,45 @@ services:
         networks:
             - sim-serti
         stop_grace_period: 10s
+
+    # Laravel scheduler: menjalankan backup:run-due setiap menit dan backup:prune
+    # harian 03:30 Asia/Jakarta sesuai routes/console.php.
+    scheduler:
+        image: sim-serti-komsindo/app:local
+        restart: unless-stopped
+        working_dir: /var/www/html
+        volumes: *app-volumes
+        environment:
+            <<: *app-environment
+            RUN_MIGRATIONS: "false"
+        depends_on:
+            app:
+                condition: service_healthy
+            postgres:
+                condition: service_healthy
+        command: ["su-exec", "www-data", "php", "artisan", "schedule:work"]
+        stop_grace_period: 30s
+        networks:
+            - sim-serti
+
+    # Queue worker untuk backup/restore besar dan notifikasi database queue.
+    queue:
+        image: sim-serti-komsindo/app:local
+        restart: unless-stopped
+        working_dir: /var/www/html
+        volumes: *app-volumes
+        environment:
+            <<: *app-environment
+            RUN_MIGRATIONS: "false"
+        depends_on:
+            app:
+                condition: service_healthy
+            postgres:
+                condition: service_healthy
+        command: ["su-exec", "www-data", "php", "artisan", "queue:work", "--sleep=3", "--tries=1", "--timeout=3600"]
+        stop_grace_period: 60s
+        networks:
+            - sim-serti
 
     nginx:
         image: nginx:1.27-alpine
@@ -111,6 +168,7 @@ services:
 volumes:
     pgdata:
     storage:
+    backup_data:
     vendor:
 
 networks:

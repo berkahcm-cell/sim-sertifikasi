@@ -153,6 +153,12 @@ class MenuBuilder
                 ],
             ],
             [
+                'label' => 'PENGATURAN APLIKASI',
+                'items' => [
+                    $this->item('Backup & Restore', 'bi-shield-fill-check', 'admin.backup-restore.dashboard', 'backup.view', 'admin.backup-restore.*'),
+                ],
+            ],
+            [
                 'label' => 'LAPORAN & SISTEM',
                 'items' => [
                     $this->item('Pengaturan', 'bi-gear', null, 'settings.view'),

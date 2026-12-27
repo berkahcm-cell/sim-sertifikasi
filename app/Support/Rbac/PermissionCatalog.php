@@ -427,6 +427,21 @@ class PermissionCatalog
                     'settings.update' => 'Mengubah pengaturan',
                 ],
             ],
+            'backup' => [
+                'label' => 'Backup & Restore',
+                'permissions' => [
+                    'backup.view' => 'Melihat dashboard backup',
+                    'backup.create' => 'Membuat backup manual',
+                    'backup.download' => 'Mengunduh file backup',
+                    'backup.verify' => 'Memverifikasi integritas backup',
+                    'backup.delete' => 'Menghapus backup',
+                    'backup.manage_schedule' => 'Mengelola jadwal backup otomatis',
+                    'backup.manage_retention' => 'Mengelola kebijakan retensi backup',
+                    'backup.restore' => 'Melakukan restore database dan file',
+                    'backup.view_history' => 'Melihat riwayat backup dan restore',
+                    'backup.manage_storage' => 'Mengelola penyimpanan backup',
+                ],
+            ],
             'audit_logs' => [
                 'label' => 'Audit Log',
                 'permissions' => [

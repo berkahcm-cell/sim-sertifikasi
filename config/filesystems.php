@@ -60,6 +60,51 @@ return [
             'report' => false,
         ],
 
+        /*
+        |--------------------------------------------------------------------------
+        | Backup storage disks (Sprint 23A)
+        |--------------------------------------------------------------------------
+        |
+        | Local backup storage is intentionally outside public/. External and
+        | object storage use Laravel's S3-compatible filesystem adapter when
+        | credentials and endpoint are provided via environment variables.
+        |
+        */
+
+        'backups' => [
+            'driver' => 'local',
+            'root' => env('BACKUP_LOCAL_ROOT', storage_path('app/backups')),
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
+        'backup_external' => [
+            'driver' => env('BACKUP_EXTERNAL_DRIVER', 's3'),
+            'key' => env('BACKUP_EXTERNAL_KEY', env('AWS_ACCESS_KEY_ID')),
+            'secret' => env('BACKUP_EXTERNAL_SECRET', env('AWS_SECRET_ACCESS_KEY')),
+            'region' => env('BACKUP_EXTERNAL_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
+            'bucket' => env('BACKUP_EXTERNAL_BUCKET'),
+            'url' => env('BACKUP_EXTERNAL_URL'),
+            'endpoint' => env('BACKUP_EXTERNAL_ENDPOINT', env('AWS_ENDPOINT')),
+            'use_path_style_endpoint' => filter_var(env('BACKUP_EXTERNAL_USE_PATH_STYLE', true), FILTER_VALIDATE_BOOLEAN),
+            'throw' => true,
+            'report' => false,
+        ],
+
+        'backup_object' => [
+            'driver' => env('BACKUP_OBJECT_DRIVER', 's3'),
+            'key' => env('BACKUP_OBJECT_KEY', env('AWS_ACCESS_KEY_ID')),
+            'secret' => env('BACKUP_OBJECT_SECRET', env('AWS_SECRET_ACCESS_KEY')),
+            'region' => env('BACKUP_OBJECT_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
+            'bucket' => env('BACKUP_OBJECT_BUCKET'),
+            'url' => env('BACKUP_OBJECT_URL'),
+            'endpoint' => env('BACKUP_OBJECT_ENDPOINT'),
+            'use_path_style_endpoint' => filter_var(env('BACKUP_OBJECT_USE_PATH_STYLE', true), FILTER_VALIDATE_BOOLEAN),
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

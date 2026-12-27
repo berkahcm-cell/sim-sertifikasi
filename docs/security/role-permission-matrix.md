@@ -2,7 +2,7 @@
 
 Matriks ini adalah baseline yang diterapkan oleh `App\Support\Rbac\RolePermissionMatrix` melalui `RolePermissionSeeder`. Perubahan melalui halaman `/roles/{role}/permissions` akan menggantikan default untuk role tersebut; seeder hanya menjadi baseline.
 
-> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **252** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, Sprint 20, Sprint 21, Sprint 22, dan Addendum Sprint 22 Administrasi Asesmen dan Cetak Dokumen, dijelaskan pada bagian setelah tabel.
+> **Catatan:** tabel di bawah memuat baseline Sprint 04 ditambah permission asesor dari Sprint 08. Katalog permission terkini berjumlah **262** dan bersumber dari `App\Support\Rbac\PermissionCatalog`; angka per role pada tabel ringkas di bawah belum diperbarui untuk seluruh sprint lanjutan. Ringkasan jumlah permission per role terkini dapat dilihat pada bagian [Ringkasan Jumlah Permission Terkini](#ringkasan-jumlah-permission-terkini) di akhir dokumen. Ringkasan per sprint, termasuk Sprint 11A, Sprint 20, Sprint 21, Sprint 22, Addendum Sprint 22 Administrasi Asesmen dan Cetak Dokumen, serta Sprint 23A Modul Backup & Restore, dijelaskan pada bagian setelah tabel.
 
 ## Legenda
 
@@ -320,15 +320,28 @@ Baseline role:
 
 Policy `AssessmentAdminDocumentPolicy`, `AssessmentAdminMinutePolicy`, dan `AssessmentAdminTemplatePolicy` bersama `AssessmentAdminScopeService` menegakkan permission, scope TUK/penugasan, larangan tulis balik ke data Sprint 15-19, serta pencatatan audit. Sidebar **Administrasi Sertifikasi** berisi 14 item untuk Superadmin/Admin LSP, 9 item untuk Admin TUK, dan 11 item untuk Asesor. Detail: [Administrasi Asesmen dan Cetak Dokumen](../certification-administration/assessment-administration-overview.md).
 
+## Sprint 23A - Modul Backup & Restore
+
+Permission baru: `backup.view`, `backup.create`, `backup.download`, `backup.verify`, `backup.delete`, `backup.manage_schedule`, `backup.manage_retention`, `backup.restore`, `backup.view_history`, dan `backup.manage_storage` (10 permission). Katalog permission menjadi **262**.
+
+Baseline role:
+
+- **Superadmin:** seluruh 10 permission backup (total 262), termasuk `backup.restore`, `backup.verify`, `backup.delete`, `backup.manage_schedule`, `backup.manage_retention`, dan `backup.manage_storage`.
+- **Admin LSP:** 4 permission (`backup.view`, `backup.create`, `backup.download`, `backup.view_history`); tanpa restore, verifikasi, hapus, jadwal, retensi, atau penyimpanan (total 225).
+- **Direktur:** 2 permission baca-saja (`backup.view`, `backup.view_history`); tanpa restore atau aksi perubahan (total 82).
+- **Admin Mitra, Admin TUK, Asesor, Asesi:** tidak memiliki permission backup; seluruh endpoint `admin/backup-restore/*` mengembalikan 403.
+
+Policy `App\Modules\BackupRestore\Policies\BackupPolicy` bersama middleware `permission:backup.*` dan role internal menegakkan akses. Restore hanya untuk Superadmin melalui `POST` dengan re-autentikasi password, alasan wajib, konfirmasi eksplisit, dan token otorisasi sekali pakai; restore tidak pernah dieksekusi lewat `GET`. Seluruh aksi membuat/mengubah/menghapus/restore diverifikasi/diunduh dicatat ke `audit_logs` tanpa secret (password, kunci enkripsi, atau isi backup). Detail: [Modul Backup & Restore](../backup-restore/README.md) dan [Enkripsi dan Keamanan](../backup-restore/encryption-and-security.md).
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **252**.
+Katalog permission: **262**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 252 |
-| `admin_lsp` | 221 |
-| `direktur` | 80 |
+| `superadmin` | 262 |
+| `admin_lsp` | 225 |
+| `direktur` | 82 |
 | `admin_mitra` | 59 |
 | `admin_tuk` | 65 |
 | `asesor` | 71 |

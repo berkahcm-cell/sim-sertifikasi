@@ -8,6 +8,7 @@ mkdir -p \
     bootstrap/cache \
     storage/app/private \
     storage/app/public \
+    storage/app/backups \
     storage/framework/cache/data \
     storage/framework/sessions \
     storage/framework/views \
@@ -15,6 +16,7 @@ mkdir -p \
 
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
 chmod -R ug+rwX storage bootstrap/cache 2>/dev/null || true
+chmod 0770 storage/app/backups 2>/dev/null || true
 
 if [ ! -f vendor/autoload.php ] && command -v composer >/dev/null 2>&1; then
     echo "[entrypoint] Installing Composer dependencies..."

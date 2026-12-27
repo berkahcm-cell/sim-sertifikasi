@@ -12,9 +12,19 @@ use App\Modules\AssessmentResults\Models\AssessmentResultDetail;
 use App\Modules\AssessmentResults\Models\AssessmentResultEvidence;
 use App\Modules\AssessmentResults\Models\AssessmentResultHistory;
 use App\Modules\AssessmentResults\Models\AssessmentResultReview;
+use App\Modules\BackupRestore\Console\Commands\PruneBackupsCommand;
+use App\Modules\BackupRestore\Console\Commands\RunDueBackupsCommand;
+use App\Modules\BackupRestore\Models\BackupRecord;
+use App\Modules\BackupRestore\Policies\BackupPolicy;
 use App\Modules\Certification\Models\Certificate;
 use App\Modules\Certification\Models\CertificateTemplate;
 use App\Modules\Certification\Models\CertificationDecision;
+use App\Modules\CertificationAdministration\Models\AssessmentAdminDocument;
+use App\Modules\CertificationAdministration\Models\AssessmentAdminMinute;
+use App\Modules\CertificationAdministration\Models\AssessmentAdminTemplate;
+use App\Modules\CertificationAdministration\Policies\AssessmentAdminDocumentPolicy;
+use App\Modules\CertificationAdministration\Policies\AssessmentAdminMinutePolicy;
+use App\Modules\CertificationAdministration\Policies\AssessmentAdminTemplatePolicy;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionApproval;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionHistory;
 use App\Modules\CertificationDecisions\Models\CertificationDecisionReview;
@@ -64,12 +74,6 @@ use App\Policies\ScheduleAssessorPolicy;
 use App\Policies\SchemePolicy;
 use App\Policies\TukPolicy;
 use App\Policies\UserPolicy;
-use App\Modules\CertificationAdministration\Models\AssessmentAdminDocument;
-use App\Modules\CertificationAdministration\Models\AssessmentAdminMinute;
-use App\Modules\CertificationAdministration\Models\AssessmentAdminTemplate;
-use App\Modules\CertificationAdministration\Policies\AssessmentAdminDocumentPolicy;
-use App\Modules\CertificationAdministration\Policies\AssessmentAdminMinutePolicy;
-use App\Modules\CertificationAdministration\Policies\AssessmentAdminTemplatePolicy;
 use App\Services\Dashboard\DashboardCache;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -124,6 +128,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AssessmentAdminDocument::class, AssessmentAdminDocumentPolicy::class);
         Gate::policy(AssessmentAdminTemplate::class, AssessmentAdminTemplatePolicy::class);
         Gate::policy(AssessmentAdminMinute::class, AssessmentAdminMinutePolicy::class);
+        Gate::policy(BackupRecord::class, BackupPolicy::class);
 
         Certificate::observe(CertificateObserver::class);
 
@@ -134,6 +139,13 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->registerDashboardCacheInvalidation();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                RunDueBackupsCommand::class,
+                PruneBackupsCommand::class,
+            ]);
+        }
     }
 
     /**

@@ -6,7 +6,7 @@ Seluruh addendum diuji dengan PHPUnit terhadap PostgreSQL (`sim_serti_komsindo_t
 
 ### `tests/Feature/CertificationAdministration/AssessmentAdministrationRbacTest.php` (4 tes)
 
-1. Katalog permission 252, baseline role, dan menu sidebar 14/9/11 item.
+1. Katalog permission 262 (setelah Sprint 23A menambah 10 permission `backup.*`; snapshot addendum sebelumnya 252), baseline role, dan menu sidebar 14/9/11 item.
 2. Seluruh 72 route `assessment-admin.*` per role (izin, 403, scope).
 3. Proteksi lintas TUK dan IDOR.
 4. Validasi filter (tanggal, rentang terbalik, ID di luar scope).
@@ -56,7 +56,8 @@ Seluruh pengujian addendum dan regresi dijalankan pada PostgreSQL setelah `php a
 
 ## Batasan dan Pekerjaan Belum Selesai
 
-- **Docker Compose**: CLI Docker tidak tersedia di lingkungan pengembangan lokal, sehingga verifikasi kontainer **BLOCKED**.
+- **Docker Compose**: CLI Docker tidak tersedia di lingkungan pengembangan lokal, sehingga verifikasi kontainer **BLOCKED**. Konfigurasi Backup & Restore (Sprint 23A) menambahkan `postgresql16-client`, volume `backup_data`, service `scheduler` dan `queue`, tetapi belum diverifikasi runtime; lihat [Dokumentasi Docker Backup](../backup-restore/docker-postgresql-backup.md).
+- **Restore staging (Sprint 23A)**: restore full terverifikasi melalui simulasi PostgreSQL sementara terisolasi; restore ke server staging terpisah **BELUM dijalankan** karena server staging tidak tersedia. Lihat [Laporan Pengujian Restore](../backup-restore/restore-testing-report.md).
 - **Template resmi**: template, logo, nomor lisensi, dan penandatangan resmi LSP/BNSP tidak tersedia; digunakan template/label internal `DOKUMEN INTERNAL LSP KOMSINDO`.
 - **DOCX (modul laporan)**: ekspor DOCX untuk modul Reports tidak termasuk addendum ini; yang tersedia di modul Reports adalah PDF/XLSX/CSV. Pada modul Administrasi Asesmen, seluruh dokumen printable menyediakan ekspor DOCX native.
 - **Tanda tangan elektronik**: belum ada tanda tangan elektronik tersertifikasi karena sertifikat/penyedia/kredensial eksternal tidak tersedia; nama penandatangan dapat diisi manual dan tidak dipalsukan.

@@ -121,6 +121,7 @@ class PlatformNotification extends Notification implements ShouldQueue
             'payment' => 'Pembayaran',
             'certificate' => 'Sertifikat',
             'assessment' => 'Asesmen',
+            'backup' => 'Backup & Restore',
             default => Str::title($this->category),
         };
     }

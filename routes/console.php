@@ -19,3 +19,6 @@ Schedule::command('app:prune-login-logs')->dailyAt('02:00');
 Schedule::command('app:send-schedule-reminders')->dailyAt('08:00');
 Schedule::command('app:send-invoice-due-soon')->dailyAt('07:00');
 Schedule::command('certificates:expire')->dailyAt('00:10');
+
+Schedule::command('backup:run-due')->everyMinute()->timezone('Asia/Jakarta')->withoutOverlapping(30);
+Schedule::command('backup:prune')->dailyAt('03:30')->timezone('Asia/Jakarta')->withoutOverlapping(30);
