@@ -18,7 +18,8 @@ class SecurityHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $cameraPolicy = $request->is('cek-sertifikat', 'cek-sertifikat/*') ? 'camera=(self)' : 'camera=()';
+        $response->headers->set('Permissions-Policy', $cameraPolicy.', microphone=(), geolocation=()');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
 
         if (app()->isProduction()) {

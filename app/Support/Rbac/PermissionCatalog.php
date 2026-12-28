@@ -420,6 +420,18 @@ class PermissionCatalog
                     'assessment-admin.document-history.view' => 'Melihat registri dokumen dan riwayat cetak',
                 ],
             ],
+            'public_portal' => [
+                'label' => 'Portal Informasi Publik',
+                'permissions' => [
+                    'public_portal.view' => 'Melihat dashboard dan data publikasi portal publik',
+                    'public_portal.manage-guides' => 'Mengelola panduan asesi portal publik',
+                    'public_portal.manage-faqs' => 'Mengelola FAQ portal publik',
+                    'public_portal.manage-announcements' => 'Mengelola pengumuman portal publik',
+                    'public_portal.manage-banners' => 'Mengelola banner portal publik',
+                    'public_portal.manage-publications' => 'Mempublikasikan skema dan jadwal ke portal publik',
+                    'public_portal.manage-settings' => 'Mengelola pengaturan publikasi portal publik',
+                ],
+            ],
             'settings' => [
                 'label' => 'Pengaturan Sistem',
                 'permissions' => [

@@ -9,6 +9,8 @@ use App\Modules\AssessmentScheduling\Http\Requests\RescheduleAssessmentScheduleR
 use App\Modules\AssessmentScheduling\Http\Requests\StoreAssessmentScheduleRequest;
 use App\Modules\AssessmentScheduling\Http\Requests\UpdateAssessmentScheduleRequest;
 use App\Modules\AssessmentScheduling\Services\AssessmentScheduleService;
+use App\Modules\PublicPortal\Http\Requests\SchedulePublicationRequest;
+use App\Modules\PublicPortal\Services\PublicPublicationService;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
 use App\Modules\SchemeManagement\Models\Scheme;
 use App\Modules\SchemeManagement\Models\SchemeVersion;
@@ -28,6 +30,7 @@ class AssessmentScheduleController extends Controller
     public function __construct(
         private readonly AssessmentScheduleService $schedules,
         private readonly DataScope $scope,
+        private readonly PublicPublicationService $publications,
     ) {}
 
     public function index(Request $request): View
@@ -109,6 +112,7 @@ class AssessmentScheduleController extends Controller
             'canConfirm' => Gate::allows('confirm', $schedule),
             'canCancel' => Gate::allows('cancel', $schedule),
             'canReschedule' => Gate::allows('reschedule', $schedule),
+            'canPublishPublic' => Gate::allows('publishPublicly', $schedule),
             'availableTargets' => $this->scope->schedules($request->user())
                 ->whereKeyNot($schedule->getKey())
                 ->whereIn('status', [ScheduleStatus::Open->value, ScheduleStatus::Full->value, ScheduleStatus::Scheduled->value])
@@ -216,6 +220,19 @@ class AssessmentScheduleController extends Controller
 
         return redirect()->route('assessment-schedules.show', $new)
             ->with('success', 'Jadwal dijadwalkan ulang. Jadwal lama tetap tersimpan sebagai riwayat.');
+    }
+
+    public function updatePublication(SchedulePublicationRequest $request, AssessmentSchedule $schedule): RedirectResponse
+    {
+        Gate::authorize('publishPublicly', $schedule);
+
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $this->publications->updateSchedulePublication($schedule, $request->validated(), $actor, $request);
+
+        return redirect()->route('assessment-schedules.show', $schedule)
+            ->with('success', 'Pengaturan publikasi jadwal pada portal publik berhasil disimpan.');
     }
 
     public function destroyDraft(Request $request, AssessmentSchedule $schedule): RedirectResponse

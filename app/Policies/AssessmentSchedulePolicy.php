@@ -75,6 +75,13 @@ class AssessmentSchedulePolicy
             && $this->view($user, $schedule);
     }
 
+    public function publishPublicly(User $user, AssessmentSchedule $schedule): bool
+    {
+        return $this->isManager($user)
+            && $user->can('public_portal.manage-publications')
+            && $this->view($user, $schedule);
+    }
+
     public function manageParticipants(User $user, AssessmentSchedule $schedule): bool
     {
         return $this->isManager($user)

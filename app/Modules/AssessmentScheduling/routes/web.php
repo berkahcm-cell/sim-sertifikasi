@@ -76,6 +76,10 @@ Route::middleware(['auth', 'permission:assessment-schedule.view'])
             ->whereNumber('schedule')
             ->middleware('permission:assessment-schedule.reschedule')
             ->name('reschedule');
+        Route::post('/{schedule}/publikasi', [AssessmentScheduleController::class, 'updatePublication'])
+            ->whereNumber('schedule')
+            ->middleware('permission:public_portal.manage-publications')
+            ->name('publication.update');
 
         Route::get('/{schedule}/participants', [ScheduleParticipantController::class, 'index'])
             ->whereNumber('schedule')

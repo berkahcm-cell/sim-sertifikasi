@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\FileAttachment;
 use App\Models\User;
 use App\Modules\Certification\Models\Certificate;
+use App\Modules\Payments\Models\CertificationFee;
 use App\Modules\Registration\Models\Apl01Requirement;
 use App\Modules\Registration\Models\Registration;
 use App\Modules\Scheduling\Models\AssessmentSchedule;
@@ -102,6 +103,24 @@ class Scheme extends ModuleModel
     public function certificates(): HasMany
     {
         return $this->hasMany(Certificate::class);
+    }
+
+    public function certificationFees(): HasMany
+    {
+        return $this->hasMany(CertificationFee::class);
+    }
+
+    public function publicCertificationFees(): HasMany
+    {
+        return $this->certificationFees()
+            ->where('is_public', true)
+            ->where('status', 'active')
+            ->whereDate('effective_from', '<=', now('Asia/Jakarta')->toDateString())
+            ->where(function (Builder $query): void {
+                $query->whereNull('effective_until')
+                    ->orWhereDate('effective_until', '>=', now('Asia/Jakarta')->toDateString());
+            })
+            ->orderBy('amount');
     }
 
     public function versions(): HasMany

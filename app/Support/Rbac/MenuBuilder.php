@@ -155,6 +155,18 @@ class MenuBuilder
                 ],
             ],
             [
+                'label' => 'PORTAL PUBLIK',
+                'items' => [
+                    $this->item('Dashboard Portal', 'bi-globe2', 'admin.public-portal.dashboard', 'public_portal.view', 'admin.public-portal.dashboard'),
+                    $this->item('Panduan Asesi', 'bi-book', 'admin.public-portal.guides.index', 'public_portal.manage-guides', 'admin.public-portal.guides.*'),
+                    $this->item('FAQ', 'bi-question-circle', 'admin.public-portal.faqs.index', 'public_portal.manage-faqs', 'admin.public-portal.faqs.*'),
+                    $this->item('Pengumuman', 'bi-megaphone', 'admin.public-portal.announcements.index', 'public_portal.manage-announcements', 'admin.public-portal.announcements.*'),
+                    $this->item('Banner', 'bi-image', 'admin.public-portal.banners.index', 'public_portal.manage-banners', 'admin.public-portal.banners.*'),
+                    $this->item('Publikasi Skema & Jadwal', 'bi-broadcast', 'admin.public-portal.publications.index', 'public_portal.manage-publications', 'admin.public-portal.publications.*'),
+                    $this->item('Pengaturan Portal', 'bi-toggles', 'admin.public-portal.settings.edit', 'public_portal.manage-settings', 'admin.public-portal.settings.*'),
+                ],
+            ],
+            [
                 'label' => 'PENGATURAN APLIKASI',
                 'items' => [
                     $this->item('Backup & Restore', 'bi-shield-fill-check', 'admin.backup-restore.dashboard', 'backup.view', 'admin.backup-restore.*'),

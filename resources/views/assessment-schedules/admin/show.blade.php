@@ -219,6 +219,45 @@
                 </div>
             </div>
 
+            @if ($canPublishPublic ?? false)
+                <div class="card sim-card mt-3">
+                    <div class="card-header">Publikasi Portal Publik</div>
+                    <div class="card-body">
+                        <p class="small text-muted mb-2">Jadwal hanya tampil di portal publik bila opsi publikasi aktif dan waktu publikasi sudah tercapai.</p>
+                        <form method="POST" action="{{ route('assessment-schedules.publication.update', $schedule) }}">
+                            @csrf
+                            <div class="form-check form-switch mb-2">
+                                <input type="hidden" name="is_public" value="0">
+                                <input class="form-check-input" type="checkbox" role="switch" id="is_public" name="is_public" value="1" @checked(old('is_public', $schedule->is_public))>
+                                <label class="form-check-label small fw-semibold" for="is_public">Tampilkan di portal publik</label>
+                            </div>
+                            <div class="mb-2">
+                                <label for="public_published_at" class="form-label small fw-semibold">Waktu publikasi (opsional)</label>
+                                <input type="datetime-local" class="form-control form-control-sm" id="public_published_at" name="public_published_at"
+                                       value="{{ old('public_published_at', $schedule->public_published_at?->format('Y-m-d\TH:i')) }}">
+                                <div class="form-text">Kosongkan untuk publikasi langsung saat disimpan.</div>
+                            </div>
+                            <div class="form-check mb-1">
+                                <input type="hidden" name="show_schedule_number_public" value="0">
+                                <input class="form-check-input" type="checkbox" id="show_schedule_number_public" name="show_schedule_number_public" value="1" @checked(old('show_schedule_number_public', $schedule->show_schedule_number_public))>
+                                <label class="form-check-label small" for="show_schedule_number_public">Tampilkan nomor jadwal</label>
+                            </div>
+                            <div class="form-check mb-1">
+                                <input type="hidden" name="show_mitra_public" value="0">
+                                <input class="form-check-input" type="checkbox" id="show_mitra_public" name="show_mitra_public" value="1" @checked(old('show_mitra_public', $schedule->show_mitra_public))>
+                                <label class="form-check-label small" for="show_mitra_public">Tampilkan nama Mitra</label>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input type="hidden" name="show_assessor_public" value="0">
+                                <input class="form-check-input" type="checkbox" id="show_assessor_public" name="show_assessor_public" value="1" @checked(old('show_assessor_public', $schedule->show_assessor_public))>
+                                <label class="form-check-label small" for="show_assessor_public">Tampilkan nama Asesor di halaman uji berlangsung</label>
+                            </div>
+                            <button class="btn btn-outline-primary w-100 btn-sm"><i class="bi bi-broadcast me-1"></i> Simpan Publikasi</button>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
             @if ($canCancel && $schedule->canBeCancelled())
                 <div class="collapse" id="cancel-schedule">
                     <div class="card sim-card mt-3 border-danger">

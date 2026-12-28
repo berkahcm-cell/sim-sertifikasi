@@ -112,6 +112,7 @@ class CertificateVerificationService
             'valid_until' => $certificate->valid_until?->format('Y-m-d'),
             'effective_status' => $status->value,
             'effective_status_label' => $status->label(),
+            'issuer_name' => (string) ($setting->organization_name ?: config('sim_serti.organization', 'LSP Komsindo')),
             'is_valid' => $valid,
             'notice' => $notice,
             'verified_at' => $verifiedAt->toIso8601String(),

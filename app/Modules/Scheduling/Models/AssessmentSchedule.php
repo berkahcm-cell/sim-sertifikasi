@@ -55,6 +55,11 @@ class AssessmentSchedule extends ModuleModel
         'confirmed_at',
         'cancelled_at',
         'cancellation_reason',
+        'is_public',
+        'public_published_at',
+        'show_schedule_number_public',
+        'show_mitra_public',
+        'show_assessor_public',
     ];
 
     protected function casts(): array
@@ -68,7 +73,128 @@ class AssessmentSchedule extends ModuleModel
             'published_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'is_public' => 'boolean',
+            'public_published_at' => 'datetime',
+            'show_schedule_number_public' => 'boolean',
+            'show_mitra_public' => 'boolean',
+            'show_assessor_public' => 'boolean',
         ];
+    }
+
+    /**
+     * Jadwal yang telah disetujui untuk tampil di portal publik. Flag
+     * `is_public` saja tidak cukup: waktu publikasi harus sudah tercapai dan
+     * jadwal tidak boleh berstatus dibatalkan/draft internal.
+     */
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query->where('is_public', true)
+            ->whereNotNull('public_published_at')
+            ->where('public_published_at', '<=', now('Asia/Jakarta'));
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return (bool) $this->is_public
+            && $this->public_published_at !== null
+            && $this->public_published_at->lte(now('Asia/Jakarta'));
+    }
+
+    /**
+     * Status pendaftaran versi publik berdasarkan status aktual jadwal,
+     * kuota, dan batas pendaftaran.
+     */
+    public function publicRegistrationStatus(): string
+    {
+        if ($this->status === ScheduleStatus::Cancelled) {
+            return 'Dibatalkan';
+        }
+
+        if (in_array($this->status, [ScheduleStatus::Draft, ScheduleStatus::Unscheduled], true)) {
+            return 'Akan dibuka';
+        }
+
+        if ($this->status === ScheduleStatus::Completed
+            || ($this->registration_deadline !== null
+                && $this->registration_deadline->toDateString() < now('Asia/Jakarta')->toDateString())) {
+            return 'Pendaftaran ditutup';
+        }
+
+        if ($this->status === ScheduleStatus::Full
+            || ((int) $this->participant_capacity > 0 && (int) $this->participant_count >= (int) $this->participant_capacity)) {
+            return 'Kuota penuh';
+        }
+
+        if (in_array($this->status, [ScheduleStatus::Open, ScheduleStatus::Scheduled], true)) {
+            return 'Pendaftaran dibuka';
+        }
+
+        if (in_array($this->status, [ScheduleStatus::Confirmed, ScheduleStatus::InProgress, ScheduleStatus::Rescheduled], true)) {
+            return 'Dijadwalkan';
+        }
+
+        return 'Akan dibuka';
+    }
+
+    public function registrationIsOpen(): bool
+    {
+        return $this->publicRegistrationStatus() === 'Pendaftaran dibuka';
+    }
+
+    /**
+     * Status kegiatan pada halaman Uji Sedang Berlangsung. Diturunkan dari
+     * status jadwal dan tanggal/waktu aktual (Asia/Jakarta), bukan sekadar
+     * keberadaan jadwal.
+     */
+    public function ongoingStatus(): string
+    {
+        if ($this->status === ScheduleStatus::Cancelled) {
+            return 'Dibatalkan';
+        }
+
+        if ($this->status === ScheduleStatus::Rescheduled) {
+            return 'Ditunda';
+        }
+
+        if ($this->status === ScheduleStatus::Completed) {
+            return 'Selesai';
+        }
+
+        $date = $this->assessment_date?->toDateString();
+
+        if (! $date) {
+            return 'Belum dimulai';
+        }
+
+        $timezone = 'Asia/Jakarta';
+        $now = now($timezone);
+        $start = \Illuminate\Support\Carbon::parse($date.' '.substr((string) ($this->start_time ?: '00:00'), 0, 8), $timezone);
+        $end = \Illuminate\Support\Carbon::parse($date.' '.substr((string) ($this->end_time ?: '23:59'), 0, 8), $timezone);
+
+        if ($this->status === ScheduleStatus::InProgress) {
+            return $now->gt($end) ? 'Selesai' : 'Sedang berlangsung';
+        }
+
+        if ($this->status === ScheduleStatus::Draft || $this->status === ScheduleStatus::Unscheduled) {
+            return 'Belum dimulai';
+        }
+
+        if ($now->lt($start)) {
+            return 'Belum dimulai';
+        }
+
+        if ($now->gte($start) && $now->lte($end)) {
+            return in_array($this->status, [
+                ScheduleStatus::Confirmed,
+                ScheduleStatus::Open,
+                ScheduleStatus::Full,
+                ScheduleStatus::Scheduled,
+            ], true)
+                ? 'Sedang berlangsung'
+                : 'Belum dimulai';
+        }
+
+        return 'Selesai';
     }
 
     public function mitra(): BelongsTo

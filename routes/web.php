@@ -8,7 +8,6 @@ use App\Http\Controllers\Dashboard\AsesorDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\DirekturDashboardController;
 use App\Http\Controllers\Dashboard\SuperadminDashboardController;
-use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', HomeController::class)->name('home');
+// Beranda publik didaftarkan oleh modul PublicPortal (route name: home).
 
 Route::get('/dashboard', DashboardController::class)
     ->middleware(['auth', 'permission:dashboard.view'])

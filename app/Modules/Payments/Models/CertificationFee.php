@@ -23,6 +23,7 @@ class CertificationFee extends ModuleModel
         'effective_from',
         'effective_until',
         'status',
+        'is_public',
         'created_by',
         'updated_by',
     ];
@@ -34,6 +35,7 @@ class CertificationFee extends ModuleModel
             'effective_from' => 'date',
             'effective_until' => 'date',
             'status' => CertificationFeeStatus::class,
+            'is_public' => 'boolean',
         ];
     }
 
@@ -65,6 +67,11 @@ class CertificationFee extends ModuleModel
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', CertificationFeeStatus::Active->value);
+    }
+
+    public function scopePublic(Builder $query): Builder
+    {
+        return $query->where('is_public', true);
     }
 
     public function scopeEffectiveOn(Builder $query, string $date): Builder

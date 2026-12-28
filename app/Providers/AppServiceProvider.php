@@ -31,6 +31,11 @@ use App\Modules\CertificationDecisions\Models\CertificationDecisionReview;
 use App\Modules\Notifications\Observers\CertificateObserver;
 use App\Modules\PartnerManagement\Models\Mitra;
 use App\Modules\PaymentManagement\Models\Payment;
+use App\Modules\PublicPortal\Models\PublicAnnouncement;
+use App\Modules\PublicPortal\Models\PublicBanner;
+use App\Modules\PublicPortal\Models\PublicFaq;
+use App\Modules\PublicPortal\Models\PublicGuide;
+use App\Modules\PublicPortal\Policies\PublicContentPolicy;
 use App\Modules\Payments\Models\CertificationFee;
 use App\Modules\Payments\Models\Invoice;
 use App\Modules\Payments\Models\InvoiceHistory;
@@ -129,6 +134,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AssessmentAdminTemplate::class, AssessmentAdminTemplatePolicy::class);
         Gate::policy(AssessmentAdminMinute::class, AssessmentAdminMinutePolicy::class);
         Gate::policy(BackupRecord::class, BackupPolicy::class);
+        Gate::policy(PublicGuide::class, PublicContentPolicy::class);
+        Gate::policy(PublicFaq::class, PublicContentPolicy::class);
+        Gate::policy(PublicAnnouncement::class, PublicContentPolicy::class);
+        Gate::policy(PublicBanner::class, PublicContentPolicy::class);
 
         Certificate::observe(CertificateObserver::class);
 
