@@ -337,3 +337,141 @@ body {
         display: none !important;
     }
 }
+
+/* --------------------------------------------------------------------------
+   Modular dashboard dan navigasi berkelompok
+   -------------------------------------------------------------------------- */
+
+.sim-welcome-card {
+    background:
+        radial-gradient(circle at 96% 8%, rgb(29 78 216 / 8%), transparent 30%),
+        #ffffff;
+}
+
+.sim-welcome-logo {
+    border: 1px solid var(--sim-border);
+    border-radius: 0.85rem;
+    flex-shrink: 0;
+    height: 3.4rem;
+    object-fit: contain;
+    width: 3.4rem;
+    font-size: 1.5rem;
+}
+
+.sim-welcome-app {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+}
+
+.sim-welcome-search {
+    background-color: #f8fafc;
+    border: 1px solid var(--sim-border);
+    border-radius: 0.85rem;
+    padding: 0.85rem;
+}
+
+.sim-module-search .form-control:focus {
+    border-color: var(--sim-primary);
+    box-shadow: 0 0 0 0.2rem rgb(29 78 216 / 12%);
+}
+
+.sim-module-stat-card {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+a.sim-module-stat-card:hover,
+.sim-module-group-card:hover,
+.sim-module-card:hover {
+    border-color: rgb(29 78 216 / 45%);
+    box-shadow: 0 10px 28px rgb(15 23 42 / 9%);
+    color: inherit;
+    transform: translateY(-1px);
+}
+
+.sim-module-group-card,
+.sim-module-card {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.sim-module-group-icon,
+.sim-module-card-icon {
+    align-items: center;
+    border-radius: 0.8rem;
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 3rem;
+    justify-content: center;
+    width: 3rem;
+    font-size: 1.35rem;
+}
+
+.sim-module-card-icon {
+    height: 2.6rem;
+    width: 2.6rem;
+    font-size: 1.15rem;
+}
+
+.sim-module-group-disabled,
+.sim-module-card-disabled {
+    opacity: 0.78;
+}
+
+.sim-progress-bar {
+    background-color: #e8eef7;
+    height: 0.45rem;
+}
+
+.sim-progress-bar .progress-bar {
+    background-color: var(--sim-primary);
+}
+
+.sim-sidebar-group > .nav-link .nav-arrow {
+    margin-left: auto;
+    transition: transform 0.2s ease;
+    font-size: 0.7rem;
+}
+
+.sim-sidebar-group.menu-open > .nav-link .nav-arrow {
+    transform: rotate(90deg);
+}
+
+.app-sidebar .nav-treeview {
+    background-color: rgb(255 255 255 / 5%);
+    border-radius: 0.55rem;
+    margin: 0.1rem 0.6rem 0.35rem;
+    padding: 0.2rem 0;
+}
+
+.app-sidebar .nav-treeview .nav-link {
+    margin: 0.08rem 0.35rem;
+    padding: 0.48rem 0.65rem;
+    font-size: 0.9rem;
+}
+
+.app-sidebar .nav-treeview .nav-icon {
+    font-size: 0.9rem;
+}
+
+.app-sidebar .nav-link.disabled {
+    pointer-events: none;
+}
+
+.sim-sidebar-badge {
+    background-color: rgb(255 255 255 / 16%);
+    color: #eef4ff;
+}
+
+.sidebar-collapse .app-sidebar .sim-sidebar-group > .nav-link {
+    justify-content: center;
+}
+
+@media (max-width: 575.98px) {
+    .sim-welcome-logo {
+        height: 2.8rem;
+        width: 2.8rem;
+    }
+
+    .sim-stat-value {
+        font-size: 1.45rem;
+    }
+}

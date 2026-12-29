@@ -15,6 +15,7 @@
 @endsection
 
 @section('content')
+    @include('dashboards._overview')
     @if (isset($registration_counts, $profile))
         <div class="row g-3 mb-1">
             <div class="col-lg-4">

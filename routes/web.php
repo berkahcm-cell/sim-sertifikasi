@@ -7,6 +7,8 @@ use App\Http\Controllers\Dashboard\AsesiDashboardController;
 use App\Http\Controllers\Dashboard\AsesorDashboardController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\DirekturDashboardController;
+use App\Http\Controllers\Dashboard\ModuleGroupController;
+use App\Http\Controllers\Dashboard\ModuleSearchController;
 use App\Http\Controllers\Dashboard\SuperadminDashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +32,12 @@ Route::get('/dashboard', DashboardController::class)
 Route::prefix('dashboard')
     ->middleware(['auth', 'permission:dashboard.view'])
     ->group(function (): void {
+        Route::get('/modules/search', ModuleSearchController::class)
+            ->name('dashboard.modules.search');
+
+        Route::get('/modules/{group}', ModuleGroupController::class)
+            ->name('dashboard.modules.show');
+
         Route::get('/superadmin', SuperadminDashboardController::class)
             ->middleware('role:superadmin')
             ->name('dashboard.superadmin');

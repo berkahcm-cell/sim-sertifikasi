@@ -15,6 +15,7 @@
 @endsection
 
 @section('content')
+    @include('dashboards._overview')
     <x-dashboard.filter :range="$range" />
     @include('dashboards._kpis')
     @include('dashboards._charts')

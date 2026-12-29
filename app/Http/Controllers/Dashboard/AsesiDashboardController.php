@@ -3,17 +3,24 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Services\Dashboard\AsesiDashboardService;
+use App\Services\Dashboard\DashboardOverviewService;
 use App\Services\Dashboard\DateRange;
+use App\Services\Dashboard\AsesiDashboardService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class AsesiDashboardController extends Controller
 {
-    public function __invoke(Request $request, AsesiDashboardService $service): View
-    {
+    public function __invoke(
+        Request $request,
+        AsesiDashboardService $service,
+        DashboardOverviewService $overviewService,
+    ): View {
         $range = DateRange::fromRequest($request);
 
-        return view('dashboards.asesi', $service->data($request->user(), $range));
+        return view('dashboards.asesi', array_merge(
+            $service->data($request->user(), $range),
+            ['overview' => $overviewService->for($request->user())],
+        ));
     }
 }

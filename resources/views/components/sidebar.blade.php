@@ -1,15 +1,21 @@
 @php
     $currentUser = auth()->user();
     $menuSections = $currentUser ? app(\App\Support\Rbac\MenuBuilder::class)->for($currentUser) : [];
+    $brandIdentity = app(\App\Modules\ApplicationSettings\Services\ApplicationSettingsService::class)->identity();
+    $brandLogo = $brandIdentity['logo_url'] ?? null;
 @endphp
 
 <aside class="app-sidebar shadow" data-bs-theme="dark">
     <div class="sidebar-brand">
         <a href="{{ route('dashboard') }}" class="brand-link d-flex align-items-center">
-            <span class="brand-image d-inline-flex align-items-center justify-content-center rounded-3 bg-white text-primary shadow-sm" style="width: 2rem; height: 2rem;" aria-hidden="true">
-                <i class="bi bi-patch-check-fill"></i>
-            </span>
-            <span class="brand-text ms-2">SIM-SERTI</span>
+            @if ($brandLogo)
+                <img src="{{ $brandLogo }}" alt="Logo {{ $brandIdentity['lsp_name'] }}" class="brand-image bg-white p-1 shadow-sm" style="width: 2.25rem; height: 2.25rem; object-fit: contain; opacity: 1;">
+            @else
+                <span class="brand-image d-inline-flex align-items-center justify-content-center rounded-3 bg-white text-primary shadow-sm" style="width: 2.25rem; height: 2.25rem;" aria-hidden="true">
+                    <i class="bi bi-patch-check-fill"></i>
+                </span>
+            @endif
+            <span class="brand-text ms-2 text-truncate" title="{{ $brandIdentity['app_name'] }}">{{ $brandIdentity['app_name'] }}</span>
         </a>
     </div>
 
@@ -17,26 +23,12 @@
         <nav class="mt-2" id="navigation" aria-label="Navigasi utama">
             <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false">
                 @foreach ($menuSections as $section)
-                    <li class="nav-header">{{ $section['label'] }}</li>
-                    @foreach ($section['items'] as $item)
-                        @php
-                            $isActive = $item['active'] && request()->routeIs($item['active']);
-                        @endphp
-                        <li class="nav-item">
-                            <a href="{{ $item['url'] }}"
-                               class="nav-link {{ $isActive ? 'active' : '' }} {{ $item['disabled'] ? 'disabled' : '' }}"
-                               @if ($isActive) aria-current="page" @endif
-                               @if ($item['disabled']) aria-disabled="true" tabindex="-1" title="Modul berikutnya" @endif>
-                                <i class="nav-icon bi {{ $item['icon'] }}"></i>
-                                <p>
-                                    {{ $item['label'] }}
-                                    @if ($item['badge'])
-                                        <span class="badge rounded-pill text-bg-secondary ms-auto fw-normal">{{ $item['badge'] }}</span>
-                                    @endif
-                                </p>
-                            </a>
-                        </li>
-                    @endforeach
+                    <x-sidebar-menu-group
+                        :label="$section['label']"
+                        :items="$section['items']"
+                        :icon="$section['icon'] ?? null"
+                        :collapsible="! empty($section['slug']) && $section['slug'] !== 'menu-utama'"
+                    />
                 @endforeach
 
                 <li class="nav-header">SISTEM</li>
@@ -58,6 +50,6 @@
 
     <div class="sidebar-footer border-top border-light border-opacity-10 px-3 py-2 small text-white-50">
         <span class="d-block">v{{ config('sim_serti.version') }}</span>
-        <span>Sprint 06 &middot; Manajemen Mitra</span>
+        <span>{{ $brandIdentity['lsp_name'] }}</span>
     </div>
 </aside>

@@ -268,6 +268,19 @@ class DataScope
                 : $this->deny($query);
         }
 
+        if ($user->hasRole(UserRole::Asesor->value)) {
+            $assessorId = $user->assessor?->getKey();
+
+            return $assessorId
+                ? $query->whereHas('registration', function (Builder $q) use ($assessorId): void {
+                    $q->whereHas('assessments', function (Builder $assessment) use ($assessorId): void {
+                        $assessment->where('assessor_id', $assessorId)
+                            ->orWhere('lead_assessor_id', $assessorId);
+                    })->orWhereHas('scheduleApplicants.schedule.scheduleAssessors', fn (Builder $s) => $s->where('assessor_id', $assessorId));
+                })
+                : $this->deny($query);
+        }
+
         if ($user->hasRole(UserRole::Asesi->value)) {
             return $query->where(function (Builder $query) use ($user): void {
                 $query->whereHas('applicant', fn (Builder $q) => $q->where('user_id', $user->getKey()))
