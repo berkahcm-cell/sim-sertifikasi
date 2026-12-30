@@ -158,6 +158,10 @@ Asesi dapat mendaftar melalui:
 
 Admin LSP juga dapat mengelola data Asesi di `/admin/asesi` dan mengimpor data Asesi melalui `/admin/asesi/impor`.
 
+### 4.2.1 Pendaftaran Asesor
+
+Asesor dapat mendaftar akun melalui halaman publik `/register/asesor` dengan mengisi nama, NIK, email, nomor HP, alamat, password, dan persetujuan syarat. Pendaftaran belum merupakan penetapan asesor atau penugasan asesmen. Akun role `asesor` dan profil asesor baru dibuat setelah email diverifikasi melalui tautan bertanda tangan atau diverifikasi manual oleh admin.
+
 ### 4.3 Pengisian APL-01 dan APL-02
 
 1. Asesi melengkapi **APL-01** dan mengunggah dokumen persyaratan.
@@ -696,6 +700,26 @@ Catatan:
 
 - Pendaftaran yang sudah terverifikasi atau ditolak tidak dapat diproses ulang.
 - Permintaan yang melewati batas waktu harus dikirimi ulang email verifikasi sebelum dapat diverifikasi manual.
+- Seluruh aksi verifikasi, kirim ulang, dan penolakan tercatat pada audit log.
+
+### 5.22.1.1 Verifikasi Pendaftaran Akun Asesor
+
+Menu: `/admin/verifikasi-pendaftaran-asesor` (Superadmin, Admin LSP, Admin TUK)
+
+Fitur:
+
+- Melihat daftar permintaan pendaftaran akun Asesor beserta ringkasan status.
+- Mencari berdasarkan nama, email, NIK, atau nomor registrasi dan memfilter status.
+- Membuka detail pemohon, bidang kompetensi, nomor sertifikat asesor, dan jejak verifikasi.
+- Memverifikasi manual dan mengaktifkan akun Asesor beserta profil asesor dengan nomor registrasi unik `ASR-YYYYMMDD-XXXXXX`.
+- Mengirim ulang email verifikasi dan memperpanjang batas waktu tautan.
+- Menolak permintaan dengan alasan wajib.
+
+Catatan:
+
+- Pendaftaran yang sudah terverifikasi atau ditolak tidak dapat diproses ulang.
+- Permintaan yang melewati batas waktu harus dikirimi ulang email verifikasi sebelum dapat diverifikasi manual.
+- Penetapan kewenangan skema dan penugasan tetap dilakukan melalui proses LSP, bukan otomatis dari pendaftaran akun.
 - Seluruh aksi verifikasi, kirim ulang, dan penolakan tercatat pada audit log.
 
 ### 5.23 Backup & Restore

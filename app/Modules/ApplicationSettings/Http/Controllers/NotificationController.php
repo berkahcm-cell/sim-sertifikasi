@@ -52,6 +52,8 @@ class NotificationController extends Controller
             'registration_verification_hours' => ['nullable', 'integer', 'between:1,720'],
             'registration_email_subject' => ['nullable', 'string', 'max:150'],
             'registration_email_intro' => ['nullable', 'string', 'max:2000'],
+            'assessor_registration_email_subject' => ['nullable', 'string', 'max:150'],
+            'assessor_registration_email_intro' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $data['email_enabled'] = $request->boolean('email_enabled');
@@ -69,6 +71,8 @@ class NotificationController extends Controller
             'registration_verification_hours' => $current['registration_verification_hours'],
             'registration_email_subject' => $current['registration_email_subject'],
             'registration_email_intro' => $current['registration_email_intro'],
+            'assessor_registration_email_subject' => $current['assessor_registration_email_subject'],
+            'assessor_registration_email_intro' => $current['assessor_registration_email_intro'],
         ];
 
         foreach ($defaults as $key => $value) {

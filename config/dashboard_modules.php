@@ -172,6 +172,15 @@ return [
             'permission' => 'applicant_registrations.view',
             'active' => 'applicant-registrations.*',
         ],
+        'pendaftaran-sertifikasi.assessor-registrations' => [
+            'group' => 'pendaftaran-sertifikasi',
+            'label' => 'Verifikasi Pendaftaran Akun Asesor',
+            'description' => 'Tinjau, verifikasi, kirim ulang email, atau tolak pendaftaran akun Asesor.',
+            'icon' => 'bi-person-badge',
+            'route' => 'assessor-registrations.index',
+            'permission' => 'assessor_registrations.view',
+            'active' => 'assessor-registrations.*',
+        ],
 
         // -----------------------------------------------------------------
         // Skema Sertifikasi

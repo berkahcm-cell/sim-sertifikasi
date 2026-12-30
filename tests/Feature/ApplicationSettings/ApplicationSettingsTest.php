@@ -21,6 +21,8 @@ use App\Modules\Payments\Services\InvoiceNumberGenerator;
 use App\Modules\Payments\Services\PaymentNumberGenerator;
 use App\Modules\Registration\Services\RegistrationNumberGenerator;
 use App\Modules\TUKManagement\Models\Tuk;
+use App\Modules\UserManagement\Mail\AssessorRegistrationVerificationMail;
+use App\Modules\UserManagement\Models\AssessorRegistrationRequest;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
@@ -452,6 +454,60 @@ class ApplicationSettingsTest extends TestCase
                 && str_contains($html, 'Silakan verifikasi alamat email Anda')
                 && str_contains($html, 'Footer verifikasi uji')
                 && str_contains($html, '/register/asesi/verifikasi/'.$registration->uuid);
+        });
+    }
+
+    public function test_assessor_registration_email_settings_are_configurable_and_used(): void
+    {
+        $payload = [
+            'email_enabled' => '1',
+            'database_enabled' => '1',
+            'mail_from_name' => 'LSP Verifikasi Asesor',
+            'mail_from_address' => 'verifikasi-asesor@lsp.test',
+            'subject_prefix' => '[LSP-ASR]',
+            'email_footer' => 'Footer verifikasi asesor uji',
+            'registration_verification_hours' => '10',
+            'assessor_registration_email_subject' => 'Aktivasi Akun Asesor Uji',
+            'assessor_registration_email_intro' => 'Silakan verifikasi email Anda untuk mengaktifkan akun Asesor.',
+        ];
+
+        $this->actingAs($this->superadmin)
+            ->put(route('admin.application-settings.notification.update'), $payload)
+            ->assertRedirect(route('admin.application-settings.notification.edit'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('system_settings', ['key' => 'assessor_registration_email_subject', 'value' => 'Aktivasi Akun Asesor Uji']);
+        $this->assertDatabaseHas('system_settings', ['key' => 'assessor_registration_email_intro', 'value' => 'Silakan verifikasi email Anda untuk mengaktifkan akun Asesor.']);
+
+        $notification = app(ApplicationSettingsService::class)->notification();
+        $this->assertSame('Aktivasi Akun Asesor Uji', $notification['assessor_registration_email_subject']);
+        $this->assertSame(10, $notification['registration_verification_hours']);
+
+        auth()->logout();
+        Mail::fake();
+
+        $this->post(route('register.asesor.store'), [
+            'name' => 'Asesor Email Uji',
+            'national_id' => '3201010101012888',
+            'email' => 'asesor.email.uji@example.test',
+            'phone' => '081234567888',
+            'address' => 'Jl. Email Asesor No. 1',
+            'password' => 'Rahasia123',
+            'password_confirmation' => 'Rahasia123',
+            'terms' => '1',
+        ])->assertRedirect();
+
+        $registration = AssessorRegistrationRequest::query()->where('email', 'asesor.email.uji@example.test')->firstOrFail();
+        $this->assertTrue($registration->expires_at->between(now()->addHours(9), now()->addHours(11)));
+
+        Mail::assertSent(AssessorRegistrationVerificationMail::class, function (AssessorRegistrationVerificationMail $mail) use ($registration): bool {
+            $html = $mail->render();
+
+            return $mail->hasTo($registration->email)
+                && $mail->mailSubject === '[LSP-ASR] Aktivasi Akun Asesor Uji'
+                && str_contains($html, 'Silakan verifikasi email Anda untuk mengaktifkan akun Asesor')
+                && str_contains($html, 'Footer verifikasi asesor uji')
+                && str_contains($html, '/register/asesor/verifikasi/'.$registration->uuid);
         });
     }
 

@@ -170,6 +170,12 @@ class ApplicationSettingsService
                 'applicant_registration_email_intro',
                 'Terima kasih telah mendaftar akun Asesi. Klik tombol di bawah ini untuk memverifikasi alamat email Anda sebelum akun dibuat dan diaktifkan.',
             ),
+            'assessor_registration_email_subject' => (string) $this->value($values, 'assessor_registration_email_subject', 'Verifikasi Email Pendaftaran Akun Asesor'),
+            'assessor_registration_email_intro' => (string) $this->value(
+                $values,
+                'assessor_registration_email_intro',
+                'Terima kasih telah mendaftar akun Asesor. Klik tombol di bawah ini untuk memverifikasi alamat email Anda sebelum akun dan profil asesor dibuat serta diaktifkan.',
+            ),
         ];
     }
 
@@ -235,6 +241,8 @@ class ApplicationSettingsService
             'sim_serti.applicant_registration_verification_hours' => $notification['registration_verification_hours'],
             'sim_serti.applicant_registration_email_subject' => $notification['registration_email_subject'],
             'sim_serti.applicant_registration_email_intro' => $notification['registration_email_intro'],
+            'sim_serti.assessor_registration_email_subject' => $notification['assessor_registration_email_subject'],
+            'sim_serti.assessor_registration_email_intro' => $notification['assessor_registration_email_intro'],
         ]);
     }
 
@@ -413,6 +421,8 @@ class ApplicationSettingsService
                 'applicant_registration_verification_hours' => ['registration_verification_hours', 'integer'],
                 'applicant_registration_email_subject' => ['registration_email_subject', 'string'],
                 'applicant_registration_email_intro' => ['registration_email_intro', 'text'],
+                'assessor_registration_email_subject' => ['assessor_registration_email_subject', 'string'],
+                'assessor_registration_email_intro' => ['assessor_registration_email_intro', 'text'],
             ];
 
             foreach ($map as $key => [$field, $type]) {

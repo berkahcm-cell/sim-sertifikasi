@@ -127,8 +127,10 @@
 
                         <div class="sim-login-note p-3 mt-4 small text-muted">
                             <i class="bi bi-info-circle me-1"></i>
-                            Belum memiliki akun Asesi?
-                            <a href="{{ route('register.asesi.form') }}" class="fw-semibold text-decoration-none">Daftar akun Asesi di sini</a>.
+                            Belum memiliki akun?
+                            <a href="{{ route('register.asesi.form') }}" class="fw-semibold text-decoration-none">Daftar akun Asesi</a>
+                            atau
+                            <a href="{{ route('register.asesor.form') }}" class="fw-semibold text-decoration-none">daftar akun Asesor</a>.
                             Untuk role lain, hubungi administrator {{ $loginIdentity['lsp_name'] }}.
                         </div>
                     </div>

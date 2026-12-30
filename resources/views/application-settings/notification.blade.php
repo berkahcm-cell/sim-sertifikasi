@@ -150,6 +150,31 @@
                 </div>
 
                 <div class="col-12">
+                    <div class="card sim-card">
+                        <div class="card-header fw-semibold"><i class="bi bi-person-badge me-1"></i> Email Verifikasi Pendaftaran Akun Asesor</div>
+                        <div class="card-body row g-3">
+                            <div class="col-12">
+                                <div class="small text-muted">
+                                    Masa berlaku tautan mengikuti pengaturan <strong>Masa Berlaku Tautan (jam)</strong> di atas.
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="assessor_registration_email_subject" class="form-label fw-semibold">Subjek Email Verifikasi Asesor</label>
+                                <input id="assessor_registration_email_subject" type="text" name="assessor_registration_email_subject" maxlength="150" class="form-control @error('assessor_registration_email_subject') is-invalid @enderror" value="{{ old('assessor_registration_email_subject', $notification['assessor_registration_email_subject']) }}">
+                                @error('assessor_registration_email_subject') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <div class="form-text">Prefix subjek di atas akan ditambahkan otomatis bila diisi.</div>
+                            </div>
+                            <div class="col-12">
+                                <label for="assessor_registration_email_intro" class="form-label fw-semibold">Pembuka Email Verifikasi Asesor</label>
+                                <textarea id="assessor_registration_email_intro" name="assessor_registration_email_intro" rows="3" maxlength="2000" class="form-control @error('assessor_registration_email_intro') is-invalid @enderror">{{ old('assessor_registration_email_intro', $notification['assessor_registration_email_intro']) }}</textarea>
+                                @error('assessor_registration_email_intro') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <div class="form-text">Tautan verifikasi, batas waktu, dan catatan keamanan ditambahkan otomatis oleh sistem.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
                     <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Simpan Pengaturan</button>
                 </div>
             </form>

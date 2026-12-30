@@ -388,6 +388,11 @@ return [
         'APPLICANT_REGISTRATION_EMAIL_INTRO',
         'Terima kasih telah mendaftar akun Asesi. Klik tombol di bawah ini untuk memverifikasi alamat email Anda sebelum akun dibuat dan diaktifkan.',
     ),
+    'assessor_registration_email_subject' => env('ASSESSOR_REGISTRATION_EMAIL_SUBJECT', 'Verifikasi Email Pendaftaran Akun Asesor'),
+    'assessor_registration_email_intro' => env(
+        'ASSESSOR_REGISTRATION_EMAIL_INTRO',
+        'Terima kasih telah mendaftar akun Asesor. Klik tombol di bawah ini untuk memverifikasi alamat email Anda sebelum akun dan profil asesor dibuat serta diaktifkan.',
+    ),
 
     'account_invitation_expiry_hours' => (int) env('ACCOUNT_INVITATION_EXPIRY_HOURS', 72),
 

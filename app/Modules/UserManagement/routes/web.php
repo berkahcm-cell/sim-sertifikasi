@@ -4,8 +4,10 @@ use App\Modules\UserManagement\Http\Controllers\AssessorController;
 use App\Modules\UserManagement\Http\Controllers\AssessorImportController;
 use App\Modules\UserManagement\Http\Controllers\AssessorDocumentController;
 use App\Modules\UserManagement\Http\Controllers\AssessorQualificationController;
+use App\Modules\UserManagement\Http\Controllers\AssessorRegistrationVerificationController;
 use App\Modules\UserManagement\Http\Controllers\AssessorSchemeController;
 use App\Modules\UserManagement\Http\Controllers\Auth\AccountActivationController;
+use App\Modules\UserManagement\Http\Controllers\Public\AssessorRegistrationController;
 use App\Modules\UserManagement\Http\Controllers\Auth\ForgotPasswordController;
 use App\Modules\UserManagement\Http\Controllers\Auth\LoginController;
 use App\Modules\UserManagement\Http\Controllers\Auth\ResetPasswordController;
@@ -47,6 +49,72 @@ Route::middleware('guest')->group(function (): void {
         ->middleware('throttle:account-activation')
         ->name('account.activation.store');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Pendaftaran akun Asesor publik
+|--------------------------------------------------------------------------
+|
+| Hanya membuat akun dengan role `asesor` setelah verifikasi email. Route
+| publik dilindungi rate limiter, honeypot, dan validasi backend.
+|
+*/
+Route::prefix('register/asesor')->name('register.asesor')->group(function (): void {
+    Route::middleware('guest')->group(function (): void {
+        Route::get('/', [AssessorRegistrationController::class, 'show'])->name('.form');
+        Route::post('/', [AssessorRegistrationController::class, 'store'])
+            ->middleware('throttle:asesor-registration')
+            ->name('.store');
+    });
+
+    Route::get('/verifikasi/{registration}', [AssessorRegistrationController::class, 'showVerify'])
+        ->middleware('signed')
+        ->name('.verify');
+    Route::post('/verifikasi/{registration}', [AssessorRegistrationController::class, 'verify'])
+        ->middleware('signed')
+        ->name('.verify.confirm');
+    Route::get('/status/{registration?}', [AssessorRegistrationController::class, 'status'])
+        ->name('.status');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Verifikasi pendaftaran akun Asesor (Superadmin, Admin LSP, Admin TUK)
+|--------------------------------------------------------------------------
+|
+| Meninjau permintaan registrasi akun asesor publik, memverifikasi manual,
+| mengirim ulang email verifikasi, atau menolak permintaan.
+|
+*/
+Route::prefix('admin/verifikasi-pendaftaran-asesor')
+    ->name('assessor-registrations.')
+    ->middleware(['auth'])
+    ->group(function (): void {
+        Route::middleware('permission:assessor_registrations.view')->group(function (): void {
+            Route::get('/', [AssessorRegistrationVerificationController::class, 'index'])->name('index');
+            Route::get('/{registration}', [AssessorRegistrationVerificationController::class, 'show'])
+                ->whereNumber('registration')
+                ->name('show');
+        });
+
+        Route::middleware('permission:assessor_registrations.verify')->group(function (): void {
+            Route::post('/{registration}/verifikasi', [AssessorRegistrationVerificationController::class, 'verify'])
+                ->whereNumber('registration')
+                ->name('verify');
+        });
+
+        Route::middleware('permission:assessor_registrations.resend')->group(function (): void {
+            Route::post('/{registration}/kirim-ulang', [AssessorRegistrationVerificationController::class, 'resend'])
+                ->whereNumber('registration')
+                ->name('resend');
+        });
+
+        Route::middleware('permission:assessor_registrations.reject')->group(function (): void {
+            Route::post('/{registration}/tolak', [AssessorRegistrationVerificationController::class, 'reject'])
+                ->whereNumber('registration')
+                ->name('reject');
+        });
+    });
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');

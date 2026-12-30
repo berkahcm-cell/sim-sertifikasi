@@ -138,6 +138,15 @@ class PermissionCatalog
                     'applicant_registrations.reject' => 'Menolak pendaftaran akun asesi',
                 ],
             ],
+            'assessor_registrations' => [
+                'label' => 'Verifikasi Pendaftaran Akun Asesor',
+                'permissions' => [
+                    'assessor_registrations.view' => 'Melihat permintaan pendaftaran akun asesor',
+                    'assessor_registrations.verify' => 'Memverifikasi dan mengaktifkan pendaftaran akun asesor',
+                    'assessor_registrations.resend' => 'Mengirim ulang email verifikasi pendaftaran akun asesor',
+                    'assessor_registrations.reject' => 'Menolak pendaftaran akun asesor',
+                ],
+            ],
             'registrations' => [
                 'label' => 'Pendaftaran',
                 'permissions' => [

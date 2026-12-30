@@ -346,16 +346,29 @@ Baseline role untuk verifikasi pendaftaran akun:
 
 Route `admin/verifikasi-pendaftaran-akun/*` dilindungi middleware `auth` dan permission masing-masing aksi. Verifikasi manual, kirim ulang email, dan penolakan tercatat pada audit log.
 
+## Addendum - Verifikasi Pendaftaran Akun Asesor
+
+Ditambahkan 4 permission baru untuk verifikasi pendaftaran akun Asesor publik: `assessor_registrations.view`, `assessor_registrations.verify`, `assessor_registrations.resend`, dan `assessor_registrations.reject`.
+
+Baseline role untuk verifikasi pendaftaran akun Asesor:
+
+- **Superadmin:** seluruh 4 permission.
+- **Admin LSP:** seluruh 4 permission.
+- **Admin TUK:** seluruh 4 permission; akses dibatasi pada antrean verifikasi pendaftaran akun Asesor.
+- **Direktur, Admin Mitra, Asesor, Asesi:** tidak memiliki permission verifikasi pendaftaran akun Asesor.
+
+Route `admin/verifikasi-pendaftaran-asesor/*` dilindungi middleware `auth` dan permission masing-masing aksi. Verifikasi manual, kirim ulang email, dan penolakan tercatat pada audit log.
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **312**.
+Katalog permission: **316**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 312 |
-| `admin_lsp` | 266 |
+| `superadmin` | 316 |
+| `admin_lsp` | 270 |
 | `direktur` | 82 |
 | `admin_mitra` | 59 |
-| `admin_tuk` | 84 |
+| `admin_tuk` | 88 |
 | `asesor` | 75 |
 | `asesi` | 40 |
