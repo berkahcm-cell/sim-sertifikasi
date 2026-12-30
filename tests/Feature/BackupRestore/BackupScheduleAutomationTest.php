@@ -27,6 +27,7 @@ class BackupScheduleAutomationTest extends BackupRestoreTestCase
         $daily = BackupSchedule::query()->where('name', 'Backup Database Harian')->firstOrFail();
         $weekly = BackupSchedule::query()->where('name', 'Full Backup Mingguan')->firstOrFail();
         $monthly = BackupSchedule::query()->where('name', 'Full Backup Bulanan')->firstOrFail();
+        $endOfMonth = BackupSchedule::query()->where('name', 'Backup Akhir Bulan')->firstOrFail();
 
         $this->assertSame(BackupType::Database, $daily->backup_type);
         $this->assertSame(BackupFrequency::Daily, $daily->frequency);
@@ -46,7 +47,15 @@ class BackupScheduleAutomationTest extends BackupRestoreTestCase
         $this->assertSame(1, $monthly->day_of_month);
         $this->assertSame(365, $monthly->retention_days);
 
-        foreach ([$daily, $weekly, $monthly] as $schedule) {
+        $this->assertSame(BackupType::Full, $endOfMonth->backup_type);
+        $this->assertSame(BackupFrequency::EndOfMonth, $endOfMonth->frequency);
+        $this->assertSame('23:00:00', $endOfMonth->execution_time);
+        $this->assertNull($endOfMonth->day_of_month);
+        $this->assertSame(365, $endOfMonth->retention_days);
+        $this->assertTrue($endOfMonth->is_active);
+        $this->assertSame('23:00', $endOfMonth->next_run_at?->format('H:i'));
+
+        foreach ([$daily, $weekly, $monthly, $endOfMonth] as $schedule) {
             $this->assertNotNull($schedule->next_run_at);
             $this->assertSame('Asia/Jakarta', $schedule->next_run_at->timezoneName);
         }
@@ -117,6 +126,25 @@ class BackupScheduleAutomationTest extends BackupRestoreTestCase
         ]);
         $clamped = $scheduler->nextRunAt($monthlyClamped, Carbon::parse('2027-02-01 00:00:00', 'Asia/Jakarta'));
         $this->assertSame('2027-02-28 03:00:00', $clamped?->format('Y-m-d H:i:s'));
+
+        $endOfMonth = new BackupSchedule([
+            'name' => 'Akhir Bulan Uji',
+            'backup_type' => BackupType::Full,
+            'frequency' => BackupFrequency::EndOfMonth,
+            'execution_time' => '23:00',
+            'retention_days' => 365,
+            'storage_disk' => 'backups',
+            'is_active' => true,
+        ]);
+
+        $eom = $scheduler->nextRunAt($endOfMonth, Carbon::parse('2027-02-10 10:00:00', 'Asia/Jakarta'));
+        $this->assertSame('2027-02-28 23:00:00', $eom?->format('Y-m-d H:i:s'));
+
+        $eomLeap = $scheduler->nextRunAt($endOfMonth, Carbon::parse('2028-02-10 10:00:00', 'Asia/Jakarta'));
+        $this->assertSame('2028-02-29 23:00:00', $eomLeap?->format('Y-m-d H:i:s'));
+
+        $eomAfter = $scheduler->nextRunAt($endOfMonth, Carbon::parse('2027-02-28 23:30:00', 'Asia/Jakarta'));
+        $this->assertSame('2027-03-31 23:00:00', $eomAfter?->format('Y-m-d H:i:s'));
 
         $manual = new BackupSchedule([
             'name' => 'Manual Uji',
@@ -220,6 +248,34 @@ class BackupScheduleAutomationTest extends BackupRestoreTestCase
 
         $schedule->refresh();
         $this->assertSame('2026-12-28 01:00:00', $schedule->next_run_at?->format('Y-m-d H:i:s'));
+    }
+
+    public function test_end_of_month_schedule_can_be_created_through_http(): void
+    {
+        $response = $this->actingAs($this->superadmin)->post(route('admin.backup-restore.schedules.store'), [
+            'name' => 'Jadwal Akhir Bulan Uji',
+            'backup_type' => 'full',
+            'frequency' => 'end_of_month',
+            'execution_time' => '23:00',
+            'day_of_week' => '',
+            'day_of_month' => '',
+            'retention_days' => 365,
+            'storage_disk' => 'backups',
+            'encryption_enabled' => '0',
+            'verify_after' => '1',
+            'notify_enabled' => '1',
+            'is_active' => '1',
+        ]);
+
+        $response->assertRedirect(route('admin.backup-restore.schedules.index'))
+            ->assertSessionHas('success');
+
+        $schedule = BackupSchedule::query()->where('name', 'Jadwal Akhir Bulan Uji')->firstOrFail();
+        $this->assertSame(BackupFrequency::EndOfMonth, $schedule->frequency);
+        $this->assertNull($schedule->day_of_month);
+        $this->assertNull($schedule->day_of_week);
+        $this->assertStringContainsString('Akhir Bulan', $schedule->frequencyLabel());
+        $this->assertSame('23:00', $schedule->next_run_at?->format('H:i'));
     }
 
     public function test_schedule_crud_toggle_run_now_and_audit_through_http(): void

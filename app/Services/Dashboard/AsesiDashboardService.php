@@ -294,10 +294,10 @@ class AsesiDashboardService extends DashboardService
                     $this->shortcut('Lengkapi Profil', 'bi-person-gear', 'applicant.profile.edit'),
                     $this->shortcut('Pendaftaran Baru', 'bi-clipboard-plus', 'registrations.my.create'),
                     $this->shortcut('Riwayat Pendaftaran', 'bi-clock-history', 'registrations.my.index'),
-                    $this->shortcut('Isi APL-01', 'bi-file-earmark-text', null, 'registrations.update'),
+                    $this->shortcut('Isi APL-01', 'bi-file-earmark-text', 'registrations.my.index', 'registrations.view'),
                     $this->shortcut('Isi APL-02', 'bi-file-earmark-check', 'apl02.my.index', 'apl02.view'),
-                    $this->shortcut('Upload Dokumen', 'bi-cloud-arrow-up', null, 'registrations.update'),
-                    $this->shortcut('Lihat Jadwal', 'bi-calendar3', null, 'schedules.view'),
+                    $this->shortcut('Upload Dokumen', 'bi-cloud-arrow-up', 'applicant.profile.edit', 'applicants.manage_documents'),
+                    $this->shortcut('Lihat Jadwal', 'bi-calendar3', 'assessment-schedules.my.index', 'assessment-schedule.view-own'),
                 ],
             ];
         });

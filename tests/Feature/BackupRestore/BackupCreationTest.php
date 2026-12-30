@@ -239,7 +239,7 @@ class BackupCreationTest extends BackupRestoreTestCase
 
         $this->assertFalse($result['valid']);
         $this->assertStringContainsString('Checksum', (string) ($result['error'] ?? ''));
-        $this->assertSame(BackupStatus::Failed, $updated->status);
+        $this->assertSame(BackupStatus::Corrupted, $updated->status);
         $this->assertSame(VerificationStatus::Failed, $updated->verification_status);
         $this->assertStringContainsString('tidak sesuai', (string) $updated->verification_message);
 

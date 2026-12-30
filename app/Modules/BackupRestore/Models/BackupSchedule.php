@@ -16,14 +16,20 @@ class BackupSchedule extends Model
         'backup_type',
         'frequency',
         'execution_time',
+        'schedule_time',
         'day_of_week',
         'day_of_month',
         'retention_days',
+        'retention_daily',
+        'retention_weekly',
+        'retention_monthly',
         'storage_disk',
+        'storage_location_id',
         'encryption_enabled',
         'verify_after',
         'notify_enabled',
         'is_active',
+        'enabled',
         'last_run_at',
         'next_run_at',
         'created_by',
@@ -41,9 +47,36 @@ class BackupSchedule extends Model
             'verify_after' => 'boolean',
             'notify_enabled' => 'boolean',
             'is_active' => 'boolean',
+            'enabled' => 'boolean',
+            'storage_location_id' => 'integer',
+            'retention_daily' => 'integer',
+            'retention_weekly' => 'integer',
+            'retention_monthly' => 'integer',
             'last_run_at' => 'datetime',
             'next_run_at' => 'datetime',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (BackupSchedule $schedule): void {
+            if ($schedule->schedule_time && ! $schedule->isDirty('execution_time')) {
+                $schedule->execution_time = $schedule->schedule_time;
+            }
+            if ($schedule->execution_time && ! $schedule->schedule_time) {
+                $schedule->schedule_time = $schedule->execution_time;
+            }
+            if (array_key_exists('enabled', $schedule->getAttributes()) && ! $schedule->isDirty('is_active')) {
+                $schedule->is_active = (bool) $schedule->enabled;
+            } elseif (! $schedule->isDirty('enabled')) {
+                $schedule->enabled = (bool) $schedule->is_active;
+            }
+        });
+    }
+
+    public function storageLocation(): BelongsTo
+    {
+        return $this->belongsTo(BackupStorageLocation::class, 'storage_location_id');
     }
 
     public function creator(): BelongsTo

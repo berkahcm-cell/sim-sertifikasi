@@ -62,6 +62,62 @@ class BackupNotificationService
         );
     }
 
+    public function verificationSucceeded(BackupRecord $record): void
+    {
+        $this->toViewers(
+            'backup.verification_success',
+            'Verifikasi backup berhasil',
+            sprintf(
+                'Backup "%s" (%s) lolos verifikasi integritas. Checksum, manifest, dan komponen sesuai.',
+                $record->backup_name,
+                $record->backup_type?->label() ?? '-',
+            ),
+            [
+                'backup_id' => $record->getKey(),
+                'backup_uuid' => $record->backup_uuid,
+                'verification_status' => 'verified',
+            ],
+            $this->routeOrNull('admin.backup.history.show', ['backupRecord' => $record->getKey()])
+                ?? $this->routeOrNull('admin.backup-restore.history.show', ['backupRecord' => $record->getKey()]),
+            'backup.verification_success:'.$record->backup_uuid,
+        );
+    }
+
+    public function scheduleFailed(BackupSchedule $schedule, ?string $reason = null): void
+    {
+        $this->toViewers(
+            'backup.schedule_failed',
+            'Jadwal backup gagal dijalankan',
+            sprintf(
+                'Jadwal "%s" (%s) gagal dijalankan. %s',
+                $schedule->name,
+                $schedule->backup_type?->label() ?? '-',
+                $this->safeError($reason ?? 'Periksa konfigurasi database, storage, dan log aplikasi.'),
+            ),
+            [
+                'schedule_id' => $schedule->getKey(),
+                'status' => 'failed',
+            ],
+            $this->routeOrNull('admin.backup.schedules.index') ?? $this->routeOrNull('admin.backup-restore.schedules.index'),
+            'backup.schedule_failed:'.$schedule->getKey().':'.now()->format('YmdHi'),
+        );
+    }
+
+    public function retentionPruned(int $deleted, int $skipped): void
+    {
+        $this->toViewers(
+            'backup.retention_pruned',
+            'Retensi backup dijalankan',
+            sprintf('Retensi backup menghapus %d arsip kedaluwarsa dan melewati %d arsip yang dilindungi/aktif.', $deleted, $skipped),
+            [
+                'deleted' => $deleted,
+                'skipped' => $skipped,
+            ],
+            $this->routeOrNull('admin.backup.retention.index') ?? $this->routeOrNull('admin.backup-restore.retention.index'),
+            'backup.retention_pruned:'.now()->format('Y-m-d-H'),
+        );
+    }
+
     public function verificationFailed(BackupRecord $record, ?string $reason = null): void
     {
         $this->toViewers(
@@ -245,8 +301,19 @@ class BackupNotificationService
         return mb_substr($message, 0, $limit);
     }
 
-    private function routeOrNull(string $route): ?string
+    /**
+     * @param  array<string, mixed>  $parameters
+     */
+    private function routeOrNull(string $route, array $parameters = []): ?string
     {
-        return Route::has($route) ? route($route) : null;
+        if (! Route::has($route)) {
+            return null;
+        }
+
+        try {
+            return route($route, $parameters);
+        } catch (Throwable) {
+            return null;
+        }
     }
 }

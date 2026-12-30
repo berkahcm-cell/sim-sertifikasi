@@ -227,11 +227,11 @@ class AsesorDashboardService extends DashboardService
                 ],
                 'activities' => $this->activities($activities),
                 'quick_actions' => [
-                    $this->shortcut('Jadwal Saya', 'bi-calendar3', null, 'schedules.view'),
-                    $this->shortcut('Daftar Asesi', 'bi-people', null, 'applicants.view'),
-                    $this->shortcut('Instrumen Asesmen', 'bi-clipboard2-check', null, 'assessments.view'),
-                    $this->shortcut('Bukti Asesmen', 'bi-folder2-open', null, 'assessments.view'),
-                    $this->shortcut('Hasil Asesmen', 'bi-clipboard-data', null, 'assessment_results.view'),
+                    $this->shortcut('Jadwal Saya', 'bi-calendar3', 'assessment-schedules.index', 'assessment-schedule.view'),
+                    $this->shortcut('Daftar Asesi', 'bi-people', 'applicants.index', 'applicants.view'),
+                    $this->shortcut('Instrumen Asesmen', 'bi-clipboard2-check', 'assessment-instruments.index', 'assessment-instrument.view'),
+                    $this->shortcut('Bukti Asesmen', 'bi-folder2-open', 'assessment-executions.my.index', 'assessment-execution.view-assigned'),
+                    $this->shortcut('Hasil Asesmen', 'bi-clipboard-data', 'assessment-results.my.index', 'assessment-result.view-assigned'),
                 ],
             ];
         });

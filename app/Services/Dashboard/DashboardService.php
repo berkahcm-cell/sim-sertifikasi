@@ -243,6 +243,7 @@ abstract class DashboardService
     }
 
     /**
+     * @param  array<string, mixed>  $routeParameters
      * @return array{label: string, icon: string, url: string|null, disabled: bool, permission: string|null}
      */
     protected function shortcut(
@@ -250,8 +251,18 @@ abstract class DashboardService
         string $icon,
         ?string $routeName,
         ?string $permission = null,
+        array $routeParameters = [],
     ): array {
-        $url = $routeName !== null && Route::has($routeName) ? route($routeName) : null;
+        $url = null;
+
+        if ($routeName !== null && Route::has($routeName)) {
+            try {
+                $url = route($routeName, $routeParameters);
+            } catch (\Throwable) {
+                // Route membutuhkan parameter yang belum tersedia pada konteks pengguna.
+                $url = null;
+            }
+        }
 
         return [
             'label' => $label,

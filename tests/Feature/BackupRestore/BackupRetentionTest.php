@@ -70,6 +70,11 @@ class BackupRetentionTest extends BackupRestoreTestCase
             'entity_id' => $expired->getKey(),
         ]);
         $this->assertDatabaseHas('audit_logs', ['action' => 'backup.retention.run']);
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $this->superadmin->getKey(),
+            'type' => 'backup.retention_pruned',
+            'category' => 'backup',
+        ]);
 
         $this->assertDatabaseHas('backup_records', ['id' => $protected->getKey()]);
         $this->assertDatabaseHas('backup_records', ['id' => $activeRestore->getKey()]);

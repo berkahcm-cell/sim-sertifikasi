@@ -27,6 +27,7 @@ class BackupService
         private readonly BackupVerifierService $verifier,
         private readonly AuditLogService $audit,
         private readonly BackupNotificationService $notifications,
+        private readonly BackupEmailService $email,
         private readonly PgBinaryLocator $binaries,
     ) {}
 
@@ -70,14 +71,34 @@ class BackupService
             $retentionDays = $this->defaultRetentionForSchedule();
         }
 
+        $storagePath = 'backups/'.now('Asia/Jakarta')->format('Y/m').'/'.$uuid.'.zip';
+        $backupCode = 'BK-'.now('Asia/Jakarta')->format('Ymd').'-'.strtoupper(bin2hex(random_bytes(3)));
+        $locationId = $this->resolveStorageLocationId($disk);
+
+        try {
+            $databaseName = (string) ($this->database->connectionConfig($this->sourceConnection())['database'] ?? '');
+        } catch (Throwable) {
+            $databaseName = '';
+        }
+
         $record = BackupRecord::query()->create([
             'backup_uuid' => $uuid,
+            'backup_code' => $backupCode,
+            'backup_scope' => $type->value,
             'backup_name' => mb_substr($name, 0, 150),
             'backup_type' => $type,
+            'storage_location_id' => $locationId,
             'storage_disk' => $disk,
-            'storage_path' => 'backups/'.now()->format('Y/m').'/'.$uuid.'.zip',
+            'storage_path' => $storagePath,
+            'archive_path' => $storagePath,
+            'archive_filename' => $uuid.'.zip',
             'file_size' => 0,
+            'archive_size' => 0,
             'encryption_status' => $encrypted ? 'encrypted' : 'none',
+            'encryption_enabled' => $encrypted,
+            'encryption_version' => $encrypted ? 'v1' : null,
+            'manifest_path' => $storagePath.'.manifest.json',
+            'database_name' => $databaseName !== '' ? $databaseName : null,
             'application_version' => (string) config('sim_serti.version', '1.0.0'),
             'database_version' => $this->database->serverVersion($this->sourceConnection()),
             'status' => BackupStatus::Pending,
@@ -86,9 +107,11 @@ class BackupService
             'created_by' => $actor?->getKey(),
             'backup_schedule_id' => $schedule?->getKey(),
             'trigger_type' => $trigger,
+            'triggered_by' => $trigger,
             'retention_days' => $retentionDays,
             'description' => $description !== '' ? $description : null,
             'metadata' => [
+                'backup_code' => $backupCode,
                 'preferences' => [
                     'verify_after' => $verifyAfter,
                 ],
@@ -136,6 +159,7 @@ class BackupService
             $record->started_at = now();
             $record->completed_at = null;
             $record->error_message = null;
+            $record->triggered_by = $record->triggered_by ?: $record->trigger_type;
             $record->save();
 
             $this->audit->recordEvent(
@@ -207,6 +231,12 @@ class BackupService
 
             if ($record->verification_status !== VerificationStatus::Failed) {
                 $verifyAfter = $this->shouldVerifyAfter($record);
+
+                if ($verifyAfter) {
+                    $record->status = BackupStatus::Verifying;
+                    $record->save();
+                }
+
                 $archiveCheck = $this->verifier->verifyArchive($packagePath, $record->backup_uuid, $type);
 
                 if (! $archiveCheck['valid']) {
@@ -246,9 +276,15 @@ class BackupService
             $this->storage->putContents($record->storage_disk, $manifestPath, json_encode($sidecar, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 
             $record->storage_path = $storagePath;
+            $record->archive_path = $storagePath;
+            $record->archive_filename = basename($storagePath);
             $record->manifest_path = $manifestPath;
             $record->file_size = $fileSize;
+            $record->archive_size = $fileSize;
             $record->checksum = $checksum;
+            $record->checksum_sha256 = $checksum;
+            $record->encryption_enabled = $record->isEncrypted();
+            $record->encryption_version = $record->isEncrypted() ? 'v1' : null;
             $record->application_version = $manifest['application_version'];
             $record->database_version = $manifest['database_version'];
             $record->status = $preVerified ? BackupStatus::Verified : BackupStatus::Completed;
@@ -256,13 +292,16 @@ class BackupService
             $record->verified_at = $preVerified ? now() : null;
             $record->verification_message = $preVerified ? 'Verifikasi otomatis berhasil.' : 'Menunggu verifikasi manual.';
             $record->completed_at = now();
+            $record->duration_seconds = $record->started_at ? max(0, $record->started_at->diffInSeconds($record->completed_at)) : null;
             $record->metadata = [
                 'schema_version' => 1,
+                'backup_code' => $record->backup_code,
                 'components' => $components,
                 'file_roots' => $manifestExtra['file_roots'],
                 'file_count' => $manifestExtra['file_count'],
                 'encryption' => $record->isEncrypted() ? 'aes-256-gcm' : 'none',
                 'trigger_type' => $record->trigger_type,
+                'triggered_by' => $record->triggered_by,
                 'preferences' => (array) data_get($record->metadata, 'preferences', []),
             ];
             $record->save();
@@ -301,6 +340,12 @@ class BackupService
 
             if ($record->trigger_type !== 'safety' && $this->shouldNotify($record)) {
                 $this->notifications->backupSucceeded($record);
+
+                try {
+                    $this->email->sendCompleted($record);
+                } catch (Throwable) {
+                    // Kegagalan email tidak boleh membatalkan backup yang sudah selesai.
+                }
             }
 
             $this->checkStorageCapacity($record->storage_disk);
@@ -316,6 +361,7 @@ class BackupService
             $record->error_message = $message;
             $record->verification_message = $message;
             $record->completed_at = now();
+            $record->duration_seconds = $record->started_at ? max(0, $record->started_at->diffInSeconds($record->completed_at)) : null;
             $record->save();
 
             $this->audit->recordEvent(
@@ -334,6 +380,12 @@ class BackupService
 
             if ($record->trigger_type !== 'safety' && $this->shouldNotify($record)) {
                 $this->notifications->backupFailed($record, $message);
+
+                try {
+                    $this->email->sendFailed($record, $message);
+                } catch (Throwable) {
+                    // Kegagalan email tidak boleh menutupi error backup.
+                }
             }
 
             return $record;
@@ -465,6 +517,25 @@ class BackupService
             }
         } catch (Throwable) {
             // Peringatan kapasitas tidak boleh menggagalkan backup yang sudah selesai.
+        }
+    }
+
+    private function resolveStorageLocationId(string $disk): ?int
+    {
+        try {
+            return \App\Modules\BackupRestore\Models\BackupStorageLocation::query()
+                ->where('enabled', true)
+                ->where(function ($query) use ($disk): void {
+                    $query->where('configuration->disk', $disk);
+                    if ($disk === 'backups') {
+                        $query->orWhere('is_default', true);
+                    }
+                })
+                ->orderByDesc('is_default')
+                ->orderBy('id')
+                ->value('id');
+        } catch (Throwable) {
+            return null;
         }
     }
 }

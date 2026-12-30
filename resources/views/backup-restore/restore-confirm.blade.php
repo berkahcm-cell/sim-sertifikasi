@@ -26,7 +26,7 @@
         <div class="card-header bg-danger text-white fw-semibold"><i class="bi bi-exclamation-octagon-fill me-1"></i> Konfirmasi Eksekusi Restore</div>
         <div class="card-body">
             <div class="alert alert-danger small" role="alert">
-                <strong>PERINGATAN DATA LOSS:</strong> Tindakan ini akan menimpa {{ $record->backup_type === \App\Modules\BackupRestore\Enums\BackupType::Full ? 'database PostgreSQL dan file aplikasi' : 'database PostgreSQL' }} dengan kondisi backup tanggal <strong>{{ ($record->completed_at ?? $record->created_at)?->format('d-m-Y H:i:s') }} WIB</strong>. Semua data yang dibuat setelah waktu tersebut akan hilang dan tidak dapat dikembalikan kecuali dari safety backup yang dibuat otomatis (bila berhasil). Aplikasi akan masuk mode pemeliharaan selama proses.
+                <strong>PERINGATAN DATA LOSS:</strong> Tindakan ini akan menimpa {{ $record->backup_type === \App\Modules\BackupRestore\Enums\BackupType::Full ? 'database PostgreSQL dan file aplikasi' : ($record->backup_type === \App\Modules\BackupRestore\Enums\BackupType::File ? 'file aplikasi' : 'database PostgreSQL') }} dengan kondisi backup tanggal <strong>{{ ($record->completed_at ?? $record->created_at)?->format('d-m-Y H:i:s') }} WIB</strong>. Semua data yang dibuat setelah waktu tersebut akan hilang dan tidak dapat dikembalikan kecuali dari safety backup yang dibuat otomatis (bila berhasil). Aplikasi akan masuk mode pemeliharaan selama proses.
             </div>
 
             @if ($activeRestore)
@@ -47,6 +47,7 @@
                 <div class="col-md-6">
                     <div class="border rounded p-2 h-100">
                         <div class="text-muted text-uppercase fw-semibold">Otorisasi</div>
+                        <div>Target environment: <span class="fw-semibold">{{ $authorization['target_environment'] ?? 'production' }}</span></div>
                         <div>Alasan: {{ $authorization['reason'] ?? '-' }}</div>
                         <div>Berlaku sampai: {{ \Illuminate\Support\Carbon::createFromTimestamp((int) ($authorization['expires_at'] ?? 0))->timezone('Asia/Jakarta')->format('d-m-Y H:i:s') }} WIB</div>
                         <div>Token otorisasi bersifat sekali pakai.</div>

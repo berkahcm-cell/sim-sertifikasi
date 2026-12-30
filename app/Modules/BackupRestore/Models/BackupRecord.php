@@ -18,14 +18,24 @@ class BackupRecord extends Model
 
     protected $fillable = [
         'backup_uuid',
+        'backup_code',
+        'backup_scope',
         'backup_name',
         'backup_type',
+        'storage_location_id',
         'storage_disk',
         'storage_path',
+        'archive_path',
+        'archive_filename',
         'file_size',
+        'archive_size',
         'checksum',
+        'checksum_sha256',
         'encryption_status',
+        'encryption_enabled',
+        'encryption_version',
         'manifest_path',
+        'database_name',
         'application_version',
         'database_version',
         'status',
@@ -35,12 +45,14 @@ class BackupRecord extends Model
         'created_by',
         'backup_schedule_id',
         'trigger_type',
+        'triggered_by',
         'retention_days',
         'description',
         'metadata',
         'started_at',
         'completed_at',
         'verified_at',
+        'duration_seconds',
         'error_message',
     ];
 
@@ -51,13 +63,21 @@ class BackupRecord extends Model
             'status' => BackupStatus::class,
             'verification_status' => VerificationStatus::class,
             'file_size' => 'integer',
+            'archive_size' => 'integer',
+            'duration_seconds' => 'integer',
             'is_protected' => 'boolean',
+            'encryption_enabled' => 'boolean',
             'retention_days' => 'integer',
             'metadata' => 'array',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
             'verified_at' => 'datetime',
         ];
+    }
+
+    public function storageLocation(): BelongsTo
+    {
+        return $this->belongsTo(BackupStorageLocation::class, 'storage_location_id');
     }
 
     public function creator(): BelongsTo
@@ -89,6 +109,7 @@ class BackupRecord extends Model
     {
         return $query->usable()->whereIn('backup_type', [
             BackupType::Database->value,
+            BackupType::File->value,
             BackupType::Full->value,
         ]);
     }
@@ -100,12 +121,12 @@ class BackupRecord extends Model
 
     public function isRestorable(): bool
     {
-        return $this->isUsable() && in_array($this->backup_type, [BackupType::Database, BackupType::Full], true);
+        return $this->isUsable() && in_array($this->backup_type, [BackupType::Database, BackupType::File, BackupType::Full], true);
     }
 
     public function isEncrypted(): bool
     {
-        return $this->encryption_status === 'encrypted';
+        return $this->encryption_status === 'encrypted' || (bool) $this->encryption_enabled;
     }
 
     public function humanSize(): string

@@ -12,7 +12,15 @@
             ]" />
         </x-slot:breadcrumb>
         <x-slot:actions>
-            @if (auth()->user()?->can('backup.create'))
+            @php
+                $historyUser = auth()->user();
+                $historyCanCreate = ($historyUser?->can('backup.manage') ?? false)
+                    || ($historyUser?->can('backup.create') ?? false)
+                    || ($historyUser?->can('backup.create_database') ?? false)
+                    || ($historyUser?->can('backup.create_files') ?? false)
+                    || ($historyUser?->can('backup.create_full') ?? false);
+            @endphp
+            @if ($historyCanCreate)
                 <a href="{{ route('admin.backup-restore.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Buat Backup Baru</a>
             @endif
             <a href="{{ route('admin.backup-restore.dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>

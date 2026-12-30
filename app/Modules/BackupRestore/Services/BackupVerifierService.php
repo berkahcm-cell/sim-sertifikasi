@@ -55,7 +55,7 @@ class BackupVerifierService
             $localFile = $tempDir.DIRECTORY_SEPARATOR.'archive.bin';
             $this->storage->getToLocal($record->storage_disk, $record->storage_path, $localFile);
             $actualChecksum = $this->storage->checksumLocal($localFile);
-            $expectedChecksum = (string) $record->checksum;
+            $expectedChecksum = (string) ($record->checksum ?: $record->checksum_sha256);
 
             if ($expectedChecksum !== '' && hash_equals($expectedChecksum, $actualChecksum)) {
                 $add('checksum', 'Checksum SHA-256', true, 'Checksum arsip sesuai dengan metadata.');
@@ -329,7 +329,7 @@ class BackupVerifierService
         ];
 
         if ($valid) {
-            if (in_array($record->status, [BackupStatus::Completed, BackupStatus::Verified, BackupStatus::Failed], true)
+            if (in_array($record->status, [BackupStatus::Completed, BackupStatus::Verified, BackupStatus::Failed, BackupStatus::Corrupted, BackupStatus::Expired], true)
                 && $record->storage_path !== null) {
                 $record->status = BackupStatus::Verified;
             }
@@ -344,7 +344,7 @@ class BackupVerifierService
             $record->verification_message = $message;
             $record->error_message = $message;
             if (! in_array($record->status, [BackupStatus::Pending, BackupStatus::Running], true) && $record->storage_path !== null) {
-                $record->status = BackupStatus::Failed;
+                $record->status = BackupStatus::Corrupted;
             }
         }
 
@@ -364,8 +364,12 @@ class BackupVerifierService
             $valid ? 'Verifikasi backup berhasil.' : 'Verifikasi backup gagal: checksum/manifest tidak valid.',
         );
 
-        if (! $valid && $notify) {
-            $this->notifications->verificationFailed($record, $message);
+        if ($notify) {
+            if ($valid) {
+                $this->notifications->verificationSucceeded($record);
+            } else {
+                $this->notifications->verificationFailed($record, $message);
+            }
         }
 
         return $record;
@@ -386,8 +390,8 @@ class BackupVerifierService
     {
         $reason = null;
 
-        if (! in_array($record->backup_type, [BackupType::Database, BackupType::Full], true)) {
-            $reason = 'Restore hanya mendukung backup database atau full backup.';
+        if (! in_array($record->backup_type, [BackupType::Database, BackupType::File, BackupType::Full], true)) {
+            $reason = 'Jenis backup tidak mendukung restore.';
 
             return false;
         }

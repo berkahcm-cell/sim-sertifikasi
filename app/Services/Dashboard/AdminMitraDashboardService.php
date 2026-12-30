@@ -227,11 +227,11 @@ class AdminMitraDashboardService extends DashboardService
                 ],
                 'activities' => $this->activities($activities),
                 'quick_actions' => [
-                    $this->shortcut('Tambah Peserta', 'bi-person-plus', null, 'applicants.create'),
-                    $this->shortcut('Daftarkan Peserta', 'bi-clipboard-plus', null, 'registrations.create'),
-                    $this->shortcut('Status Pendaftaran', 'bi-list-check', null, 'registrations.view'),
-                    $this->shortcut('Lihat Jadwal', 'bi-calendar3', null, 'schedules.view'),
-                    $this->shortcut('Laporan Mitra', 'bi-bar-chart-line', null, 'reports.view'),
+                    $this->shortcut('Data Peserta', 'bi-people', 'applicants.index', 'applicants.view'),
+                    $this->shortcut('Tambah Peserta', 'bi-person-plus', 'applicants.create', 'applicants.create'),
+                    $this->shortcut('Status Pendaftaran', 'bi-list-check', 'registrations.index', 'registrations.view'),
+                    $this->shortcut('Lihat Jadwal', 'bi-calendar3', 'assessment-schedules.index', 'assessment-schedule.view'),
+                    $this->shortcut('Laporan Mitra', 'bi-bar-chart-line', 'admin.reports.mitras.index', 'reports.mitra.view'),
                 ],
             ];
         });

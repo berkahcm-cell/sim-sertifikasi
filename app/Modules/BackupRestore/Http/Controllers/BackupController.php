@@ -52,6 +52,29 @@ final class BackupController extends Controller
         ]);
     }
 
+    public function show(BackupRecord $backupRecord, BackupStorageService $storage): View
+    {
+        Gate::authorize('view', $backupRecord);
+
+        $backupRecord->load(['creator', 'schedule', 'storageLocation']);
+
+        $sidecar = null;
+        if ($backupRecord->manifest_path && $storage->exists($backupRecord->storage_disk, $backupRecord->manifest_path)) {
+            try {
+                $raw = $storage->disk($backupRecord->storage_disk)->get((string) $backupRecord->manifest_path);
+                $decoded = is_string($raw) ? json_decode($raw, true, 512, JSON_THROW_ON_ERROR) : null;
+                $sidecar = is_array($decoded) ? $decoded : null;
+            } catch (\Throwable) {
+                $sidecar = null;
+            }
+        }
+
+        return view('backup-restore.show', [
+            'record' => $backupRecord,
+            'sidecar' => $sidecar,
+        ]);
+    }
+
     public function store(
         Request $request,
         BackupService $backups,
@@ -68,6 +91,8 @@ final class BackupController extends Controller
             'verify_after' => ['nullable', 'boolean'],
             'queue' => ['nullable', 'boolean'],
         ]);
+
+        Gate::authorize('createType', [BackupRecord::class, (string) $validated['backup_type']]);
 
         try {
             /** @var User $user */
@@ -87,7 +112,7 @@ final class BackupController extends Controller
 
             $record = $backups->run($record);
 
-            if ($record->status === BackupStatus::Failed) {
+            if (in_array($record->status, [BackupStatus::Failed, BackupStatus::Corrupted], true)) {
                 return redirect()
                     ->route('admin.backup-restore.history.index')
                     ->with('error', 'Backup gagal: '.($record->error_message ?? 'terjadi kesalahan.'));
@@ -165,10 +190,11 @@ final class BackupController extends Controller
         );
 
         $extension = str_ends_with((string) $backupRecord->storage_path, '.enc') ? '.zip.enc' : '.zip';
+        $filename = $backupRecord->archive_filename ?: ($backupRecord->backup_uuid.$extension);
 
         return $storage->disk($backupRecord->storage_disk)->download(
             (string) $backupRecord->storage_path,
-            $backupRecord->backup_uuid.$extension,
+            $filename,
         );
     }
 

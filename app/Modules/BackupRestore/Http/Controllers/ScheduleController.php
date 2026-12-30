@@ -7,6 +7,7 @@ use App\Modules\BackupRestore\Enums\BackupFrequency;
 use App\Modules\BackupRestore\Enums\BackupType;
 use App\Modules\BackupRestore\Models\BackupRecord;
 use App\Modules\BackupRestore\Models\BackupSchedule;
+use App\Modules\BackupRestore\Services\BackupEmailService;
 use App\Modules\BackupRestore\Services\BackupSchedulerService;
 use App\Modules\BackupRestore\Services\BackupStorageService;
 use App\Modules\UserManagement\Services\AuditLogService;
@@ -19,8 +20,12 @@ use Illuminate\View\View;
 
 final class ScheduleController extends Controller
 {
-    public function index(Request $request, BackupStorageService $storage, BackupSchedulerService $scheduler): View
-    {
+    public function index(
+        Request $request,
+        BackupStorageService $storage,
+        BackupSchedulerService $scheduler,
+        BackupEmailService $email,
+    ): View {
         Gate::authorize('manageSchedule', BackupRecord::class);
 
         $schedules = BackupSchedule::query()->with('creator')->orderBy('id')->get();
@@ -46,6 +51,9 @@ final class ScheduleController extends Controller
             'diskOptions' => $storage->diskOptions(),
             'dayOptions' => [0 => 'Minggu', 1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu'],
             'previewNextRun' => $editing ? $scheduler->nextRunAt($editing) : null,
+            'emailEnabled' => $email->enabled(),
+            'emailRecipients' => $email->recipients(),
+            'emailAttach' => $email->attachEnabled(),
         ]);
     }
 

@@ -245,11 +245,23 @@ class AdminTukDashboardService extends DashboardService
                 ],
                 'activities' => $this->activities($activities),
                 'quick_actions' => [
-                    $this->shortcut('Jadwal Asesmen', 'bi-calendar3', null, 'schedules.view'),
-                    $this->shortcut('Peserta', 'bi-people', null, 'applicants.view'),
-                    $this->shortcut('Asesor', 'bi-person-badge', null, 'assessors.view'),
-                    $this->shortcut('Data Fasilitas TUK', 'bi-tools', null, 'tuks.view'),
-                    $this->shortcut('Dokumen TUK', 'bi-folder2-open', null, 'tuks.view'),
+                    $this->shortcut('Jadwal Asesmen', 'bi-calendar3', 'assessment-schedules.index', 'assessment-schedule.view'),
+                    $this->shortcut('Peserta', 'bi-people', 'applicants.index', 'applicants.view'),
+                    $this->shortcut('Asesor', 'bi-person-badge', 'assessors.index', 'assessors.view'),
+                    $this->shortcut(
+                        'Data Fasilitas TUK',
+                        'bi-tools',
+                        $tukId ? 'tuks.facilities.index' : 'tuks.index',
+                        'tuks.view',
+                        $tukId ? ['tuk' => $tukId] : [],
+                    ),
+                    $this->shortcut(
+                        'Dokumen TUK',
+                        'bi-folder2-open',
+                        $tukId ? 'tuks.documents.index' : 'tuks.index',
+                        'tuks.view',
+                        $tukId ? ['tuk' => $tukId] : [],
+                    ),
                 ],
             ];
         });

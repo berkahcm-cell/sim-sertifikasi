@@ -136,8 +136,9 @@ class FileBackupService
     }
 
     /**
-     * Ekstrak arsip file backup ke root terkonfigurasi. Path relatif divalidasi
-     * ketat untuk mencegah path traversal.
+     * Ekstrak arsip file backup ke staging privat terlebih dahulu, validasi
+     * seluruh entri (path traversal, symlink, ukuran/rasio kompresi), lalu
+     * salin ke root terkonfigurasi setelah validasi selesai.
      *
      * @return array{restored_files: int, roots: int}
      */
@@ -153,10 +154,24 @@ class FileBackupService
         }
 
         $roots = $this->resolveRoots();
+        $publicRoot = $this->absolutePath('public');
+        $stagingDir = null;
         $restored = 0;
         $usedRoots = [];
+        $entries = [];
+
+        $maxFiles = max(1, (int) config('sim_serti.backup.restore_max_files', 10000));
+        $maxUncompressedBytes = max(1, (int) config('sim_serti.backup.restore_max_uncompressed_bytes', 2147483648));
+        $maxRatio = max(1, (int) config('sim_serti.backup.restore_max_compression_ratio', 200));
 
         try {
+            if ($zip->numFiles > $maxFiles) {
+                throw new RuntimeException('Jumlah file di dalam arsip backup melebihi batas aman.');
+            }
+
+            $totalUncompressed = 0;
+            $totalCompressed = 0;
+
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $name = $zip->getNameIndex($i);
                 if (! is_string($name) || $name === 'roots.json' || str_ends_with($name, '/')) {
@@ -178,45 +193,155 @@ class FileBackupService
                     throw new RuntimeException('Path file di dalam arsip backup tidak aman.');
                 }
 
-                $targetRoot = $roots[$index];
+                if ($this->isSymlinkEntry($zip, $i)) {
+                    throw new RuntimeException('Arsip backup mengandung symlink yang tidak diizinkan.');
+                }
 
-                if ($this->isWithin($targetRoot, $this->absolutePath('public'))) {
+                $stat = $zip->statIndex($i);
+                $size = (int) ($stat['size'] ?? 0);
+                $compressed = (int) ($stat['comp_size'] ?? 0);
+
+                if ($size < 0 || $compressed < 0) {
+                    throw new RuntimeException('Metadata ukuran entri arsip backup tidak valid.');
+                }
+
+                $totalUncompressed += $size;
+                $totalCompressed += $compressed;
+
+                if ($totalUncompressed > $maxUncompressedBytes) {
+                    throw new RuntimeException('Ukuran hasil ekstraksi arsip backup melebihi batas aman.');
+                }
+
+                $targetRoot = $roots[$index];
+                if ($this->isWithin($targetRoot, $publicRoot)) {
                     throw new RuntimeException('Restore file ke direktori public ditolak.');
                 }
 
-                $target = rtrim($targetRoot, '\\/').DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relative);
-                $parent = dirname($target);
+                $entries[] = [
+                    'index' => $i,
+                    'name' => $name,
+                    'root_index' => $index,
+                    'relative' => $relative,
+                    'size' => $size,
+                ];
+            }
 
-                if (! is_dir($parent) && ! @mkdir($parent, 0770, true) && ! is_dir($parent)) {
-                    throw new RuntimeException('Direktori tujuan restore file tidak dapat dibuat.');
+            if ($totalUncompressed > 0 && $totalUncompressed > max(1, $totalCompressed) * $maxRatio) {
+                throw new RuntimeException('Rasio kompresi arsip backup mencurigakan (potensi archive bomb).');
+            }
+
+            $stagingDir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
+                .DIRECTORY_SEPARATOR.'sim-serti-file-restore-'.bin2hex(random_bytes(8));
+            if (! @mkdir($stagingDir, 0700, true) && ! is_dir($stagingDir)) {
+                throw new RuntimeException('Direktori staging restore file tidak dapat dibuat.');
+            }
+
+            // Tahap 1: ekstrak ke staging tanpa menyentuh direktori aplikasi.
+            foreach ($entries as $entry) {
+                $staged = $stagingDir.DIRECTORY_SEPARATOR.$entry['root_index'].DIRECTORY_SEPARATOR
+                    .str_replace('/', DIRECTORY_SEPARATOR, $entry['relative']);
+                $stagedParent = dirname($staged);
+
+                if (! is_dir($stagedParent) && ! @mkdir($stagedParent, 0700, true) && ! is_dir($stagedParent)) {
+                    throw new RuntimeException('Direktori staging restore file tidak dapat dibuat.');
                 }
 
-                $stream = $zip->getStream($name);
+                $stream = $zip->getStream($entry['name']);
                 if ($stream === false) {
                     throw new RuntimeException('Gagal membaca file dari arsip backup.');
                 }
 
-                $out = fopen($target, 'wb');
+                $out = fopen($staged, 'wb');
                 if ($out === false) {
                     fclose($stream);
-                    throw new RuntimeException('File tujuan restore tidak dapat ditulis.');
+                    throw new RuntimeException('File staging restore tidak dapat ditulis.');
                 }
 
                 try {
-                    stream_copy_to_stream($stream, $out);
+                    $written = stream_copy_to_stream($stream, $out);
                 } finally {
                     fclose($stream);
                     fclose($out);
                 }
 
+                if ($written === false || (int) $written !== (int) $entry['size']) {
+                    throw new RuntimeException('Ukuran file hasil ekstraksi tidak sesuai metadata arsip.');
+                }
+            }
+
+            // Tahap 2: setelah seluruh entri valid, salin ke root tujuan.
+            foreach ($entries as $entry) {
+                $index = $entry['root_index'];
+                $targetRoot = $roots[$index];
+                $target = rtrim($targetRoot, '\\/').DIRECTORY_SEPARATOR
+                    .str_replace('/', DIRECTORY_SEPARATOR, $entry['relative']);
+
+                if (! $this->isWithin($target, $targetRoot)) {
+                    throw new RuntimeException('Path file di dalam arsip backup tidak aman.');
+                }
+
+                $parent = dirname($target);
+                if (! is_dir($parent) && ! @mkdir($parent, 0770, true) && ! is_dir($parent)) {
+                    throw new RuntimeException('Direktori tujuan restore file tidak dapat dibuat.');
+                }
+
+                $staged = $stagingDir.DIRECTORY_SEPARATOR.$index.DIRECTORY_SEPARATOR
+                    .str_replace('/', DIRECTORY_SEPARATOR, $entry['relative']);
+
+                if (! @copy($staged, $target)) {
+                    throw new RuntimeException('File tujuan restore tidak dapat ditulis.');
+                }
+
+                @chmod($target, 0640);
                 $restored++;
                 $usedRoots[$index] = true;
             }
         } finally {
             $zip->close();
+            if (is_string($stagingDir) && is_dir($stagingDir)) {
+                $this->removeDirectory($stagingDir);
+            }
         }
 
         return ['restored_files' => $restored, 'roots' => count($usedRoots)];
+    }
+
+    private function isSymlinkEntry(ZipArchive $zip, int $index): bool
+    {
+        $opsys = 0;
+        $attributes = 0;
+
+        if (! $zip->getExternalAttributesIndex($index, $opsys, $attributes)) {
+            return false;
+        }
+
+        if ($opsys !== ZipArchive::OPSYS_UNIX) {
+            return false;
+        }
+
+        $mode = ($attributes >> 16) & 0170000;
+
+        return $mode === 0120000;
+    }
+
+    private function removeDirectory(string $directory): void
+    {
+        if (! is_dir($directory)) {
+            return;
+        }
+
+        $items = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST,
+        );
+
+        foreach ($items as $item) {
+            $item->isDir() && ! $item->isLink()
+                ? @rmdir($item->getPathname())
+                : @unlink($item->getPathname());
+        }
+
+        @rmdir($directory);
     }
 
     /**

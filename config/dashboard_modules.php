@@ -957,8 +957,8 @@ return [
             'description' => 'Kelola backup dan pemulihan data.',
             'icon' => 'bi-shield-fill-check',
             'route' => 'admin.backup-restore.dashboard',
-            'permission' => 'backup.view',
-            'active' => 'admin.backup-restore.*',
+            'permission' => ['backup.view', 'backup.manage'],
+            'active' => 'admin.backup*',
         ],
         'administrasi-sistem.audit-log' => [
             'group' => 'administrasi-sistem',

@@ -1,5 +1,31 @@
 @extends('layouts.app')
 
+@php
+    $dashUser = auth()->user();
+    $dashCanManage = $dashUser?->can('backup.manage') ?? false;
+    $dashCanCreate = $dashCanManage || ($dashUser?->can('backup.create') ?? false)
+        || ($dashUser?->can('backup.create_database') ?? false)
+        || ($dashUser?->can('backup.create_files') ?? false)
+        || ($dashUser?->can('backup.create_full') ?? false);
+    $dashIsSuperadmin = (bool) $dashUser?->hasRole('superadmin');
+    $dashCanRestoreDb = $dashIsSuperadmin && ($dashCanManage || ($dashUser?->can('backup.restore_database') ?? false));
+    $dashCanRestoreFiles = $dashIsSuperadmin && ($dashCanManage || ($dashUser?->can('backup.restore_files') ?? false));
+    $dashCanRestoreFull = $dashIsSuperadmin && ($dashCanManage || ($dashUser?->can('backup.restore_full') ?? false));
+    $dashMenu = [
+        ['label' => 'Dashboard Backup', 'desc' => 'Ringkasan kondisi backup', 'route' => 'admin.backup-restore.dashboard', 'icon' => 'bi-speedometer2', 'show' => ($dashUser?->can('backup.view') ?? false) || $dashCanManage],
+        ['label' => 'Buat Backup Baru', 'desc' => 'Database, file, atau full backup', 'route' => 'admin.backup-restore.create', 'icon' => 'bi-plus-circle', 'show' => $dashCanCreate],
+        ['label' => 'Riwayat Backup', 'desc' => 'Daftar seluruh arsip backup', 'route' => 'admin.backup-restore.history.index', 'icon' => 'bi-clock-history', 'show' => ($dashUser?->can('backup.view_history') ?? false) || $dashCanManage],
+        ['label' => 'Jadwal Backup Otomatis', 'desc' => 'Atur jadwal harian, mingguan, bulanan', 'route' => 'admin.backup-restore.schedules.index', 'icon' => 'bi-calendar2-week', 'show' => ($dashUser?->can('backup.manage_schedule') ?? false) || $dashCanManage],
+        ['label' => 'Restore Database', 'desc' => 'Pulihkan data PostgreSQL', 'route' => 'admin.backup-restore.restore.index', 'icon' => 'bi-database-fill-down', 'show' => $dashCanRestoreDb],
+        ['label' => 'Restore File', 'desc' => 'Pulihkan file dan dokumen', 'route' => 'admin.backup-restore.restore.index', 'icon' => 'bi-folder-symlink', 'show' => $dashCanRestoreFiles],
+        ['label' => 'Full Restore', 'desc' => 'Pulihkan database dan file', 'route' => 'admin.backup-restore.restore.index', 'icon' => 'bi-arrow-counterclockwise', 'show' => $dashCanRestoreFull],
+        ['label' => 'Verifikasi Backup', 'desc' => 'Periksa checksum dan manifest', 'route' => 'admin.backup-restore.verify.index', 'icon' => 'bi-patch-check', 'show' => ($dashUser?->can('backup.verify') ?? false) || $dashCanManage],
+        ['label' => 'Pengaturan Retensi', 'desc' => 'Kebijakan masa simpan arsip', 'route' => 'admin.backup-restore.retention.index', 'icon' => 'bi-hourglass-split', 'show' => ($dashUser?->can('backup.manage_retention') ?? false) || $dashCanManage],
+        ['label' => 'Riwayat Restore', 'desc' => 'Catatan permintaan restore', 'route' => 'admin.backup-restore.restore-history.index', 'icon' => 'bi-journal-arrow-counterclockwise', 'show' => ($dashUser?->can('backup.view_history') ?? false) || $dashCanManage],
+        ['label' => 'Penyimpanan Backup', 'desc' => 'Lokasi dan kapasitas arsip', 'route' => 'admin.backup-restore.storage.index', 'icon' => 'bi-hdd-stack', 'show' => ($dashUser?->can('backup.manage_storage') ?? false) || $dashCanManage],
+    ];
+@endphp
+
 @section('title', 'Dashboard Backup & Restore')
 
 @section('page-header')
@@ -12,10 +38,10 @@
             ]" />
         </x-slot:breadcrumb>
         <x-slot:actions>
-            @if (auth()->user()?->can('backup.create'))
+            @if ($dashCanCreate)
                 <a href="{{ route('admin.backup-restore.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i> Buat Backup Baru</a>
             @endif
-            @if (auth()->user()?->can('backup.view_history'))
+            @if (($dashUser?->can('backup.view_history') ?? false) || $dashCanManage)
                 <a href="{{ route('admin.backup-restore.history.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clock-history me-1"></i> Riwayat Backup</a>
             @endif
         </x-slot:actions>
@@ -24,6 +50,25 @@
 
 @section('content')
     @include('backup-restore._nav')
+
+    <div class="row g-2 mb-3">
+        @foreach ($dashMenu as $menu)
+            @continue(! $menu['show'])
+            <div class="col-6 col-md-4 col-xl-3">
+                <a href="{{ route($menu['route']) }}" class="card sim-card h-100 text-decoration-none text-reset">
+                    <div class="card-body py-2 px-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="btn btn-sm btn-light border"><i class="bi {{ $menu['icon'] }}"></i></span>
+                            <span class="min-w-0">
+                                <span class="d-block fw-semibold small">{{ $menu['label'] }}</span>
+                                <span class="d-block text-muted" style="font-size:.72rem;">{{ $menu['desc'] }}</span>
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @endforeach
+    </div>
 
     @if ($summary['failed_count'] > 0)
         <div class="alert alert-danger small" role="alert">
@@ -85,7 +130,7 @@
                 <div class="card-body">
                     <div class="text-muted small text-uppercase fw-semibold">Restore Terakhir</div>
                     @if ($summary['last_restore'])
-                        <div class="fw-bold">{{ $summary['last_restore']->restore_type === 'full' ? 'Full Restore' : 'Database Restore' }}</div>
+                        <div class="fw-bold">{{ ['full' => 'Full Restore', 'file' => 'File Restore', 'database' => 'Database Restore'][$summary['last_restore']->restore_type ?? 'database'] ?? 'Restore' }}</div>
                         <div class="small text-muted">oleh {{ $summary['last_restore']->requester?->name ?? '-' }}</div>
                         <div class="small">{{ ($summary['last_restore']->completed_at ?? $summary['last_restore']->created_at)?->format('d-m-Y H:i') }} WIB</div>
                         <span class="badge text-bg-{{ $summary['last_restore']->status?->badgeClass() ?? 'secondary' }} mt-1">{{ $summary['last_restore']->status?->label() ?? '-' }}</span>

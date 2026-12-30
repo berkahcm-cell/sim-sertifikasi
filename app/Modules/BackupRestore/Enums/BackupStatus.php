@@ -6,18 +6,26 @@ enum BackupStatus: string
 {
     case Pending = 'pending';
     case Running = 'running';
+    case Verifying = 'verifying';
     case Completed = 'completed';
-    case Failed = 'failed';
     case Verified = 'verified';
+    case Failed = 'failed';
+    case Corrupted = 'corrupted';
+    case Expired = 'expired';
+    case Deleted = 'deleted';
 
     public function label(): string
     {
         return match ($this) {
             self::Pending => 'Pending',
-            self::Running => 'Running',
-            self::Completed => 'Completed',
-            self::Failed => 'Failed',
-            self::Verified => 'Verified',
+            self::Running => 'Berjalan',
+            self::Verifying => 'Sedang Diverifikasi',
+            self::Completed => 'Selesai',
+            self::Verified => 'Terverifikasi',
+            self::Failed => 'Gagal',
+            self::Corrupted => 'Rusak',
+            self::Expired => 'Kedaluwarsa',
+            self::Deleted => 'Dihapus',
         };
     }
 
@@ -25,10 +33,12 @@ enum BackupStatus: string
     {
         return match ($this) {
             self::Pending => 'secondary',
-            self::Running => 'info',
+            self::Running, self::Verifying => 'info',
             self::Completed => 'primary',
-            self::Failed => 'danger',
             self::Verified => 'success',
+            self::Failed, self::Corrupted => 'danger',
+            self::Expired => 'warning',
+            self::Deleted => 'dark',
         };
     }
 

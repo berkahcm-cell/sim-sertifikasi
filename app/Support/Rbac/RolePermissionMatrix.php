@@ -99,7 +99,7 @@ class RolePermissionMatrix
                 'reports.view', 'reports.export',
                 ...self::reportPermissions(true),
                 ...self::assessmentAdminPermissions(UserRole::AdminLsp->value),
-                'backup.view', 'backup.create', 'backup.download', 'backup.view_history',
+                'backup.view', 'backup.view_history',
                 'audit_logs.view',
                 'public_portal.view', 'public_portal.manage-guides', 'public_portal.manage-faqs',
                 'public_portal.manage-announcements', 'public_portal.manage-banners',

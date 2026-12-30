@@ -73,7 +73,7 @@ final class RetentionController extends Controller
 
         BackupSchedule::query()->where('frequency', 'daily')->update(['retention_days' => (int) $validated['daily_days']]);
         BackupSchedule::query()->where('frequency', 'weekly')->update(['retention_days' => (int) $validated['weekly_days']]);
-        BackupSchedule::query()->where('frequency', 'monthly')->update(['retention_days' => (int) $validated['monthly_days']]);
+        BackupSchedule::query()->whereIn('frequency', ['monthly', 'end_of_month'])->update(['retention_days' => (int) $validated['monthly_days']]);
 
         $audit->recordEvent(
             $user,

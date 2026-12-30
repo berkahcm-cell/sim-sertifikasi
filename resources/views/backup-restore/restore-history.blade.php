@@ -12,7 +12,16 @@
             ]" />
         </x-slot:breadcrumb>
         <x-slot:actions>
-            @if (auth()->user()?->hasRole('superadmin') && auth()->user()?->can('backup.restore'))
+            @php
+                $rhUser = auth()->user();
+                $rhCanRestore = (bool) $rhUser?->hasRole('superadmin') && (
+                    ($rhUser?->can('backup.manage') ?? false)
+                    || ($rhUser?->can('backup.restore_database') ?? false)
+                    || ($rhUser?->can('backup.restore_files') ?? false)
+                    || ($rhUser?->can('backup.restore_full') ?? false)
+                );
+            @endphp
+            @if ($rhCanRestore)
                 <a href="{{ route('admin.backup-restore.restore.index') }}" class="btn btn-outline-danger btn-sm"><i class="bi bi-arrow-counterclockwise me-1"></i> Restore Data</a>
             @endif
         </x-slot:actions>
@@ -54,6 +63,7 @@
                         <th>Waktu</th>
                         <th>Backup</th>
                         <th>Jenis</th>
+                        <th>Target</th>
                         <th>Diminta Oleh</th>
                         <th>Alasan</th>
                         <th>Status</th>
@@ -78,7 +88,8 @@
                                     <span class="text-muted">Backup #{{ $history->backup_record_id }} (tidak ditemukan)</span>
                                 @endif
                             </td>
-                            <td class="small">{{ $history->restore_type === 'full' ? 'Full Restore' : 'Database Restore' }}</td>
+                            <td class="small">{{ ['full' => 'Full Restore', 'file' => 'File Restore', 'database' => 'Database Restore'][$history->restore_type ?? 'database'] ?? 'Restore' }}</td>
+                            <td class="small">{{ $history->target_environment ?? 'production' }}</td>
                             <td class="small">{{ $history->requester?->name ?? '-' }}</td>
                             <td class="small" style="max-width: 240px;">{{ $history->restore_reason }}</td>
                             <td>
@@ -109,7 +120,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada riwayat restore.</td></tr>
+                        <tr><td colspan="9" class="text-center text-muted py-4">Belum ada riwayat restore.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -16,6 +16,7 @@ class RetentionService
         private readonly BackupSettingsService $settings,
         private readonly BackupStorageService $storage,
         private readonly AuditLogService $audit,
+        private readonly BackupNotificationService $notifications,
     ) {}
 
     /**
@@ -34,6 +35,8 @@ class RetentionService
                 BackupStatus::Completed->value,
                 BackupStatus::Verified->value,
                 BackupStatus::Failed->value,
+                BackupStatus::Corrupted->value,
+                BackupStatus::Expired->value,
             ])
             ->whereNotNull('completed_at')
             ->orderBy('completed_at')
@@ -79,6 +82,9 @@ class RetentionService
                 continue;
             }
 
+            $record->status = BackupStatus::Expired;
+            $record->save();
+
             $this->deleteRecordInternal($record, $actor, 'retention.delete');
             $deleted++;
             $items[] = ['id' => $record->getKey(), 'name' => $record->backup_name, 'reason' => 'deleted'];
@@ -94,6 +100,7 @@ class RetentionService
                 ['deleted' => $deleted, 'skipped' => $skipped],
                 'Kebijakan retensi backup dijalankan.',
             );
+            $this->notifications->retentionPruned($deleted, $skipped);
         }
 
         return ['deleted' => $deleted, 'skipped' => $skipped, 'items' => $items];
@@ -166,10 +173,11 @@ class RetentionService
     {
         return RestoreHistory::query()
             ->whereIn('status', ['pending', 'running'])
-            ->get(['backup_record_id', 'pre_restore_backup_id'])
+            ->get(['backup_record_id', 'pre_restore_backup_id', 'safety_backup_id'])
             ->flatMap(static fn (RestoreHistory $history): array => array_filter([
                 $history->backup_record_id,
                 $history->pre_restore_backup_id,
+                $history->safety_backup_id,
             ]))
             ->map(static fn ($id): int => (int) $id)
             ->unique()

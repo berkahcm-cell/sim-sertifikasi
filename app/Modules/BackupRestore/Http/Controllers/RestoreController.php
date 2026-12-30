@@ -47,7 +47,7 @@ final class RestoreController extends Controller
 
     public function show(Request $request, BackupRecord $backupRecord, RestoreService $restoreService): View
     {
-        Gate::authorize('restore', BackupRecord::class);
+        Gate::authorize('restore', $backupRecord);
 
         $preflight = $restoreService->preflight($backupRecord);
 
@@ -58,21 +58,25 @@ final class RestoreController extends Controller
             'reasonMin' => (int) config('sim_serti.backup.restore_reason_min_length', 10),
             'activeRestore' => $this->activeRestore(),
             'hasPendingAuth' => $this->validAuthorization($request, $backupRecord) !== null,
+            'allowedEnvironments' => $this->allowedEnvironments(),
         ]);
     }
 
     public function authorizeRestore(Request $request, BackupRecord $backupRecord, RestoreService $restoreService): RedirectResponse
     {
-        Gate::authorize('restore', BackupRecord::class);
+        Gate::authorize('restore', $backupRecord);
 
         $reasonMin = (int) config('sim_serti.backup.restore_reason_min_length', 10);
+        $environment = $this->allowedEnvironments();
         $validated = $request->validate([
             'current_password' => ['required', 'string'],
             'reason' => ['required', 'string', 'min:'.$reasonMin, 'max:1000'],
+            'target_environment' => ['nullable', 'string', \Illuminate\Validation\Rule::in($environment)],
             'confirm_restore' => ['accepted'],
         ], [
             'confirm_restore.accepted' => 'Anda wajib mencentang konfirmasi eksplisit risiko restore.',
             'reason.min' => "Alasan restore minimal {$reasonMin} karakter.",
+            'target_environment.in' => 'Target environment restore tidak diizinkan.',
         ]);
 
         /** @var User $user */
@@ -100,6 +104,7 @@ final class RestoreController extends Controller
             'backup_record_id' => $backupRecord->getKey(),
             'user_id' => $user->getKey(),
             'reason' => trim((string) $validated['reason']),
+            'target_environment' => (string) ($validated['target_environment'] ?? $environment[0]),
             'token' => Str::random(64),
             'expires_at' => now()->addMinutes($ttl)->timestamp,
         ]);
@@ -111,7 +116,7 @@ final class RestoreController extends Controller
 
     public function confirm(Request $request, BackupRecord $backupRecord, RestoreService $restoreService): View|RedirectResponse
     {
-        Gate::authorize('restore', BackupRecord::class);
+        Gate::authorize('restore', $backupRecord);
 
         $authorization = $this->validAuthorization($request, $backupRecord);
         if (! $authorization) {
@@ -142,7 +147,7 @@ final class RestoreController extends Controller
 
     public function execute(Request $request, BackupRecord $backupRecord, RestoreService $restoreService): RedirectResponse
     {
-        Gate::authorize('restore', BackupRecord::class);
+        Gate::authorize('restore', $backupRecord);
 
         $validated = $request->validate([
             'authorization_token' => ['required', 'string'],
@@ -181,8 +186,10 @@ final class RestoreController extends Controller
 
         $history = RestoreHistory::query()->create([
             'backup_record_id' => $backupRecord->getKey(),
-            'restore_type' => $backupRecord->backup_type === BackupType::Full ? 'full' : 'database',
+            'restore_type' => $backupRecord->backup_type?->value ?? 'database',
+            'target_environment' => (string) ($authorization['target_environment'] ?? $this->allowedEnvironments()[0]),
             'requested_by' => $user->getKey(),
+            'approved_by' => $user->getKey(),
             'restore_reason' => (string) $authorization['reason'],
             'status' => RestoreStatus::Pending,
         ]);
@@ -218,6 +225,7 @@ final class RestoreController extends Controller
     public function history(Request $request): View
     {
         Gate::authorize('viewHistory', BackupRecord::class);
+        // Riwayat restore hanya dapat dilihat pengguna dengan izin riwayat.
 
         $status = (string) $request->query('status', '');
         $query = RestoreHistory::query()->with(['backupRecord', 'requester', 'preRestoreBackup']);
@@ -274,5 +282,17 @@ final class RestoreController extends Controller
             ->whereIn('status', [RestoreStatus::Pending->value, RestoreStatus::Running->value])
             ->latest('id')
             ->first();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function allowedEnvironments(): array
+    {
+        $configured = config('sim_serti.backup.restore_allowed_environments', ['production']);
+
+        return is_array($configured) && $configured !== []
+            ? array_values(array_map('strval', $configured))
+            : ['production'];
     }
 }

@@ -3,7 +3,7 @@
 @section('title', 'Jadwal Backup Otomatis')
 
 @section('page-header')
-    <x-page-header title="Jadwal Backup Otomatis" subtitle="Kelola jadwal backup harian, mingguan, dan bulanan dengan zona waktu Asia/Jakarta (WIB), retensi, enkripsi, verifikasi, dan notifikasi.">
+    <x-page-header title="Jadwal Backup Otomatis" subtitle="Kelola jadwal backup harian, mingguan, bulanan, dan akhir bulan dengan zona waktu Asia/Jakarta (WIB), retensi, enkripsi, verifikasi, notifikasi, dan pengiriman email.">
         <x-slot:breadcrumb>
             <x-breadcrumb :items="[
                 ['label' => 'Beranda', 'url' => route('home')],
@@ -26,6 +26,16 @@
         <i class="bi bi-clock me-1"></i>
         Semua waktu menggunakan zona <strong>Asia/Jakarta (WIB)</strong>. Jadwal dijalankan oleh <code>php artisan schedule:work</code> atau cron <code>* * * * * php artisan schedule:run</code> yang memanggil <code>backup:run-due</code> setiap menit. Pastikan layanan scheduler aktif pada server/Docker.
     </div>
+    @if ($emailEnabled ?? false)
+        <div class="alert alert-info small" role="alert">
+            <i class="bi bi-envelope-check me-1"></i>
+            Setiap backup yang berhasil (kecuali safety backup) dikirim otomatis ke email:
+            <strong>{{ implode(', ', $emailRecipients ?? []) }}</strong>.
+            @if (! ($emailAttach ?? true))
+                Pengiriman lampiran arsip sedang dinonaktifkan.
+            @endif
+        </div>
+    @endif
 
     <div class="row g-3">
         <div class="col-lg-5">
@@ -86,6 +96,7 @@
                             <div class="col-md-6">
                                 <label for="sched_dom" class="form-label fw-semibold">Tanggal (Bulanan)</label>
                                 <input type="number" id="sched_dom" name="day_of_month" min="1" max="31" value="{{ old('day_of_month', $editing?->day_of_month) }}" class="form-control" placeholder="1-31">
+                                <div class="form-text">Untuk frekuensi Akhir Bulan, tanggal diabaikan (selalu dijalankan pada hari terakhir setiap bulan).</div>
                             </div>
                             <div class="col-md-6">
                                 <label for="sched_retention" class="form-label fw-semibold">Retensi (hari)</label>

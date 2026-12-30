@@ -31,19 +31,26 @@ class BackupAccessSecurityTest extends BackupRestoreTestCase
             static fn (string $permission): bool => str_starts_with($permission, 'backup.'),
         ));
 
-        $this->assertCount(10, $backupPermissions);
-        $this->assertEqualsCanonicalizing([
+        $this->assertCount(16, $backupPermissions);
+        $expectedPermissions = [
             'backup.view',
             'backup.create',
+            'backup.create_database',
+            'backup.create_files',
+            'backup.create_full',
             'backup.download',
             'backup.verify',
             'backup.delete',
             'backup.manage_schedule',
             'backup.manage_retention',
-            'backup.restore',
-            'backup.view_history',
             'backup.manage_storage',
-        ], $backupPermissions);
+            'backup.restore_database',
+            'backup.restore_files',
+            'backup.restore_full',
+            'backup.view_history',
+            'backup.manage',
+        ];
+        $this->assertEqualsCanonicalizing($expectedPermissions, $backupPermissions);
 
         $super = RolePermissionMatrix::forRole(UserRole::Superadmin->value);
         foreach ($backupPermissions as $permission) {
@@ -51,10 +58,10 @@ class BackupAccessSecurityTest extends BackupRestoreTestCase
         }
 
         $adminLsp = RolePermissionMatrix::forRole(UserRole::AdminLsp->value);
-        foreach (['backup.view', 'backup.create', 'backup.download', 'backup.view_history'] as $permission) {
+        foreach (['backup.view', 'backup.view_history'] as $permission) {
             $this->assertContains($permission, $adminLsp);
         }
-        foreach (['backup.verify', 'backup.delete', 'backup.manage_schedule', 'backup.manage_retention', 'backup.restore', 'backup.manage_storage'] as $permission) {
+        foreach (array_diff($expectedPermissions, ['backup.view', 'backup.view_history']) as $permission) {
             $this->assertNotContains($permission, $adminLsp);
         }
 
@@ -62,7 +69,7 @@ class BackupAccessSecurityTest extends BackupRestoreTestCase
         foreach (['backup.view', 'backup.view_history'] as $permission) {
             $this->assertContains($permission, $direktur);
         }
-        foreach (['backup.create', 'backup.download', 'backup.verify', 'backup.delete', 'backup.manage_schedule', 'backup.manage_retention', 'backup.restore', 'backup.manage_storage'] as $permission) {
+        foreach (array_diff($expectedPermissions, ['backup.view', 'backup.view_history']) as $permission) {
             $this->assertNotContains($permission, $direktur);
         }
 
@@ -111,39 +118,43 @@ class BackupAccessSecurityTest extends BackupRestoreTestCase
             ->assertSee('Backup &amp; Restore', false)
             ->assertSee(route('admin.backup-restore.dashboard'));
 
-        // Admin LSP: hanya lihat, buat, unduh, riwayat.
+        // Admin LSP: hanya monitoring (lihat dashboard dan riwayat).
+        $createdRecord = $this->runBackup('database');
         $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.dashboard'))->assertOk();
-        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.create'))->assertOk();
         $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.history.index'))->assertOk();
-        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.schedules.index'))->assertForbidden();
-        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.restore.index'))->assertForbidden();
-        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.verify.index'))->assertForbidden();
-        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.retention.index'))->assertForbidden();
-        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.storage.index'))->assertForbidden();
-
-        // Admin LSP dapat membuat dan mengunduh backup bila diberi izin (default granted).
-        $created = $this->actingAs($this->adminLsp)->post(route('admin.backup-restore.store'), [
+        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.history.show', $createdRecord))->assertOk();
+        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.create'))->assertForbidden();
+        $this->actingAs($this->adminLsp)->post(route('admin.backup-restore.store'), [
             'backup_type' => 'database',
             'backup_name' => 'Backup Admin LSP',
             'storage_disk' => 'backups',
             'encrypt' => '0',
             'verify_after' => '1',
             'queue' => '0',
-        ]);
-        $created->assertRedirect(route('admin.backup-restore.history.index'));
-        $record = BackupRecord::query()->where('backup_name', 'Backup Admin LSP')->firstOrFail();
-        $this->assertSame(BackupStatus::Verified, $record->status);
-        $this->assertSame($this->adminLsp->getKey(), $record->created_by);
-        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.history.download', $record))->assertOk();
-        $this->actingAs($this->adminLsp)->post(route('admin.backup-restore.history.verify', $record))->assertForbidden();
-        $this->actingAs($this->adminLsp)->delete(route('admin.backup-restore.history.destroy', $record), ['confirm_name' => $record->backup_name])->assertForbidden();
+        ])->assertForbidden();
+        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.schedules.index'))->assertForbidden();
+        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.restore.index'))->assertForbidden();
+        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.verify.index'))->assertForbidden();
+        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.retention.index'))->assertForbidden();
+        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.storage.index'))->assertForbidden();
+        $this->actingAs($this->adminLsp)->get(route('admin.backup-restore.history.download', $createdRecord))->assertForbidden();
+        $this->actingAs($this->adminLsp)->post(route('admin.backup-restore.history.verify', $createdRecord))->assertForbidden();
+        $this->actingAs($this->adminLsp)->delete(route('admin.backup-restore.history.destroy', $createdRecord), ['confirm_name' => $createdRecord->backup_name])->assertForbidden();
 
-        // Direktur: hanya lihat dan riwayat.
+        // Direktur: hanya monitoring (lihat dashboard dan riwayat).
         $this->actingAs($this->direktur)->get(route('admin.backup-restore.dashboard'))->assertOk();
         $this->actingAs($this->direktur)->get(route('admin.backup-restore.history.index'))->assertOk();
+        $this->actingAs($this->direktur)->get(route('admin.backup-restore.history.show', $createdRecord))->assertOk();
         $this->actingAs($this->direktur)->get(route('admin.backup-restore.create'))->assertForbidden();
         $this->actingAs($this->direktur)->get(route('admin.backup-restore.restore.index'))->assertForbidden();
-        $this->actingAs($this->direktur)->get(route('admin.backup-restore.history.download', $record))->assertForbidden();
+        $this->actingAs($this->direktur)->get(route('admin.backup-restore.history.download', $createdRecord))->assertForbidden();
+
+        // Alias route baru /admin/backup dapat diakses dengan perilaku sama.
+        $this->actingAs($this->superadmin)->get(route('admin.backup.dashboard'))->assertOk()
+            ->assertSee('Dashboard Backup & Restore');
+        $this->actingAs($this->superadmin)->get(route('admin.backup.history.show', $createdRecord))->assertOk()
+            ->assertSee('Detail Backup')
+            ->assertSee($createdRecord->backup_uuid);
 
         // Peran lain tidak memiliki akses sama sekali.
         foreach ([$this->adminMitra, $this->adminTuk, $this->asesor, $this->asesi] as $user) {

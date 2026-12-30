@@ -79,6 +79,9 @@ class DatabaseBackupService
             throw new RuntimeException('Direktori tujuan dump database tidak dapat dibuat.');
         }
 
+        $serverMajor = $this->serverMajorVersion($connectionName);
+        $this->assertClientCompatible($binary, $serverMajor, 'pg_dump');
+
         $arguments = [
             $binary,
             '--format=custom',
@@ -91,12 +94,32 @@ class DatabaseBackupService
             '--file='.$destinationPath,
         ];
 
-        $process = new Process($arguments, base_path(), $this->processEnvironment($connection));
-        $process->setTimeout((int) config('sim_serti.backup.pg_timeout', 3600));
-        $process->run();
+        $process = $this->runProcess($arguments, $connection);
 
         if (! $process->isSuccessful() || ! is_file($destinationPath) || filesize($destinationPath) === 0) {
             throw new RuntimeException('Backup database gagal: '.$this->sanitize($process->getErrorOutput() ?: $process->getOutput(), $connection));
+        }
+    }
+
+    /**
+     * Pastikan binary klien PostgreSQL tidak lebih lama dari versi server
+     * untuk operasi backup/restore yang dipilih.
+     */
+    public function assertClientCompatible(string $binaryPath, ?int $serverMajor, string $operation = 'pg_dump'): void
+    {
+        if ($serverMajor === null) {
+            return;
+        }
+
+        $clientMajor = $this->binaries->majorVersion($binaryPath);
+
+        if ($clientMajor !== null && $clientMajor < $serverMajor) {
+            throw new RuntimeException(sprintf(
+                'Versi klien %s (%d) lebih lama dari versi server PostgreSQL (%d). Pasang klien PostgreSQL yang sesuai.',
+                $operation,
+                $clientMajor,
+                $serverMajor,
+            ));
         }
     }
 
@@ -140,9 +163,7 @@ class DatabaseBackupService
             DB::purge($connectionName);
         }
 
-        $process = new Process($arguments, base_path(), $this->processEnvironment($connection));
-        $process->setTimeout((int) config('sim_serti.backup.pg_timeout', 3600));
-        $process->run();
+        $process = $this->runProcess($arguments, $connection);
 
         if (! $process->isSuccessful()) {
             throw new RuntimeException('Restore database gagal: '.$this->sanitize($process->getErrorOutput() ?: $process->getOutput(), $connection));
@@ -155,14 +176,80 @@ class DatabaseBackupService
     }
 
     /**
+     * Jalankan proses PostgreSQL dengan PGPASSFILE sementara berizin ketat
+     * sehingga password tidak pernah tampil di argumen command line.
+     *
+     * @param  list<string>  $arguments
+     * @param  array<string, mixed>  $connection
+     */
+    private function runProcess(array $arguments, array $connection): Process
+    {
+        $passFile = null;
+        $process = null;
+
+        try {
+            $passFile = $this->createPassFile($connection);
+            $env = $this->processEnvironment($connection, $passFile);
+            $process = new Process($arguments, base_path(), $env);
+            $process->setTimeout((int) config('sim_serti.backup.pg_timeout', 3600));
+            $process->run();
+
+            return $process;
+        } finally {
+            if (is_string($passFile) && is_file($passFile)) {
+                @unlink($passFile);
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $connection
+     */
+    private function createPassFile(array $connection): ?string
+    {
+        $password = (string) ($connection['password'] ?? '');
+        if ($password === '') {
+            return null;
+        }
+
+        $passFile = tempnam(sys_get_temp_dir(), 'simserti-pgpass-');
+        if ($passFile === false) {
+            throw new RuntimeException('File kredensial sementara PostgreSQL tidak dapat dibuat.');
+        }
+
+        $escape = static fn (string $value): string => str_replace(['\\', ':'], ['\\\\', '\\:'], $value);
+        $line = implode(':', [
+            $escape((string) ($connection['host'] ?? 'localhost')),
+            $escape((string) ($connection['port'] ?? '5432')),
+            $escape((string) ($connection['database'] ?? '')),
+            $escape((string) ($connection['username'] ?? '')),
+            $escape($password),
+        ]).PHP_EOL;
+
+        if (file_put_contents($passFile, $line) === false) {
+            @unlink($passFile);
+            throw new RuntimeException('File kredensial sementara PostgreSQL tidak dapat ditulis.');
+        }
+
+        @chmod($passFile, 0600);
+
+        return $passFile;
+    }
+
+    /**
      * @param  array<string, mixed>  $connection
      * @return array<string, string>
      */
-    private function processEnvironment(array $connection): array
+    private function processEnvironment(array $connection, ?string $passFile = null): array
     {
         $env = getenv();
         $env = is_array($env) ? $env : [];
-        $env['PGPASSWORD'] = (string) ($connection['password'] ?? '');
+        unset($env['PGPASSWORD']);
+
+        if ($passFile !== null) {
+            $env['PGPASSFILE'] = $passFile;
+        }
+
         $env['PGCONNECT_TIMEOUT'] = '15';
 
         if (($connection['sslmode'] ?? null) !== null) {

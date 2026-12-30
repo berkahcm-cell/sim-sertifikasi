@@ -348,12 +348,12 @@ class AdminLspDashboardService extends DashboardService
                 'activities' => $this->activities($activities),
                 'quick_actions' => [
                     $this->shortcut('Master Asesi', 'bi-person-vcard', 'applicants.index', 'applicants.view'),
-                    $this->shortcut('Verifikasi Pendaftaran', 'bi-patch-check', null, 'registrations.verify'),
-                    $this->shortcut('Jadwal Asesmen', 'bi-calendar3', null, 'schedules.view'),
-                    $this->shortcut('Penugasan Asesor', 'bi-person-badge', null, 'schedules.update'),
-                    $this->shortcut('Keputusan Sertifikasi', 'bi-check2-square', null, 'certification_decisions.manage'),
+                    $this->shortcut('Verifikasi Pendaftaran', 'bi-patch-check', 'registrations.index', 'registrations.verify'),
+                    $this->shortcut('Jadwal Asesmen', 'bi-calendar3', 'assessment-schedules.index', 'assessment-schedule.view'),
+                    $this->shortcut('Penugasan Asesor', 'bi-person-badge', 'assessor-assignments.index', 'assessor-assignment.view'),
+                    $this->shortcut('Keputusan Sertifikasi', 'bi-check2-square', 'certification-decisions.index', 'certification-decision.view'),
                     $this->shortcut('Sertifikat', 'bi-award', 'certificates.index', 'certificates.view'),
-                    $this->shortcut('Laporan', 'bi-bar-chart-line', null, 'reports.view'),
+                    $this->shortcut('Laporan', 'bi-bar-chart-line', 'admin.reports.dashboard', 'reports.dashboard.view'),
                 ],
             ];
         });

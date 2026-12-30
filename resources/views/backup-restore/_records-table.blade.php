@@ -1,9 +1,16 @@
 @php
     $tableUser = auth()->user();
-    $canDownload = $tableUser?->can('backup.download');
-    $canVerify = $tableUser?->can('backup.verify');
-    $canDelete = $tableUser?->can('backup.delete');
-    $canRestore = $tableUser?->hasRole('superadmin') && $tableUser?->can('backup.restore');
+    $canManageAll = $tableUser?->can('backup.manage') ?? false;
+    $canView = ($tableUser?->can('backup.view') ?? false) || ($tableUser?->can('backup.view_history') ?? false) || $canManageAll;
+    $canDownload = ($tableUser?->can('backup.download') ?? false) || $canManageAll;
+    $canVerify = ($tableUser?->can('backup.verify') ?? false) || $canManageAll;
+    $canDelete = ($tableUser?->can('backup.delete') ?? false) || $canManageAll;
+    $canRestore = ($tableUser?->hasRole('superadmin') ?? false) && (
+        $canManageAll
+        || ($tableUser?->can('backup.restore_database') ?? false)
+        || ($tableUser?->can('backup.restore_files') ?? false)
+        || ($tableUser?->can('backup.restore_full') ?? false)
+    );
 @endphp
 
 <div class="table-responsive">
@@ -56,6 +63,9 @@
                     <td class="small">{{ $record->creator?->name ?? 'Sistem' }}</td>
                     <td>
                         <div class="d-flex flex-wrap gap-1">
+                            @if ($canView)
+                                <a href="{{ route('admin.backup-restore.history.show', $record) }}" class="btn btn-outline-secondary btn-sm" title="Detail"><i class="bi bi-eye"></i></a>
+                            @endif
                             @if ($record->isUsable() && $canRestore)
                                 <a href="{{ route('admin.backup-restore.restore.show', $record) }}" class="btn btn-outline-danger btn-sm" title="Restore"><i class="bi bi-arrow-counterclockwise"></i></a>
                             @endif

@@ -590,16 +590,35 @@ return [
         'min_free_bytes' => (int) env('BACKUP_MIN_FREE_BYTES', 52428800),
         'missed_grace_minutes' => (int) env('BACKUP_MISSED_GRACE_MINUTES', 15),
         'queue_large_backup_bytes' => (int) env('BACKUP_QUEUE_LARGE_BYTES', 52428800),
+        'email' => [
+            'enabled' => filter_var(env('BACKUP_EMAIL_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+            'to' => array_values(array_filter(array_map(
+                static fn (string $email): string => trim($email),
+                explode(',', (string) env('BACKUP_EMAIL_TO', 'd32@alfath.ac.id')),
+            ))),
+            'attach' => filter_var(env('BACKUP_EMAIL_ATTACH', true), FILTER_VALIDATE_BOOLEAN),
+            'max_attachment_bytes' => (int) env('BACKUP_EMAIL_MAX_ATTACHMENT_BYTES', 20971520),
+        ],
         'restore_auth_ttl_minutes' => (int) env('BACKUP_RESTORE_AUTH_TTL', 10),
         'restore_reason_min_length' => (int) env('BACKUP_RESTORE_REASON_MIN_LENGTH', 10),
         'restore_maintenance' => filter_var(env('BACKUP_RESTORE_MAINTENANCE', true), FILTER_VALIDATE_BOOLEAN),
         'restore_connection' => env('BACKUP_RESTORE_CONNECTION'),
+        'restore_target_database' => env('BACKUP_RESTORE_TARGET_DATABASE'),
+        'restore_allowed_environments' => array_values(array_filter(array_map(
+            static fn (string $environment): string => trim($environment),
+            explode(',', (string) env('BACKUP_RESTORE_ALLOWED_ENVIRONMENTS', 'production')),
+        ))),
+        'restore_max_files' => (int) env('BACKUP_RESTORE_MAX_FILES', 10000),
+        'restore_max_uncompressed_bytes' => (int) env('BACKUP_RESTORE_MAX_UNCOMPRESSED_BYTES', 2147483648),
+        'restore_max_compression_ratio' => (int) env('BACKUP_RESTORE_MAX_COMPRESSION_RATIO', 200),
         'source_connection' => env('BACKUP_SOURCE_CONNECTION'),
         'restore_async' => filter_var(env('BACKUP_RESTORE_ASYNC', false), FILTER_VALIDATE_BOOLEAN),
         'safety_backup_enabled' => filter_var(env('BACKUP_SAFETY_BACKUP_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
         'per_page' => (int) env('BACKUP_PER_PAGE', 20),
         'recommended_offsite_note' => 'Simpan salinan arsip di lokasi/server terpisah secara berkala untuk perlindungan bencana.',
     ],
+
+    /*
 
     'module_namespace' => 'App\\Modules',
 

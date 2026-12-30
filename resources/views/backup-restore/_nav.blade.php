@@ -1,15 +1,38 @@
 @php
     $backupUser = auth()->user();
+    $backupCanAny = static function (array $permissions) use ($backupUser): bool {
+        if ($backupUser === null) {
+            return false;
+        }
+
+        foreach ($permissions as $permission) {
+            if ($backupUser->can($permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    };
+    $backupIsSuperadmin = (bool) $backupUser?->hasRole('superadmin');
+    $backupCanRestore = $backupIsSuperadmin
+        && $backupCanAny(['backup.manage', 'backup.restore_database', 'backup.restore_files', 'backup.restore_full']);
+    $backupCanCreate = $backupCanAny([
+        'backup.manage',
+        'backup.create',
+        'backup.create_database',
+        'backup.create_files',
+        'backup.create_full',
+    ]);
     $backupNav = [
-        ['label' => 'Dashboard Backup', 'route' => 'admin.backup-restore.dashboard', 'icon' => 'bi-speedometer2', 'show' => $backupUser?->can('backup.view')],
-        ['label' => 'Buat Backup Baru', 'route' => 'admin.backup-restore.create', 'icon' => 'bi-plus-circle', 'show' => $backupUser?->can('backup.create')],
-        ['label' => 'Riwayat Backup', 'route' => 'admin.backup-restore.history.index', 'icon' => 'bi-clock-history', 'show' => $backupUser?->can('backup.view_history')],
-        ['label' => 'Jadwal Backup', 'route' => 'admin.backup-restore.schedules.index', 'icon' => 'bi-calendar2-week', 'show' => $backupUser?->can('backup.manage_schedule')],
-        ['label' => 'Restore Data', 'route' => 'admin.backup-restore.restore.index', 'icon' => 'bi-arrow-counterclockwise', 'show' => $backupUser?->hasRole('superadmin') && $backupUser?->can('backup.restore')],
-        ['label' => 'Verifikasi Backup', 'route' => 'admin.backup-restore.verify.index', 'icon' => 'bi-patch-check', 'show' => $backupUser?->can('backup.verify')],
-        ['label' => 'Pengaturan Retensi', 'route' => 'admin.backup-restore.retention.index', 'icon' => 'bi-hourglass-split', 'show' => $backupUser?->can('backup.manage_retention')],
-        ['label' => 'Riwayat Restore', 'route' => 'admin.backup-restore.restore-history.index', 'icon' => 'bi-journal-arrow-counterclockwise', 'show' => $backupUser?->can('backup.view_history')],
-        ['label' => 'Penyimpanan Backup', 'route' => 'admin.backup-restore.storage.index', 'icon' => 'bi-hdd-stack', 'show' => $backupUser?->can('backup.manage_storage')],
+        ['label' => 'Dashboard Backup', 'route' => 'admin.backup-restore.dashboard', 'icon' => 'bi-speedometer2', 'show' => $backupCanAny(['backup.view', 'backup.manage'])],
+        ['label' => 'Buat Backup Baru', 'route' => 'admin.backup-restore.create', 'icon' => 'bi-plus-circle', 'show' => $backupCanCreate],
+        ['label' => 'Riwayat Backup', 'route' => 'admin.backup-restore.history.index', 'icon' => 'bi-clock-history', 'show' => $backupCanAny(['backup.view_history', 'backup.manage'])],
+        ['label' => 'Jadwal Backup', 'route' => 'admin.backup-restore.schedules.index', 'icon' => 'bi-calendar2-week', 'show' => $backupCanAny(['backup.manage_schedule', 'backup.manage'])],
+        ['label' => 'Restore Data', 'route' => 'admin.backup-restore.restore.index', 'icon' => 'bi-arrow-counterclockwise', 'show' => $backupCanRestore],
+        ['label' => 'Verifikasi Backup', 'route' => 'admin.backup-restore.verify.index', 'icon' => 'bi-patch-check', 'show' => $backupCanAny(['backup.verify', 'backup.manage'])],
+        ['label' => 'Pengaturan Retensi', 'route' => 'admin.backup-restore.retention.index', 'icon' => 'bi-hourglass-split', 'show' => $backupCanAny(['backup.manage_retention', 'backup.manage'])],
+        ['label' => 'Riwayat Restore', 'route' => 'admin.backup-restore.restore-history.index', 'icon' => 'bi-journal-arrow-counterclockwise', 'show' => $backupCanAny(['backup.view_history', 'backup.manage'])],
+        ['label' => 'Penyimpanan Backup', 'route' => 'admin.backup-restore.storage.index', 'icon' => 'bi-hdd-stack', 'show' => $backupCanAny(['backup.manage_storage', 'backup.manage'])],
     ];
 @endphp
 

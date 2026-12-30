@@ -1,68 +1,90 @@
-# Prosedur Restore Data
+# Prosedur Restore Data (Sprint 23B)
 
-Restore memulihkan kondisi aplikasi dari backup **Database** atau **Full** ke database aktif. Restore hanya untuk **Superadmin** dan tidak pernah dijalankan lewat `GET`.
+Restore memulihkan data dari backup berstatus **usable** (`completed`/`verified`). Restore hanya dapat dilakukan oleh **Superadmin** yang memiliki permission sesuai jenis backup, melalui autentikasi ulang dan konfirmasi eksplisit. Restore tidak pernah dijalankan melalui `GET`.
 
-> **Peringatan:** Restore menimpa data setelah waktu backup. Semua transaksi/data yang dibuat setelah backup akan hilang. Lakukan restore hanya setelah memahami dampaknya dan pastikan backup yang dipilih valid.
+> **Peringatan:** Restore menimpa database dan/atau file setelah waktu backup. Semua perubahan setelah backup akan hilang kecuali sudah tercakup safety backup. Pahami dampaknya dan pastikan backup valid.
 
-## Ringkasan UI
+## 1. Jenis Restore dan Permission
 
-Layar **Restore Data** menampilkan daftar backup yang dapat direstore, tanggal, jenis, versi aplikasi, ukuran, jumlah komponen, status verifikasi, dan hasil preflight (manifest, checksum, kompatibilitas). Backup yang rusak/tidak valid ditandai dan tombol restore dinonaktifkan.
+| Jenis backup | `restore_type` | Permission (selain `backup.manage`) |
+| --- | --- | --- |
+| Database | `database` | `backup.restore_database` |
+| File | `file` | `backup.restore_files` |
+| Full | `full` | `backup.restore_full` |
 
-## Praktik Aman Sebelum Restore
+Aturan otorisasi:
 
-1. Pastikan tidak ada pengguna aktif bertransaksi; jadwalkan pada jam sepi.
-2. Siapkan salinan arsip backup di lokasi aman (off-server) sebelum memulai.
-3. Pastikan `pg_restore` tersedia dan kompatibel dengan versi PostgreSQL backup (tidak lebih lama).
-4. Untuk uji coba, lakukan lebih dulu ke **staging/nonproduksi** yang terisolasi. Lihat [restore-testing-report.md](restore-testing-report.md).
-5. Jangan pernah menjalankan `docker compose down -v` sebagai bagian dari prosedur backup/restore.
+- Pengguna harus memiliki role `superadmin`.
+- Policy `restore` memeriksa `$backupRecord->backup_type` dan mencocokkannya dengan permission di atas; `backup.manage` diterima sebagai wildcard.
+- Route memiliki middleware permission gabungan, tetapi controller tetap memanggil `Gate::authorize('restore', $backupRecord)` untuk otorisasi per-record.
 
-## Langkah Restore
+## 2. Prasyarat
 
-1. **Pilih backup** di **Backup & Restore → Restore Data**, buka detail ringkasan backup. Periksa hasil preflight: manifest, checksum, kompatibilitas versi.
-2. **Form Otorisasi (POST)** — isi:
-   - password akun Superadmin saat ini (re-autentikasi),
-   - alasan restore (minimal 10 karakter),
-   - centang konfirmasi bahwa data setelah backup akan hilang.
-   Sistem memvalidasi password, preflight, lalu membuat token otorisasi sekali pakai di session (berlaku `BACKUP_RESTORE_AUTH_TTL`, default 10 menit).
-3. **Halaman Konfirmasi** menampilkan ulang ringkasan backup, dampak, dan peringatan kehilangan data.
-4. **Eksekusi (POST)** — sistem memeriksa token, menolak bila ada restore aktif/duplikat, membuat `restore_histories` status `pending`, lalu:
-   - menjalankan `ExecuteRestoreJob` bila `BACKUP_RESTORE_ASYNC=true` dan queue non-sync (pastikan worker aktif), atau sinkron bila tidak.
-5. **Pemantauan**: lihat **Riwayat Restore** untuk status `running` → `completed`/`failed`, hasil verifikasi, dan safety backup.
+- Backup berstatus `completed` atau `verified`, tidak `corrupted`/`expired`/`deleted`.
+- Checksum dan manifest valid (preflight).
+- Environment target termasuk dalam `BACKUP_RESTORE_ALLOWED_ENVIRONMENTS`.
+- Bila `BACKUP_RESTORE_TARGET_DATABASE` diisi, database koneksi target harus sama persis dengan nilai tersebut.
+- `pg_restore` tersedia dan kompatibel dengan versi PostgreSQL backup.
+- Tidak ada proses restore lain yang `pending`/`running`.
 
-## Tahapan Internal `RestoreService::execute`
+## 3. Alur UI
 
-1. Ambil lock cache `backup:restore:execute` (mencegah restore bersamaan).
-2. Pastikan riwayat masih `pending` dan tidak ada restore lain `pending`/`running`.
-3. Perbarui status `running`, catat audit `restore.start`, kirim notifikasi `restore.started`.
-4. Validasi ulang preflight (`manifest`, checksum file, komponen, kompatibilitas versi aplikasi dan PostgreSQL). Gagal → restore dibatalkan.
-5. **Safety backup** (default aktif, `BACKUP_SAFETY_BACKUP_ENABLED=true`): membuat backup penuh/database kondisi terkini dengan trigger `safety`, terverifikasi, lalu ditandai `protected`. Bila gagal, restore dibatalkan.
-6. Ambil snapshot tabel metadata target (`backup_schedules`, `backup_records`, `restore_histories`, `audit_logs`) agar riwayat/audit target tidak tertimpa data lama dari backup.
-7. Unduh arsip ke direktori sementara, verifikasi SHA-256 file, dekripsi bila terenkripsi.
-8. Ekstrak `database.dump` (dan `files.zip` untuk Full; file diekstrak ke root terkonfigurasi dengan validasi path).
-9. Aktifkan **maintenance mode** (`php artisan down --secret=...`).
-10. Jalankan `pg_restore --clean --if-exists --no-owner --no-privileges --single-transaction --exit-on-error` ke database target.
-11. Pulihkan snapshot metadata target, reset sequence yang relevan.
-12. **Verifikasi pasca-restore**: koneksi database, tabel `users`/`migrations` ada, jumlah migrasi > 0, jumlah file hasil restore sama dengan manifest (`file_count`), dan konsistensi `file_attachments` dengan file di penyimpanan. Gagal → status `failed`.
-13. Matikan maintenance mode (selalu di blok `finally`), hapus file sementara, lepas lock.
-14. Catat `restore.completed`/`restore.failed`, kirim notifikasi `restore.success`/`restore.failed`, perbarui riwayat (dan sinkronkan status ke koneksi target bila berbeda).
+1. Buka **Restore Data** (`GET /admin/backup/restore`). Daftar menampilkan backup database, file, dan full yang usable beserta preflight.
+2. Pilih **Tinjau Restore** (`GET /admin/backup/restore/{id}`). Halaman menampilkan manifest, checksum (fallback `checksum_sha256`), kompatibilitas versi, dampak per jenis backup, dan form otorisasi.
+3. Isi:
+   - **Target Environment** (hanya pilihan yang diizinkan konfigurasi).
+   - **Alasan Restore** (minimal 10 karakter default).
+   - **Password saat ini** untuk autentikasi ulang.
+   - Centang konfirmasi eksplisit risiko.
+4. Kirim `POST /admin/backup/restore/{id}/otorisasi`. Server memvalidasi password, backup, preflight, dan environment; sesi otorisasi disimpan dengan token acak dan TTL (`BACKUP_RESTORE_AUTH_TTL`, default 10 menit).
+5. Halaman **Konfirmasi Akhir** (`GET /admin/backup/restore/{id}/konfirmasi`) menampilkan ringkasan termasuk target environment. Tekan tombol konfirmasi untuk mengirim `POST /admin/backup/restore/{id}/eksekusi` dengan token otorisasi.
+6. Token dihapus dari sesi setelah dipakai (sekali pakai). Jika kedaluwarsa atau tidak cocok, ulangi otorisasi.
+7. Pantau status pada **Riwayat Restore** (`GET /admin/backup/riwayat-restore`).
 
-## Setelah Restore
+## 4. Tahapan Eksekusi Server
 
-- Periksa login aplikasi, data terbaru, dan file/unduhan.
-- Periksa **Riwayat Restore** untuk hasil verifikasi.
-- Bila restore gagal di tengah jalan, aplikasi dikembalikan dari maintenance mode; periksa `error_message` dan pertimbangkan restore dari **safety backup** yang dibuat sebelum restore.
-- Simpan safety backup sampai sistem dinyatakan stabil.
+`RestoreService::execute()` melakukan:
 
-## Jika Restore Gagal atau Aplikasi Tidak Dapat Diakses
+1. Lock global `backup:restore:execute` (mencegah restore paralel) dan pemeriksaan restore aktif.
+2. Validasi ulang status record dan `target_environment` terhadap konfigurasi.
+3. Pemeriksaan pra-restore (`BackupVerifierService::inspect`) atas arsip, checksum, manifest.
+4. **Safety backup** otomatis (default aktif) dengan jenis yang sesuai backup yang direstore (database/file/full), diverifikasi, dan ditandai `is_protected`; disimpan di `safety_backup_id`/`pre_restore_backup_id`. Jika safety backup gagal, restore dibatalkan.
+5. Snapshot metadata database (untuk database/full) agar metadata restore tetap sinkron setelah restore.
+6. Unduh arsip ke direktori sementara, verifikasi checksum, dekripsi bila terenkripsi.
+7. Ekstrak komponen (`database.dump`, `files.zip`) ke direktori sementara.
+8. Aktifkan maintenance mode (`php artisan down --secret=...`) bila `BACKUP_RESTORE_MAINTENANCE=true`.
+9. Restore file (jika termasuk): ekstraksi `files.zip` ke area staging dengan validasi keamanan, lalu penyalinan ke root target.
+10. Restore database (jika termasuk): `pg_restore` ke database target, lalu sinkronisasi metadata.
+11. Verifikasi pasca-restore: koneksi database (`select 1`), jumlah file yang dipulihkan sesuai manifest, hasil dicatat di `verification_result`.
+12. Status `completed`, durasi, audit log `restore.completed`, notifikasi `restore.success`; atau status `failed`, `error_message`, audit `restore.failed`, notifikasi `restore.failed`.
+13. `finally`: matikan maintenance mode, hapus direktori sementara, lepas lock.
 
-- Restore yang gagal karena validasi pra-restore tidak mengubah database.
-- Kegagalan saat `pg_restore` dibungkus transaksi tunggal (`--single-transaction`), sehingga perubahan database dibatalkan.
-- Bila aplikasi masih maintenance, jalankan `php artisan up` setelah memastikan database siap, atau pulihkan dari safety backup melalui prosedur yang sama.
-- Notifikasi `restore.failed` dan audit `restore.failed` memuat pesan error tersanitasi (tanpa password/kunci).
+Jika `BACKUP_RESTORE_ASYNC=true` dan queue bukan `sync`/`null`, eksekusi di-dispatch ke `ExecuteRestoreJob` dan pengguna memantau Riwayat Restore.
 
-## Keamanan
+## 5. Keamanan Restore File
 
-- Hanya Superadmin; tidak ada restore untuk Admin LSP/Direktur/role lain.
-- Re-autentikasi, konfirmasi eksplisit, alasan wajib, dan token sekali pakai.
-- Tidak ada input shell bebas; argumen process disusun sebagai array.
-- Restore berjalan dengan lock dan pemeriksaan duplikasi; tidak dapat dipicu ulang dari halaman konfirmasi tanpa otorisasi baru.
+`FileBackupService::restoreArchive()` menolak:
+
+- Path traversal (`../`, absolute path di luar root).
+- Symlink (terdeteksi dari atribut eksternal ZIP Unix).
+- Archive bomb: rasio kompresi melebihi `BACKUP_RESTORE_MAX_COMPRESSION_RATIO` (default 200).
+- Total ukuran terekstrak melebihi `BACKUP_RESTORE_MAX_UNCOMPRESSED_BYTES` (default 2 GB).
+- Jumlah file melebihi `BACKUP_RESTORE_MAX_FILES` (default 10000).
+
+Ekstraksi dilakukan ke direktori staging terisolasi; file baru disalin ke target setelah seluruh validasi lolos. Database tidak disentuh pada restore file.
+
+## 6. Praktik Aman
+
+- Lakukan restore pada lingkungan nonproduksi terisolasi terlebih dahulu untuk menguji prosedur.
+- Jangan menjalankan restore saat jam sibuk; umumkan maintenance bila perlu.
+- Pastikan safety backup tersedia dan ruang disk cukup (minimal sebesar data saat ini + arsip backup).
+- Jangan menonaktifkan `safety_backup_enabled` di produksi kecuali keadaan darurat yang disetujui.
+- Jangan menghapus volume database atau menjalankan `docker compose down -v` sebagai langkah pemulihan.
+- Setelah restore, periksa login, data kunci, file dokumen, dan log aplikasi.
+
+## 7. Pemulihan Jika Restore Gagal
+
+1. Status riwayat menjadi `failed` dan `error_message` berisi ringkasan error yang sudah disanitasi.
+2. Aplikasi dikembalikan dari maintenance mode oleh `finally`.
+3. Jika safety backup berhasil dibuat (`safety_backup_id`), pertimbangkan restore dari safety backup tersebut melalui alur yang sama.
+4. Jika database target rusak dan tidak dapat diakses, lakukan pemulihan manual menggunakan `pg_restore` dari safety backup/arsip dengan bantuan DBA, lalu perbaiki penyebab kegagalan sebelum mencoba ulang.

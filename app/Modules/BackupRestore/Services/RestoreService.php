@@ -76,6 +76,8 @@ class RestoreService
                 throw new RuntimeException('Jenis atau status backup tidak dapat direstore.');
             }
 
+            $this->assertTargetEnvironment($history);
+
             $history->status = RestoreStatus::Running;
             $history->started_at = now();
             $history->completed_at = null;
@@ -92,6 +94,7 @@ class RestoreService
                     'backup_record_id' => $record->getKey(),
                     'backup_uuid' => $record->backup_uuid,
                     'restore_type' => $history->restore_type,
+                    'target_environment' => $history->target_environment,
                     'status' => 'running',
                 ],
                 'Restore dimulai setelah verifikasi pra-restore.',
@@ -106,11 +109,21 @@ class RestoreService
             }
 
             $manifest = (array) $inspection['manifest'];
-            $connection = $this->database->connectionConfig($targetConnection);
+            $includesDatabase = $record->backup_type !== BackupType::File;
+            $includesFiles = $record->backup_type !== BackupType::Database;
+            $connection = $includesDatabase ? $this->database->connectionConfig($targetConnection) : [];
+
+            if ($includesDatabase && config('sim_serti.backup.restore_target_database')) {
+                $expectedDatabase = (string) config('sim_serti.backup.restore_target_database');
+                if ($expectedDatabase !== (string) ($connection['database'] ?? '')) {
+                    throw new RuntimeException('Database target restore tidak sesuai konfigurasi yang diizinkan.');
+                }
+            }
 
             if (config('sim_serti.backup.safety_backup_enabled', true)) {
+                $safetyType = $record->backup_type instanceof BackupType ? $record->backup_type : BackupType::Full;
                 $safety = $this->backups->create([
-                    'backup_type' => $record->backup_type === BackupType::Full ? BackupType::Full->value : BackupType::Database->value,
+                    'backup_type' => $safetyType->value,
                     'backup_name' => 'Safety Backup sebelum restore #'.$history->getKey().' '.now()->format('d-m-Y H:i'),
                     'description' => 'Safety backup otomatis kondisi terkini sebelum restore backup '.$record->backup_uuid.'.',
                     'storage_disk' => $record->storage_disk,
@@ -128,6 +141,7 @@ class RestoreService
                 $safety->save();
 
                 $history->pre_restore_backup_id = $safety->getKey();
+                $history->safety_backup_id = $safety->getKey();
                 $history->save();
 
                 $this->audit->recordEvent(
@@ -141,13 +155,14 @@ class RestoreService
                 );
             }
 
-            $snapshot = $this->snapshotMetadata($targetConnection);
+            $snapshot = $includesDatabase ? $this->snapshotMetadata($targetConnection) : [];
 
             $tempDir = $this->storage->tempDirectory('restore');
             $downloaded = $tempDir.DIRECTORY_SEPARATOR.'archive.bin';
             $this->storage->getToLocal($record->storage_disk, $record->storage_path, $downloaded);
 
-            if (! hash_equals((string) $record->checksum, $this->storage->checksumLocal($downloaded))) {
+            $expectedChecksum = (string) ($record->checksum ?: $record->checksum_sha256);
+            if (! hash_equals($expectedChecksum, $this->storage->checksumLocal($downloaded))) {
                 throw new RuntimeException('Checksum file backup tidak sesuai sebelum restore.');
             }
 
@@ -159,23 +174,31 @@ class RestoreService
 
             $components = $this->extractComponents($plainArchive, $tempDir, $manifest);
 
-            $restoredFiles = null;
-            if ($record->backup_type === BackupType::Full) {
-                $restoredFiles = $this->files->restoreArchive($components['files.zip']);
-            }
-
             if (config('sim_serti.backup.restore_maintenance', true)) {
                 $secret = Str::random(32);
                 Artisan::call('down', ['--secret' => $secret]);
                 $maintenance = true;
             }
 
-            $this->database->restoreDump($components['database.dump'], $connection, true, $targetConnection);
-            DB::connection($targetConnection)->getPdo();
+            $restoredFiles = null;
+            if ($includesFiles) {
+                if (! isset($components['files.zip'])) {
+                    throw new RuntimeException('Komponen files.zip tidak ditemukan untuk restore file.');
+                }
+                $restoredFiles = $this->files->restoreArchive($components['files.zip']);
+            }
 
-            $this->restoreMetadataSnapshot($targetConnection, $snapshot);
+            if ($includesDatabase) {
+                if (! isset($components['database.dump'])) {
+                    throw new RuntimeException('Komponen database.dump tidak ditemukan untuk restore database.');
+                }
+                $this->database->restoreDump($components['database.dump'], $connection, true, $targetConnection);
+                DB::connection($targetConnection)->getPdo();
 
-            $verification = $this->postRestoreVerification($targetConnection, $record, $manifest, $restoredFiles);
+                $this->restoreMetadataSnapshot($targetConnection, $snapshot);
+            }
+
+            $verification = $this->postRestoreVerification($targetConnection, $record, $manifest, $restoredFiles, $includesDatabase);
 
             if (! ($verification['ok'] ?? false)) {
                 throw new RuntimeException('Verifikasi pasca-restore gagal: data atau file tidak konsisten.');
@@ -183,6 +206,7 @@ class RestoreService
 
             $history->status = RestoreStatus::Completed;
             $history->completed_at = now();
+            $history->duration_seconds = $history->started_at ? max(0, $history->started_at->diffInSeconds($history->completed_at)) : null;
             $history->verification_result = $verification;
             $history->error_message = null;
             $history->save();
@@ -214,6 +238,7 @@ class RestoreService
                 $history->refresh();
                 $history->status = RestoreStatus::Failed;
                 $history->completed_at = now();
+                $history->duration_seconds = $history->started_at ? max(0, $history->started_at->diffInSeconds($history->completed_at)) : null;
                 $history->error_message = mb_substr($message, 0, 1200);
                 $history->save();
                 $this->syncHistoryToTarget($targetConnection, $history);
@@ -305,8 +330,16 @@ class RestoreService
             $zip->close();
         }
 
-        if (! isset($extracted['database.dump'])) {
+        $manifestType = (string) ($manifest['backup_type'] ?? '');
+        $requiresDatabase = $manifestType !== BackupType::File->value;
+        $requiresFiles = $manifestType !== BackupType::Database->value;
+
+        if ($requiresDatabase && ! isset($extracted['database.dump'])) {
             throw new RuntimeException('Komponen database.dump wajib ada untuk restore.');
+        }
+
+        if ($requiresFiles && ! isset($extracted['files.zip'])) {
+            throw new RuntimeException('Komponen files.zip wajib ada untuk restore.');
         }
 
         return $extracted;
@@ -389,23 +422,27 @@ class RestoreService
         BackupRecord $record,
         array $manifest,
         ?array $restoredFiles,
+        bool $includesDatabase = true,
     ): array {
         $db = DB::connection($connectionName);
         $db->selectOne('select 1 as ok');
 
         $tables = ['users', 'migrations'];
-        $existingTables = $db->table('information_schema.tables')
-            ->where('table_schema', 'public')
-            ->whereIn('table_name', array_merge($tables, ['file_attachments']))
-            ->pluck('table_name')
-            ->all();
+        $existingTables = $includesDatabase
+            ? $db->table('information_schema.tables')
+                ->where('table_schema', 'public')
+                ->whereIn('table_name', array_merge($tables, ['file_attachments']))
+                ->pluck('table_name')
+                ->all()
+            : [];
 
         $migrationsCount = in_array('migrations', $existingTables, true) ? $db->table('migrations')->count() : 0;
         $usersCount = in_array('users', $existingTables, true) ? $db->table('users')->count() : 0;
 
         $expectedFiles = (int) ($manifest['file_count'] ?? 0);
         $restoredFilesCount = $restoredFiles['restored_files'] ?? null;
-        $fileCountOk = $record->backup_type !== BackupType::Full
+        $expectsFiles = $record->backup_type !== BackupType::Database;
+        $fileCountOk = ! $expectsFiles
             || ($restoredFilesCount !== null && $restoredFilesCount === $expectedFiles);
 
         $attachmentTotal = 0;
@@ -427,26 +464,49 @@ class RestoreService
         }
 
         $consistencyOk = $attachmentTotal === 0 || $attachmentPresent === $attachmentTotal;
-        $ok = in_array('users', $existingTables, true)
-            && in_array('migrations', $existingTables, true)
-            && $migrationsCount > 0
-            && $fileCountOk
-            && $consistencyOk;
+        $databaseOk = ! $includesDatabase
+            || (in_array('users', $existingTables, true)
+                && in_array('migrations', $existingTables, true)
+                && $migrationsCount > 0);
+        $ok = $databaseOk && $fileCountOk && $consistencyOk;
 
         return [
             'ok' => $ok,
             'database_connected' => true,
+            'database_restored' => $includesDatabase,
             'tables_checked' => $existingTables,
             'migrations_count' => $migrationsCount,
             'users_count' => $usersCount,
             'files_restored' => $restoredFilesCount,
-            'files_expected' => $record->backup_type === BackupType::Full ? $expectedFiles : null,
+            'files_expected' => $expectsFiles ? $expectedFiles : null,
             'file_count_ok' => $fileCountOk,
             'attachment_total' => $attachmentTotal,
             'attachment_present' => $attachmentPresent,
             'file_consistency_ok' => $consistencyOk,
             'verified_at' => now()->toIso8601String(),
         ];
+    }
+
+    private function assertTargetEnvironment(RestoreHistory $history): void
+    {
+        $allowed = config('sim_serti.backup.restore_allowed_environments', ['production']);
+        $allowed = is_array($allowed) && $allowed !== [] ? array_map('strval', $allowed) : ['production'];
+        $target = (string) ($history->target_environment ?: 'production');
+
+        if (! in_array($target, $allowed, true)) {
+            throw new RuntimeException('Target environment restore tidak diizinkan: '.$target);
+        }
+
+        $connectionName = (string) (config('sim_serti.backup.restore_connection') ?: config('database.default'));
+        $config = config("database.connections.{$connectionName}");
+
+        if (! is_array($config) || ($config['driver'] ?? null) !== 'pgsql') {
+            throw new RuntimeException('Koneksi target restore harus PostgreSQL.');
+        }
+
+        if (! filled($config['database'] ?? null)) {
+            throw new RuntimeException('Database target restore belum dikonfigurasi.');
+        }
     }
 
     private function syncHistoryToTarget(string $connectionName, RestoreHistory $history): void
@@ -462,6 +522,7 @@ class RestoreService
                     'status' => $history->status?->value,
                     'started_at' => $history->started_at,
                     'completed_at' => $history->completed_at,
+                    'duration_seconds' => $history->duration_seconds,
                     'verification_result' => $history->verification_result ? json_encode($history->verification_result) : null,
                     'error_message' => $history->error_message,
                     'updated_at' => now(),

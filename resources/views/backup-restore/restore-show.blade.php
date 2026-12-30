@@ -63,7 +63,7 @@
                         <dt class="col-sm-4">Enkripsi</dt>
                         <dd class="col-sm-8">{{ $record->isEncrypted() ? 'AES-256-GCM (terenkripsi)' : 'Tidak terenkripsi' }}</dd>
                         <dt class="col-sm-4">Checksum SHA-256</dt>
-                        <dd class="col-sm-8"><code class="text-break">{{ $record->checksum ?? '-' }}</code></dd>
+                        <dd class="col-sm-8"><code class="text-break">{{ $record->checksum ?: ($record->checksum_sha256 ?? '-') }}</code></dd>
                         <dt class="col-sm-4">Status Verifikasi</dt>
                         <dd class="col-sm-8">
                             <span class="badge text-bg-{{ $record->verification_status?->badgeClass() ?? 'secondary' }}">{{ $record->verification_status?->label() ?? '-' }}</span>
@@ -87,6 +87,8 @@
                         <dd class="col-sm-8">
                             @if ($record->backup_type === \App\Modules\BackupRestore\Enums\BackupType::Full)
                                 Seluruh database PostgreSQL dan file aplikasi pada storage terkonfigurasi akan ditimpa. Layanan masuk mode pemeliharaan selama proses.
+                            @elseif ($record->backup_type === \App\Modules\BackupRestore\Enums\BackupType::File)
+                                Seluruh file aplikasi pada storage terkonfigurasi akan ditimpa setelah ekstraksi terverifikasi ke area staging. Database PostgreSQL tidak diubah. Layanan masuk mode pemeliharaan selama proses.
                             @else
                                 Seluruh database PostgreSQL akan ditimpa. File aplikasi tidak diubah. Layanan masuk mode pemeliharaan selama proses.
                             @endif
@@ -159,6 +161,16 @@
                                 <input type="password" id="current_password" name="current_password" required autocomplete="current-password" class="form-control @error('current_password') is-invalid @enderror">
                                 <div class="form-text">Diperlukan sebagai autentikasi ulang. Password tidak disimpan pada riwayat restore.</div>
                                 @error('current_password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="mb-3">
+                                <label for="target_environment" class="form-label fw-semibold">Target Environment</label>
+                                <select id="target_environment" name="target_environment" class="form-select @error('target_environment') is-invalid @enderror">
+                                    @foreach (($allowedEnvironments ?? ['production']) as $environment)
+                                        <option value="{{ $environment }}" @selected(old('target_environment', $allowedEnvironments[0] ?? 'production') === $environment)>{{ $environment }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="form-text">Hanya environment yang diizinkan konfigurasi server yang dapat dipilih. Target restore divalidasi kembali oleh server.</div>
+                                @error('target_environment')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
                             <div class="mb-3">
                                 <label for="reason" class="form-label fw-semibold">Alasan Restore</label>

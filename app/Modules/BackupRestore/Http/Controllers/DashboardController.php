@@ -53,12 +53,18 @@ final class DashboardController extends Controller
                 'available_count' => BackupRecord::query()->whereIn('status', [BackupStatus::Completed->value, BackupStatus::Verified->value])->count(),
                 'total_count' => BackupRecord::query()->count(),
                 'total_size' => (int) BackupRecord::query()->sum('file_size'),
-                'failed_count' => BackupRecord::query()->where('status', BackupStatus::Failed->value)->count(),
+                'failed_count' => BackupRecord::query()->whereIn('status', [BackupStatus::Failed->value, BackupStatus::Corrupted->value])->count(),
+                'corrupted_count' => BackupRecord::query()->where('status', BackupStatus::Corrupted->value)->count(),
                 'unverified_count' => BackupRecord::query()
                     ->whereIn('status', [BackupStatus::Completed->value, BackupStatus::Verified->value])
                     ->where('verification_status', '!=', VerificationStatus::Verified->value)
                     ->count(),
                 'protected_count' => BackupRecord::query()->where('is_protected', true)->count(),
+                'active_schedule_count' => BackupSchedule::query()->where('is_active', true)->count(),
+                'schedule_count' => BackupSchedule::query()->count(),
+                'restore_count' => RestoreHistory::query()->count(),
+                'last_successful_restore' => RestoreHistory::query()->where('status', 'completed')->orderByDesc('completed_at')->first(),
+                'storage_total_size' => (int) BackupRecord::query()->sum('file_size'),
             ],
             'disks' => $disks,
             'defaultDisk' => $defaultDisk,

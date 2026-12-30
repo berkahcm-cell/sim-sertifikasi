@@ -49,6 +49,15 @@ class BackupSchedulerService
             return $candidate;
         }
 
+        if ($frequency === BackupFrequency::EndOfMonth) {
+            $candidate = $from->copy()->endOfMonth()->setTime($hour, $minute, 0);
+            if ($candidate->lte($from)) {
+                $candidate = $from->copy()->startOfMonth()->addMonth()->endOfMonth()->setTime($hour, $minute, 0);
+            }
+
+            return $candidate;
+        }
+
         $dayOfMonth = max(1, min(31, (int) ($schedule->day_of_month ?? 1)));
         $month = $from->copy()->startOfMonth();
         $candidate = $month->copy()->addDays(min($dayOfMonth, $month->daysInMonth) - 1)->setTime($hour, $minute, 0);
@@ -137,6 +146,10 @@ class BackupSchedulerService
 
                         $record = $this->backups->run($record);
                     } catch (Throwable $exception) {
+                        if ((bool) $schedule->notify_enabled) {
+                            $this->notifications->scheduleFailed($schedule, $exception->getMessage());
+                        }
+
                         $results[] = [
                             'schedule_id' => $schedule->getKey(),
                             'backup_id' => $record?->getKey(),

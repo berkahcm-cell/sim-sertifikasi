@@ -73,7 +73,7 @@
                                     @csrf
                                     <button type="submit" class="btn btn-outline-success btn-sm"><i class="bi bi-shield-check me-1"></i> Verifikasi</button>
                                 </form>
-                                @if ($record->isUsable())
+                                @if ($record->isUsable() && ((auth()->user()?->can('backup.download') ?? false) || (auth()->user()?->can('backup.manage') ?? false)))
                                     <a href="{{ route('admin.backup-restore.history.download', $record) }}" class="btn btn-outline-primary btn-sm" title="Unduh"><i class="bi bi-download"></i></a>
                                 @endif
                             </td>

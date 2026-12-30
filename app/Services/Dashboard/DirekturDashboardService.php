@@ -201,11 +201,11 @@ class DirekturDashboardService extends DashboardService
                 ],
                 'activities' => $this->activities($activities),
                 'quick_actions' => [
-                    $this->shortcut('Laporan Kinerja', 'bi-bar-chart-line', null, 'reports.view'),
-                    $this->shortcut('Data Mitra', 'bi-building', null, 'mitras.view'),
-                    $this->shortcut('Data TUK', 'bi-geo-alt', null, 'tuks.view'),
-                    $this->shortcut('Data Asesor', 'bi-person-badge', null, 'assessors.view'),
-                    $this->shortcut('Keputusan Sertifikasi', 'bi-check2-square', null, 'certification_decisions.view'),
+                    $this->shortcut('Laporan Kinerja', 'bi-bar-chart-line', 'admin.reports.dashboard', 'reports.dashboard.view'),
+                    $this->shortcut('Data Mitra', 'bi-building', 'mitras.index', 'mitras.view'),
+                    $this->shortcut('Data TUK', 'bi-geo-alt', 'tuks.index', 'tuks.view'),
+                    $this->shortcut('Data Asesor', 'bi-person-badge', 'assessors.index', 'assessors.view'),
+                    $this->shortcut('Keputusan Sertifikasi', 'bi-check2-square', 'certification-decisions.index', 'certification-decision.view'),
                     $this->shortcut('Sertifikat', 'bi-award', 'certificates.index', 'certificates.view'),
                 ],
             ];

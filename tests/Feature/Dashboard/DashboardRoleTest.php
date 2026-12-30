@@ -169,6 +169,83 @@ class DashboardRoleTest extends TestCase
         $this->actingAs($user)->get(route('dashboard.asesi'))->assertForbidden();
     }
 
+    public function test_quick_navigation_links_point_to_available_modules_for_every_role(): void
+    {
+        $expectedByRole = [
+            UserRole::Superadmin->value => [
+                route('users.index'),
+                route('roles.index'),
+                route('mitras.index'),
+                route('tuks.index'),
+                route('schemes.index'),
+                route('admin.backup.dashboard'),
+                route('admin.application-settings.dashboard'),
+            ],
+            UserRole::AdminLsp->value => [
+                route('applicants.index'),
+                route('registrations.index'),
+                route('assessment-schedules.index'),
+                route('assessor-assignments.index'),
+                route('certification-decisions.index'),
+                route('certificates.index'),
+                route('admin.reports.dashboard'),
+            ],
+            UserRole::Direktur->value => [
+                route('admin.reports.dashboard'),
+                route('mitras.index'),
+                route('tuks.index'),
+                route('assessors.index'),
+                route('certification-decisions.index'),
+                route('certificates.index'),
+            ],
+            UserRole::AdminMitra->value => [
+                route('applicants.index'),
+                route('applicants.create'),
+                route('registrations.index'),
+                route('assessment-schedules.index'),
+                route('admin.reports.mitras.index'),
+            ],
+            UserRole::AdminTuk->value => [],
+            UserRole::Asesor->value => [
+                route('assessment-schedules.index'),
+                route('applicants.index'),
+                route('assessment-instruments.index'),
+                route('assessment-executions.my.index'),
+                route('assessment-results.my.index'),
+            ],
+            UserRole::Asesi->value => [
+                route('applicant.profile.edit'),
+                route('registrations.my.create'),
+                route('registrations.my.index'),
+                route('apl02.my.index'),
+                route('assessment-schedules.my.index'),
+            ],
+        ];
+
+        foreach (UserRole::cases() as $role) {
+            $user = $this->makeUserForRole($role);
+            $response = $this->actingAs($user)->get(route('dashboard.'.$this->routeSuffix($role)));
+
+            $response->assertOk()->assertSee('Navigasi Cepat')->assertDontSee('Modul berikutnya');
+
+            if ($role === UserRole::AdminTuk) {
+                $tukId = $user->tuk_id;
+
+                $this->actingAs($user)
+                    ->get(route('dashboard.admin-tuk'))
+                    ->assertOk()
+                    ->assertSee(route('tuks.facilities.index', ['tuk' => $tukId]))
+                    ->assertSee(route('tuks.documents.index', ['tuk' => $tukId]));
+
+                continue;
+            }
+
+            foreach ($expectedByRole[$role->value] as $url) {
+                $response->assertSee($url);
+            }
+        }
+    }
+
     public function test_dashboards_render_empty_states_without_source_data(): void
     {
         foreach (UserRole::cases() as $role) {

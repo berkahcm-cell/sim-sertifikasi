@@ -36,6 +36,24 @@ enum BackupType: string
         return $this !== self::Database;
     }
 
+    public function restorePermission(): string
+    {
+        return match ($this) {
+            self::Database => 'backup.restore_database',
+            self::File => 'backup.restore_files',
+            self::Full => 'backup.restore_full',
+        };
+    }
+
+    public function createPermission(): string
+    {
+        return match ($this) {
+            self::Database => 'backup.create_database',
+            self::File => 'backup.create_files',
+            self::Full => 'backup.create_full',
+        };
+    }
+
     /** @return array<string, string> */
     public static function options(): array
     {

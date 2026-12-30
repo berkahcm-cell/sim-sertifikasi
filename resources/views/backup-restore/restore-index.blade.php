@@ -24,7 +24,7 @@
         <div class="alert alert-warning small" role="alert">
             <i class="bi bi-hourglass-split me-1"></i>
             Terdapat proses restore yang belum selesai:
-            <strong>{{ $activeRestore->restore_type === 'full' ? 'Full Restore' : 'Database Restore' }}</strong>
+            <strong>{{ ['full' => 'Full Restore', 'file' => 'File Restore', 'database' => 'Database Restore'][$activeRestore->restore_type ?? 'database'] ?? 'Restore' }}</strong>
             (status {{ $activeRestore->status?->label() ?? '-' }}, backup #{{ $activeRestore->backup_record_id }}, diminta {{ $activeRestore->requester?->name ?? '-' }}).
             Restore baru diblokir sampai proses tersebut selesai.
         </div>
@@ -86,7 +86,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada backup database/full yang berstatus usable untuk direstore.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada backup database, file, atau full yang berstatus usable untuk direstore.</td></tr>
                     @endforelse
                 </tbody>
             </table>

@@ -153,10 +153,11 @@ class SuperadminDashboardService extends DashboardService
                 'quick_actions' => [
                     $this->shortcut('Manajemen Pengguna', 'bi-people', 'users.index', 'users.view'),
                     $this->shortcut('Role & Permission', 'bi-shield-lock', 'roles.index', 'roles.view'),
-                    $this->shortcut('Mitra', 'bi-building', null, 'mitras.view'),
-                    $this->shortcut('TUK', 'bi-geo-alt', null, 'tuks.view'),
-                    $this->shortcut('Skema Sertifikasi', 'bi-journal-check', null, 'schemes.view'),
-                    $this->shortcut('Audit Log', 'bi-clock-history', null, 'audit_logs.view'),
+                    $this->shortcut('Mitra', 'bi-building', 'mitras.index', 'mitras.view'),
+                    $this->shortcut('TUK', 'bi-geo-alt', 'tuks.index', 'tuks.view'),
+                    $this->shortcut('Skema Sertifikasi', 'bi-journal-check', 'schemes.index', 'schemes.view'),
+                    $this->shortcut('Backup & Restore', 'bi-database-check', 'admin.backup.dashboard', 'backup.view'),
+                    $this->shortcut('Pengaturan Aplikasi', 'bi-gear-wide-connected', 'admin.application-settings.dashboard', 'settings.view'),
                 ],
             ];
         });
