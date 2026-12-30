@@ -8,6 +8,7 @@ use App\Modules\Certification\Models\CertificateSetting;
 use App\Modules\UserManagement\Services\AuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -145,15 +146,44 @@ class ApplicationSettingsService
     public function notification(): array
     {
         $values = $this->values();
+        $mailer = (string) $this->value($values, 'mail_mailer', config('mail.default', 'log'));
+        $encryption = (string) $this->value($values, 'mail_encryption', config('mail.mailers.smtp.encryption', '') ?? '');
+        $password = $this->decryptSecret($this->value($values, 'mail_password', null));
 
         return [
             'email_enabled' => $this->bool($values, 'notification_email_enabled', (bool) config('sim_serti.notification_email_enabled', true)),
             'database_enabled' => $this->bool($values, 'notification_database_enabled', true),
+            'mailer' => $mailer !== '' ? $mailer : 'log',
+            'host' => (string) $this->value($values, 'mail_host', config('mail.mailers.smtp.host', '127.0.0.1')),
+            'port' => (int) $this->value($values, 'mail_port', (int) config('mail.mailers.smtp.port', 587)),
+            'encryption' => $encryption,
+            'username' => (string) $this->value($values, 'mail_username', config('mail.mailers.smtp.username', '') ?? ''),
+            'password_configured' => $password !== null && $password !== '',
             'mail_from_name' => (string) $this->value($values, 'mail_from_name', config('mail.from.name', 'SIM-SERTI KOMSINDO')),
             'mail_from_address' => (string) $this->value($values, 'mail_from_address', config('mail.from.address', 'no-reply@simserti.local')),
             'subject_prefix' => (string) $this->value($values, 'notification_subject_prefix', '[SIM-SERTI KOMSINDO]'),
             'email_footer' => (string) $this->value($values, 'notification_email_footer', 'Email ini dikirim otomatis oleh '.config('sim_serti.organization', 'LSP Komsindo').'.'),
+            'registration_verification_hours' => max(1, (int) $this->value($values, 'applicant_registration_verification_hours', (int) config('sim_serti.applicant_registration_verification_hours', 24))),
+            'registration_email_subject' => (string) $this->value($values, 'applicant_registration_email_subject', 'Verifikasi Email Pendaftaran Akun Asesi'),
+            'registration_email_intro' => (string) $this->value(
+                $values,
+                'applicant_registration_email_intro',
+                'Terima kasih telah mendaftar akun Asesi. Klik tombol di bawah ini untuk memverifikasi alamat email Anda sebelum akun dibuat dan diaktifkan.',
+            ),
         ];
+    }
+
+    private function decryptSecret(mixed $encrypted): ?string
+    {
+        if (! is_string($encrypted) || $encrypted === '') {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($encrypted);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     private function bool(array $values, string $key, bool $default): bool
@@ -194,8 +224,17 @@ class ApplicationSettingsService
             'sim_serti.assessment_admin.internal_label' => $assessment['internal_label'],
             'sim_serti.assessment_admin.draft_label' => $assessment['draft_label'],
             'sim_serti.notification_email_enabled' => $notification['email_enabled'],
+            'mail.default' => $notification['mailer'],
+            'mail.mailers.smtp.host' => $notification['host'],
+            'mail.mailers.smtp.port' => $notification['port'],
+            'mail.mailers.smtp.encryption' => $notification['encryption'] !== '' ? $notification['encryption'] : null,
+            'mail.mailers.smtp.username' => $notification['username'] !== '' ? $notification['username'] : null,
+            'mail.mailers.smtp.password' => $this->decryptSecret($this->values()['mail_password'] ?? null),
             'mail.from.name' => $notification['mail_from_name'],
             'mail.from.address' => $notification['mail_from_address'],
+            'sim_serti.applicant_registration_verification_hours' => $notification['registration_verification_hours'],
+            'sim_serti.applicant_registration_email_subject' => $notification['registration_email_subject'],
+            'sim_serti.applicant_registration_email_intro' => $notification['registration_email_intro'],
         ]);
     }
 
@@ -362,16 +401,25 @@ class ApplicationSettingsService
             $map = [
                 'notification_email_enabled' => ['email_enabled', 'boolean'],
                 'notification_database_enabled' => ['database_enabled', 'boolean'],
+                'mail_mailer' => ['mailer', 'string'],
+                'mail_host' => ['host', 'string'],
+                'mail_port' => ['port', 'integer'],
+                'mail_encryption' => ['encryption', 'string'],
+                'mail_username' => ['username', 'string'],
                 'mail_from_name' => ['mail_from_name', 'string'],
                 'mail_from_address' => ['mail_from_address', 'string'],
                 'notification_subject_prefix' => ['subject_prefix', 'string'],
                 'notification_email_footer' => ['email_footer', 'text'],
+                'applicant_registration_verification_hours' => ['registration_verification_hours', 'integer'],
+                'applicant_registration_email_subject' => ['registration_email_subject', 'string'],
+                'applicant_registration_email_intro' => ['registration_email_intro', 'text'],
             ];
 
             foreach ($map as $key => [$field, $type]) {
                 $raw = $data[$field] ?? '';
                 $value = match ($type) {
                     'boolean' => filter_var($raw, FILTER_VALIDATE_BOOLEAN) ? '1' : '0',
+                    'integer' => (string) (int) $raw,
                     default => trim((string) $raw),
                 };
 
@@ -382,6 +430,23 @@ class ApplicationSettingsService
                         'type' => $type,
                         'group' => self::GROUP_NOTIFICATION,
                         'description' => 'Pengaturan notifikasi dan email: '.$field,
+                        'is_public' => false,
+                        'updated_by' => $actor->getKey(),
+                    ],
+                );
+            }
+
+            $password = trim((string) ($data['mail_password'] ?? ''));
+            $clearPassword = filter_var($data['clear_mail_password'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+            if ($password !== '' || $clearPassword) {
+                SystemSetting::query()->updateOrCreate(
+                    ['key' => 'mail_password'],
+                    [
+                        'value' => $password !== '' ? Crypt::encryptString($password) : null,
+                        'type' => 'encrypted',
+                        'group' => self::GROUP_NOTIFICATION,
+                        'description' => 'Kata sandi SMTP (terenkripsi).',
                         'is_public' => false,
                         'updated_by' => $actor->getKey(),
                     ],

@@ -3,7 +3,10 @@
 namespace Tests\Feature\ApplicationSettings;
 
 use App\Enums\UserRole;
+use App\Models\SystemSetting;
 use App\Models\User;
+use App\Modules\Applicants\Mail\ApplicantRegistrationVerificationMail;
+use App\Modules\Applicants\Models\ApplicantRegistrationRequest;
 use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use App\Modules\Certificates\Services\CertificateSettingService;
 use App\Modules\Certification\Models\CertificateSetting;
@@ -23,6 +26,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\Channels\MailChannel;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -364,6 +368,91 @@ class ApplicationSettingsTest extends TestCase
         $this->actingAs($this->superadmin)->get(route('admin.application-settings.notification.edit'))->assertOk();
         $this->assertSame('pengirim@lsp.test', config('mail.from.address'));
         $this->assertSame('LSP Pengirim', config('mail.from.name'));
+    }
+
+    public function test_email_settings_and_registration_verification_email_are_configurable(): void
+    {
+        $payload = [
+            'email_enabled' => '1',
+            'database_enabled' => '1',
+            'mailer' => 'smtp',
+            'host' => 'smtp.lsp-uji.test',
+            'port' => '587',
+            'encryption' => 'tls',
+            'username' => 'smtp-user',
+            'mail_password' => 'smtp-secret-uji',
+            'mail_from_name' => 'LSP Verifikasi',
+            'mail_from_address' => 'verifikasi@lsp.test',
+            'subject_prefix' => '[LSP-VERIF]',
+            'email_footer' => 'Footer verifikasi uji',
+            'registration_verification_hours' => '12',
+            'registration_email_subject' => 'Aktivasi Akun Uji',
+            'registration_email_intro' => 'Silakan verifikasi alamat email Anda untuk mengaktifkan akun.',
+        ];
+
+        $this->actingAs($this->superadmin)
+            ->put(route('admin.application-settings.notification.update'), $payload)
+            ->assertRedirect(route('admin.application-settings.notification.edit'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('audit_logs', ['action' => 'application_settings.notification.updated']);
+        $this->assertDatabaseHas('system_settings', ['key' => 'mail_mailer', 'value' => 'smtp']);
+        $this->assertDatabaseHas('system_settings', ['key' => 'mail_host', 'value' => 'smtp.lsp-uji.test']);
+        $this->assertDatabaseHas('system_settings', ['key' => 'applicant_registration_verification_hours', 'value' => '12']);
+
+        $storedPassword = (string) SystemSetting::query()->where('key', 'mail_password')->value('value');
+        $this->assertNotSame('', $storedPassword);
+        $this->assertStringNotContainsString('smtp-secret-uji', $storedPassword);
+
+        // Password tidak pernah dikembalikan ke tampilan.
+        $this->actingAs($this->superadmin)
+            ->get(route('admin.application-settings.notification.edit'))
+            ->assertOk()
+            ->assertSee('Sudah diatur')
+            ->assertDontSee('smtp-secret-uji');
+
+        $this->assertSame('smtp', config('mail.default'));
+        $this->assertSame('smtp.lsp-uji.test', config('mail.mailers.smtp.host'));
+        $this->assertSame(587, (int) config('mail.mailers.smtp.port'));
+        $this->assertSame('tls', config('mail.mailers.smtp.encryption'));
+        $this->assertSame('smtp-user', config('mail.mailers.smtp.username'));
+        $this->assertSame('smtp-secret-uji', config('mail.mailers.smtp.password'));
+
+        $notification = app(ApplicationSettingsService::class)->notification();
+        $this->assertTrue($notification['password_configured']);
+        $this->assertSame(12, $notification['registration_verification_hours']);
+        $this->assertSame('Aktivasi Akun Uji', $notification['registration_email_subject']);
+
+        // Pendaftaran publik memakai pengaturan email verifikasi terbaru.
+        auth()->logout();
+        Mail::fake();
+
+        $this->post(route('register.asesi.store'), [
+            'name' => 'Asesi Email Uji',
+            'nik' => '3201010101012999',
+            'birth_place' => 'Bandung',
+            'birth_date' => '1995-05-05',
+            'gender' => 'P',
+            'email' => 'asesi.email.uji@example.test',
+            'phone' => '081234567899',
+            'address' => 'Jl. Email Uji No. 1',
+            'password' => 'Rahasia123',
+            'password_confirmation' => 'Rahasia123',
+            'terms' => '1',
+        ])->assertRedirect();
+
+        $registration = ApplicantRegistrationRequest::query()->where('email', 'asesi.email.uji@example.test')->firstOrFail();
+        $this->assertTrue($registration->expires_at->between(now()->addHours(11), now()->addHours(13)));
+
+        Mail::assertSent(ApplicantRegistrationVerificationMail::class, function (ApplicantRegistrationVerificationMail $mail) use ($registration): bool {
+            $html = $mail->render();
+
+            return $mail->hasTo($registration->email)
+                && $mail->mailSubject === '[LSP-VERIF] Aktivasi Akun Uji'
+                && str_contains($html, 'Silakan verifikasi alamat email Anda')
+                && str_contains($html, 'Footer verifikasi uji')
+                && str_contains($html, '/register/asesi/verifikasi/'.$registration->uuid);
+        });
     }
 
     public function test_payment_settings_are_delegated_to_payment_setting_service(): void

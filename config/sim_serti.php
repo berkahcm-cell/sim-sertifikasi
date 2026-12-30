@@ -383,6 +383,11 @@ return [
     'assessor_import_chunk_size' => (int) env('ASSESSOR_IMPORT_CHUNK_SIZE', 100),
 
     'applicant_registration_verification_hours' => (int) env('APPLICANT_REGISTRATION_VERIFICATION_HOURS', 24),
+    'applicant_registration_email_subject' => env('APPLICANT_REGISTRATION_EMAIL_SUBJECT', 'Verifikasi Email Pendaftaran Akun Asesi'),
+    'applicant_registration_email_intro' => env(
+        'APPLICANT_REGISTRATION_EMAIL_INTRO',
+        'Terima kasih telah mendaftar akun Asesi. Klik tombol di bawah ini untuk memverifikasi alamat email Anda sebelum akun dibuat dan diaktifkan.',
+    ),
 
     'account_invitation_expiry_hours' => (int) env('ACCOUNT_INVITATION_EXPIRY_HOURS', 72),
 

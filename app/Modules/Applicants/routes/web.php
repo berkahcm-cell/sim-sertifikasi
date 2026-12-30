@@ -5,6 +5,7 @@ use App\Modules\Applicants\Http\Controllers\Admin\ApplicantDocumentController;
 use App\Modules\Applicants\Http\Controllers\Admin\ApplicantExportController;
 use App\Modules\Applicants\Http\Controllers\Admin\ApplicantIdentityChangeController;
 use App\Modules\Applicants\Http\Controllers\Admin\ApplicantImportController;
+use App\Modules\Applicants\Http\Controllers\Admin\ApplicantRegistrationVerificationController;
 use App\Modules\Applicants\Http\Controllers\Portal\ApplicantPortalController;
 use App\Modules\Applicants\Http\Controllers\Public\ApplicantRegistrationController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,45 @@ Route::prefix('register/asesi')->name('register.asesi')->group(function (): void
     Route::get('/status/{registration?}', [ApplicantRegistrationController::class, 'status'])
         ->name('.status');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Verifikasi pendaftaran akun Asesi (Superadmin, Admin LSP, Admin TUK)
+|--------------------------------------------------------------------------
+|
+| Meninjau permintaan registrasi akun publik, memverifikasi manual,
+| mengirim ulang email verifikasi, atau menolak permintaan.
+|
+*/
+Route::prefix('admin/verifikasi-pendaftaran-akun')
+    ->name('applicant-registrations.')
+    ->middleware(['auth'])
+    ->group(function (): void {
+        Route::middleware('permission:applicant_registrations.view')->group(function (): void {
+            Route::get('/', [ApplicantRegistrationVerificationController::class, 'index'])->name('index');
+            Route::get('/{registration}', [ApplicantRegistrationVerificationController::class, 'show'])
+                ->whereNumber('registration')
+                ->name('show');
+        });
+
+        Route::middleware('permission:applicant_registrations.verify')->group(function (): void {
+            Route::post('/{registration}/verifikasi', [ApplicantRegistrationVerificationController::class, 'verify'])
+                ->whereNumber('registration')
+                ->name('verify');
+        });
+
+        Route::middleware('permission:applicant_registrations.resend')->group(function (): void {
+            Route::post('/{registration}/kirim-ulang', [ApplicantRegistrationVerificationController::class, 'resend'])
+                ->whereNumber('registration')
+                ->name('resend');
+        });
+
+        Route::middleware('permission:applicant_registrations.reject')->group(function (): void {
+            Route::post('/{registration}/tolak', [ApplicantRegistrationVerificationController::class, 'reject'])
+                ->whereNumber('registration')
+                ->name('reject');
+        });
+    });
 
 /*
 |--------------------------------------------------------------------------

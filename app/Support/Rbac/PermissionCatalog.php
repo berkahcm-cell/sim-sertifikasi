@@ -129,6 +129,15 @@ class PermissionCatalog
                     'applicants.view_history' => 'Melihat riwayat perubahan dan sertifikasi asesi',
                 ],
             ],
+            'applicant_registrations' => [
+                'label' => 'Verifikasi Pendaftaran Akun',
+                'permissions' => [
+                    'applicant_registrations.view' => 'Melihat permintaan pendaftaran akun asesi',
+                    'applicant_registrations.verify' => 'Memverifikasi dan mengaktifkan pendaftaran akun asesi',
+                    'applicant_registrations.resend' => 'Mengirim ulang email verifikasi pendaftaran akun',
+                    'applicant_registrations.reject' => 'Menolak pendaftaran akun asesi',
+                ],
+            ],
             'registrations' => [
                 'label' => 'Pendaftaran',
                 'permissions' => [

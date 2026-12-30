@@ -20,8 +20,8 @@ class AssessmentAdministrationRbacTest extends AssessmentAdminTestCase
     public function test_permission_catalog_role_matrix_and_sidebar_group(): void
     {
         $permissions = PermissionCatalog::all();
-        $this->assertSame(308, count($permissions));
-        $this->assertSame(308, count(array_unique($permissions)));
+        $this->assertSame(312, count($permissions));
+        $this->assertSame(312, count(array_unique($permissions)));
 
         $adminPermissions = array_values(array_filter(
             $permissions,
@@ -30,11 +30,11 @@ class AssessmentAdministrationRbacTest extends AssessmentAdminTestCase
         $this->assertCount(23, $adminPermissions);
 
         $expectedCounts = [
-            UserRole::Superadmin->value => 308,
-            UserRole::AdminLsp->value => 262,
+            UserRole::Superadmin->value => 312,
+            UserRole::AdminLsp->value => 266,
             UserRole::Direktur->value => 82,
             UserRole::AdminMitra->value => 59,
-            UserRole::AdminTuk->value => 80,
+            UserRole::AdminTuk->value => 84,
             UserRole::Asesor->value => 75,
             UserRole::Asesi->value => 40,
         ];

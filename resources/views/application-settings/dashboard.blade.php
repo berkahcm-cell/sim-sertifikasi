@@ -3,7 +3,7 @@
 @section('title', 'Pengaturan Aplikasi')
 
 @section('page-header')
-    <x-page-header title="Pengaturan Aplikasi" subtitle="Pusat konfigurasi identitas LSP, layout, penomoran dokumen, template administrasi asesmen, sertifikat, notifikasi/email, dan pembayaran.">
+    <x-page-header title="Pengaturan Aplikasi" subtitle="Pusat konfigurasi identitas LSP, layout, penomoran dokumen, template administrasi asesmen, sertifikat, notifikasi/email verifikasi akun, dan pembayaran.">
         <x-slot:breadcrumb>
             <x-breadcrumb :items="[
                 ['label' => 'Beranda', 'url' => route('home')],
@@ -74,7 +74,7 @@
                         <li>Identitas aplikasi/LSP dipakai pada judul, sidebar, navbar, footer, halaman tamu, laporan, sertifikat, dan kop dokumen.</li>
                         <li>Penomoran memengaruhi nomor registrasi, invoice, pembayaran, sertifikat, dan dokumen administrasi asesmen berikutnya.</li>
                         <li>Template administrasi asesmen terhubung ke pengelolaan template dan cetak dokumen internal.</li>
-                        <li>Notifikasi &amp; email mengatur kanal email, pengirim, subjek, dan footer; kredensial SMTP tetap di environment server.</li>
+                        <li>Notifikasi &amp; email mengatur kanal email, transport SMTP, pengirim, subjek, footer, serta subjek dan masa berlaku email verifikasi pendaftaran akun.</li>
                         <li>Pembayaran memakai layanan pengaturan pembayaran yang sama dengan modul keuangan.</li>
                         <li>Backup &amp; Restore dikelola pada modul tersendiri di menu Pengaturan Aplikasi.</li>
                     </ul>

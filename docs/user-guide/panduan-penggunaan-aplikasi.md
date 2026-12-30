@@ -675,7 +675,28 @@ Catatan:
 
 - Perubahan penomoran hanya berlaku untuk nomor baru; nomor yang sudah terbit tidak berubah.
 - Logo aplikasi diunggah ke penyimpanan privat dan disajikan melalui `/app-logo`.
-- Kredensial SMTP, gateway pembayaran, dan penyimpanan tetap diatur di environment server, bukan di layar pengaturan.
+- Transport email/SMTP (mailer, host, port, enkripsi, username, password terenkripsi) dapat diatur dari layar **Notifikasi & Email** dan diterapkan saat aplikasi berjalan. Password SMTP tidak pernah ditampilkan kembali.
+- Kredensial gateway pembayaran dan penyimpanan tetap diatur di environment server.
+- Email verifikasi pendaftaran akun memakai subjek, pembuka, footer, dan masa berlaku tautan dari layar yang sama.
+
+### 5.22.1 Verifikasi Pendaftaran Akun Asesi
+
+Menu: `/admin/verifikasi-pendaftaran-akun` (Superadmin, Admin LSP, Admin TUK)
+
+Fitur:
+
+- Melihat daftar permintaan pendaftaran akun beserta ringkasan status.
+- Mencari berdasarkan nama, email, NIK, atau nomor registrasi dan memfilter status.
+- Membuka detail pemohon dan jejak verifikasi.
+- Memverifikasi manual dan mengaktifkan akun Asesi tanpa menunggu klik tautan email.
+- Mengirim ulang email verifikasi dan memperpanjang batas waktu tautan.
+- Menolak permintaan dengan alasan wajib.
+
+Catatan:
+
+- Pendaftaran yang sudah terverifikasi atau ditolak tidak dapat diproses ulang.
+- Permintaan yang melewati batas waktu harus dikirimi ulang email verifikasi sebelum dapat diverifikasi manual.
+- Seluruh aksi verifikasi, kirim ulang, dan penolakan tercatat pada audit log.
 
 ### 5.23 Backup & Restore
 

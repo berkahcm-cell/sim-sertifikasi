@@ -333,16 +333,29 @@ Baseline role:
 
 Policy `App\Modules\BackupRestore\Policies\BackupPolicy` bersama middleware `permission:backup.*` dan role internal menegakkan akses. Restore hanya untuk Superadmin melalui `POST` dengan re-autentikasi password, alasan wajib, konfirmasi eksplisit, dan token otorisasi sekali pakai; restore tidak pernah dieksekusi lewat `GET`. Seluruh aksi membuat/mengubah/menghapus/restore diverifikasi/diunduh dicatat ke `audit_logs` tanpa secret (password, kunci enkripsi, atau isi backup). Detail: [Modul Backup & Restore](../backup-restore/README.md) dan [Enkripsi dan Keamanan](../backup-restore/encryption-and-security.md).
 
+## Addendum - Verifikasi Pendaftaran Akun dan Modul Fisik
+
+Katalog mencakup permission modul administrasi sertifikasi fisik (26 permission `physical-admin.*`) dan verifikasi pendaftaran akun Asesi (4 permission baru: `applicant_registrations.view`, `applicant_registrations.verify`, `applicant_registrations.resend`, `applicant_registrations.reject`).
+
+Baseline role untuk verifikasi pendaftaran akun:
+
+- **Superadmin:** seluruh 4 permission.
+- **Admin LSP:** seluruh 4 permission.
+- **Admin TUK:** seluruh 4 permission; akses dibatasi pada antrean verifikasi pendaftaran akun (tidak mengubah data master Asesi di luar cakupan verifikasi).
+- **Direktur, Admin Mitra, Asesor, Asesi:** tidak memiliki permission verifikasi pendaftaran akun.
+
+Route `admin/verifikasi-pendaftaran-akun/*` dilindungi middleware `auth` dan permission masing-masing aksi. Verifikasi manual, kirim ulang email, dan penolakan tercatat pada audit log.
+
 ## Ringkasan Jumlah Permission Terkini
 
-Katalog permission: **262**.
+Katalog permission: **312**.
 
 | Role | Jumlah |
 | --- | ---: |
-| `superadmin` | 262 |
-| `admin_lsp` | 225 |
+| `superadmin` | 312 |
+| `admin_lsp` | 266 |
 | `direktur` | 82 |
 | `admin_mitra` | 59 |
-| `admin_tuk` | 65 |
-| `asesor` | 71 |
+| `admin_tuk` | 84 |
+| `asesor` | 75 |
 | `asesi` | 40 |

@@ -163,6 +163,15 @@ return [
             'permission' => 'applicants.import',
             'active' => 'applicants.import.*',
         ],
+        'pendaftaran-sertifikasi.applicant-registrations' => [
+            'group' => 'pendaftaran-sertifikasi',
+            'label' => 'Verifikasi Pendaftaran Akun',
+            'description' => 'Tinjau, verifikasi, kirim ulang email, atau tolak pendaftaran akun Asesi.',
+            'icon' => 'bi-person-check',
+            'route' => 'applicant-registrations.index',
+            'permission' => 'applicant_registrations.view',
+            'active' => 'applicant-registrations.*',
+        ],
 
         // -----------------------------------------------------------------
         // Skema Sertifikasi
