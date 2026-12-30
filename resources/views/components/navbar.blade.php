@@ -1,5 +1,6 @@
 @php
     $currentUser = auth()->user();
+    $navbarIdentity = app(\App\Modules\ApplicationSettings\Services\ApplicationSettingsService::class)->identity();
 @endphp
 
 <nav class="app-header navbar navbar-expand bg-body">
@@ -11,8 +12,8 @@
                 </a>
             </li>
             <li class="nav-item d-none d-md-block">
-                <span class="navbar-text fw-semibold text-body-secondary">
-                    Sistem Informasi Manajemen Sertifikasi Kompetensi
+                <span class="navbar-text fw-semibold text-body-secondary" title="{{ $navbarIdentity['lsp_name'] }}">
+                    {{ $navbarIdentity['lsp_name'] }} &middot; {{ $navbarIdentity['app_footer_text'] }}
                 </span>
             </li>
         </ul>

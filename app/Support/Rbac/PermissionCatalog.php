@@ -439,6 +439,18 @@ class PermissionCatalog
                     'settings.update' => 'Mengubah pengaturan',
                 ],
             ],
+            'whatsapp' => [
+                'label' => 'Notifikasi WhatsApp',
+                'permissions' => [
+                    'whatsapp.view' => 'Melihat dashboard dan menu notifikasi WhatsApp',
+                    'whatsapp.send.admin' => 'Menyiapkan notifikasi WhatsApp sebagai Admin LSP',
+                    'whatsapp.send.assessor' => 'Menyiapkan notifikasi WhatsApp untuk asesi yang ditugaskan sebagai Asesor',
+                    'whatsapp.template.view' => 'Melihat template pesan WhatsApp',
+                    'whatsapp.template.manage' => 'Mengelola template pesan WhatsApp',
+                    'whatsapp.history.view' => 'Melihat riwayat notifikasi WhatsApp',
+                    'whatsapp.history.export' => 'Mengekspor riwayat notifikasi WhatsApp',
+                ],
+            ],
             'backup' => [
                 'label' => 'Backup & Restore',
                 'permissions' => [

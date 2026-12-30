@@ -5,9 +5,18 @@
 @section('content')
     <section class="portal-hero py-5">
         <div class="container py-3">
-            <span class="badge rounded-pill bg-white bg-opacity-25 text-white mb-2">Profil Lembaga</span>
-            <h1 class="h2 fw-bold mb-2">{{ $identity['lsp_name'] ?? 'LSP Komsindo' }}</h1>
-            <p class="mb-0 opacity-75">{{ $identity['app_footer_text'] ?? 'Sistem Informasi Manajemen Sertifikasi Kompetensi' }}</p>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                @if (! empty($identity['logo_url']))
+                    <span class="d-inline-flex align-items-center justify-content-center bg-white rounded-4 shadow-sm p-2" style="width:4rem;height:4rem;">
+                        <img src="{{ $identity['logo_url'] }}" alt="Logo {{ $identity['lsp_name'] ?? 'LSP' }}" style="max-width:100%;max-height:100%;object-fit:contain;">
+                    </span>
+                @endif
+                <div>
+                    <span class="badge rounded-pill bg-white bg-opacity-25 text-white mb-2">Profil Lembaga</span>
+                    <h1 class="h2 fw-bold mb-2">{{ $identity['lsp_name'] ?? 'LSP Komsindo' }}</h1>
+                    <p class="mb-0 opacity-75">{{ $identity['app_footer_text'] ?? 'Sistem Informasi Manajemen Sertifikasi Kompetensi' }}</p>
+                </div>
+            </div>
         </div>
     </section>
 

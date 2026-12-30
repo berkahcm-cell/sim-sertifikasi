@@ -22,3 +22,4 @@ Schedule::command('certificates:expire')->dailyAt('00:10');
 
 Schedule::command('backup:run-due')->everyMinute()->timezone('Asia/Jakarta')->withoutOverlapping(30);
 Schedule::command('backup:prune')->dailyAt('03:30')->timezone('Asia/Jakarta')->withoutOverlapping(30);
+Schedule::command('whatsapp:prune-logs')->dailyAt('03:45')->timezone('Asia/Jakarta')->withoutOverlapping(30);

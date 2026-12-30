@@ -4,6 +4,7 @@ namespace App\Modules\Notifications\Notifications;
 
 use App\Enums\NotificationStatus;
 use App\Models\User;
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use App\Modules\Notification\Models\Notification as PlatformNotificationRecord;
 use App\Modules\Notification\Models\NotificationPreference;
 use Illuminate\Bus\Queueable;
@@ -45,15 +46,16 @@ class PlatformNotification extends Notification implements ShouldQueue
             ? NotificationPreference::query()->where('user_id', $notifiable->getKey())->first()
             : null;
 
+        $settings = app(ApplicationSettingsService::class)->notification();
         $channels = [];
 
-        if ($this->categoryEnabled($preference) && ($preference?->database_enabled ?? true)) {
+        if ($settings['database_enabled'] && $this->categoryEnabled($preference) && ($preference?->database_enabled ?? true)) {
             $channels[] = PlatformDatabaseChannel::class;
         }
 
-        if ($this->categoryEnabled($preference)
+        if ($settings['email_enabled']
+            && $this->categoryEnabled($preference)
             && ($preference?->email_enabled ?? true)
-            && (bool) config('sim_serti.notification_email_enabled', true)
             && $notifiable instanceof User
             && filled($notifiable->email)) {
             $channels[] = MailChannel::class;
@@ -64,19 +66,23 @@ class PlatformNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
+        $settings = app(ApplicationSettingsService::class)->notification();
+        $prefix = trim((string) $settings['subject_prefix']);
+        $appName = app(ApplicationSettingsService::class)->identity()['app_name'];
+
         $mail = (new MailMessage)
-            ->subject('[SIM-SERTI KOMSINDO] '.$this->title)
+            ->subject(($prefix !== '' ? $prefix.' ' : '').$this->title)
             ->greeting('Halo '.($notifiable->name ?? 'Pengguna').',')
             ->line($this->message)
             ->line('Kategori: '.$this->categoryLabel().'.');
 
         if (filled($this->url)) {
-            $mail->action('Buka SIM-SERTI', $this->url);
+            $mail->action('Buka '.$appName, $this->url);
         }
 
         return $mail
-            ->line('Email ini dikirim otomatis oleh '.config('sim_serti.organization', 'LSP Komsindo').'.')
-            ->salutation('Salam, SIM-SERTI KOMSINDO');
+            ->line((string) $settings['email_footer'])
+            ->salutation('Salam, '.$appName);
     }
 
     /**

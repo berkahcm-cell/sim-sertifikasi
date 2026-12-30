@@ -54,25 +54,23 @@ class PublicPortalIdentityService
             ];
         }
 
-        $identity['logo_url'] = $this->logoUrl($identity['lsp_logo_path'] ?? null);
+        if (empty($identity['logo_url'])) {
+            $identity['logo_url'] = $this->logoUrl($identity['lsp_logo_path'] ?? null);
+        }
 
         return $identity;
     }
 
     private function logoUrl(?string $path): ?string
     {
-        if (! is_string($path) || $path === '') {
+        if (! is_string($path) || $path === '' || ! Route::has('app.logo')) {
             return null;
         }
 
-        if (class_exists(ApplicationSettingsService::class) && Route::has('app.logo')) {
-            try {
-                return route('app.logo').'?v='.substr(md5($path), 0, 8);
-            } catch (\Throwable) {
-                return null;
-            }
+        try {
+            return route('app.logo').'?v='.substr(md5($path), 0, 8);
+        } catch (\Throwable) {
+            return null;
         }
-
-        return null;
     }
 }

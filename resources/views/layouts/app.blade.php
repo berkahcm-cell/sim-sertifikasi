@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="SIM-SERTI KOMSINDO - Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo.">
+    <meta name="description" content="{{ config('app.name') }} - {{ config('sim_serti.organization') }}.">
     <meta name="theme-color" content="#1e3a8a">
     <title>@yield('title', 'Dashboard') &middot; {{ config('app.name') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">

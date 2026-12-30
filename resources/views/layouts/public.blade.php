@@ -13,7 +13,11 @@
     <meta name="description" content="@yield('meta_description', $publicLspName.' - Portal Informasi Publik Sertifikasi Kompetensi')">
     <meta name="theme-color" content="#1d4ed8">
     <title>@yield('title', 'Beranda') &middot; {{ $publicAppName }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    @if ($publicLogo)
+        <link rel="icon" href="{{ $publicLogo }}">
+    @else
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
     <style>
@@ -46,7 +50,7 @@
         <div class="container">
             <a href="{{ route('home') }}" class="navbar-brand d-flex align-items-center gap-2 text-decoration-none">
                 @if ($publicLogo)
-                    <img src="{{ $publicLogo }}" alt="Logo {{ $publicLspName }}" style="height:2.4rem;width:2.4rem;object-fit:contain;">
+                    <img src="{{ $publicLogo }}" alt="Logo {{ $publicLspName }}" style="height:2.75rem;width:2.75rem;object-fit:contain;background:#fff;border-radius:.75rem;padding:.2rem;box-shadow:0 2px 8px rgb(15 23 42 / 12%);">
                 @else
                     <span class="portal-brand-mark"><i class="bi bi-patch-check-fill fs-5"></i></span>
                 @endif

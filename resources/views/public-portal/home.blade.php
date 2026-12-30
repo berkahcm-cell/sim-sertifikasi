@@ -7,9 +7,16 @@
         <div class="container py-3">
             <div class="row align-items-center g-4">
                 <div class="col-lg-7">
-                    <span class="badge rounded-pill bg-white bg-opacity-25 text-white mb-3">
-                        <i class="bi bi-patch-check me-1"></i> Portal Informasi Publik LSP
-                    </span>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        @if (! empty($identity['logo_url']))
+                            <span class="d-inline-flex align-items-center justify-content-center bg-white rounded-4 shadow-sm p-2" style="width:4.5rem;height:4.5rem;">
+                                <img src="{{ $identity['logo_url'] }}" alt="Logo {{ $identity['lsp_name'] ?? 'LSP' }}" style="max-width:100%;max-height:100%;object-fit:contain;">
+                            </span>
+                        @endif
+                        <span class="badge rounded-pill bg-white bg-opacity-25 text-white">
+                            <i class="bi bi-patch-check me-1"></i> Portal Informasi Publik LSP
+                        </span>
+                    </div>
                     <h1 class="display-6 fw-bold mb-3">Informasi Sertifikasi Kompetensi yang Transparan dan Terverifikasi</h1>
                     <p class="lead opacity-75 mb-4">
                         {{ $identity['lsp_name'] ?? 'LSP Komsindo' }} menyajikan informasi skema sertifikasi, jadwal uji kompetensi,

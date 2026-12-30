@@ -194,8 +194,8 @@ final class TemplateController extends Controller
                 'prefix' => $sequence?->prefix ?? ($defaults[$type->value]['prefix'] ?? $type->defaultPrefix()),
                 'format' => $sequence?->format ?? ($defaults[$type->value]['format'] ?? $type->defaultFormat()),
                 'sequence' => $sequence?->sequence ?? 0,
-                'sequence_length' => $sequence?->sequence_length ?? max(1, (int) config('sim_serti.assessment_admin.numbering.sequence_length', 5)),
-                'organization_code' => $sequence?->organization_code ?? (string) config('sim_serti.assessment_admin.numbering.organization_code', 'KOM'),
+                'sequence_length' => $sequence?->sequence_length ?? ($defaults[$type->value]['sequence_length'] ?? max(1, (int) config('sim_serti.assessment_admin.numbering.sequence_length', 5))),
+                'organization_code' => $sequence?->organization_code ?? ($defaults[$type->value]['organization_code'] ?? (string) config('sim_serti.assessment_admin.numbering.organization_code', 'KOM')),
                 'existing' => $sequence !== null,
             ];
         }

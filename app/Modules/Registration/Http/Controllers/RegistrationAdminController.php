@@ -80,10 +80,18 @@ class RegistrationAdminController extends Controller
             'statusHistories.changedBy',
         ]);
 
+        $certificationProgress = null;
+
+        if (auth()->user()?->can('whatsapp.view')) {
+            $certificationProgress = app(\App\Modules\WhatsAppNotification\Services\CertificationProgressService::class)
+                ->evaluate($registration);
+        }
+
         return view('registrations.admin.show', [
             'registration' => $registration,
             'allowedTransitions' => $registration->status->allowedTransitions(),
             'administrativeChecklist' => $this->administration->checklist($registration),
+            'certificationProgress' => $certificationProgress,
         ]);
     }
 

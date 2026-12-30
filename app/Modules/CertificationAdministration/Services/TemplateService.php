@@ -3,6 +3,7 @@
 namespace App\Modules\CertificationAdministration\Services;
 
 use App\Models\User;
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use App\Modules\CertificationAdministration\Models\AssessmentAdminTemplate;
 use App\Modules\CertificationAdministration\Support\TemplateType;
 use App\Modules\UserManagement\Services\AuditLogService;
@@ -13,7 +14,10 @@ use Illuminate\Validation\ValidationException;
 
 final class TemplateService
 {
-    public function __construct(private readonly AuditLogService $audit) {}
+    public function __construct(
+        private readonly AuditLogService $audit,
+        private readonly ApplicationSettingsService $appSettings,
+    ) {}
 
     /** @return array<string, mixed> */
     public function payload(array $data): array
@@ -164,6 +168,12 @@ final class TemplateService
 
         if ($configured) {
             $candidates[] = $configured;
+        }
+
+        $appLogoPath = $this->appSettings->logoPath();
+
+        if ($appLogoPath) {
+            $candidates[] = $appLogoPath;
         }
 
         foreach (array_unique($candidates) as $path) {

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payments\Services;
 
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -14,11 +15,14 @@ use InvalidArgumentException;
  */
 class InvoiceNumberGenerator
 {
+    public function __construct(private readonly ApplicationSettingsService $settings) {}
+
     public function generate(?string $date = null): string
     {
+        $numbering = $this->settings->numbering();
         $date = $date ?: now('Asia/Jakarta')->format('Y-m-d');
-        $format = (string) config('sim_serti.invoice_number_format', '{prefix}/{year}/{sequence}');
-        $prefix = (string) config('sim_serti.invoice_number_prefix', 'INV');
+        $format = (string) $numbering['invoice_number_format'];
+        $prefix = (string) $numbering['invoice_number_prefix'];
         $year = substr($date, 0, 4);
         $month = substr($date, 5, 2);
 
@@ -44,7 +48,7 @@ class InvoiceNumberGenerator
             DB::selectOne('SELECT pg_advisory_xact_lock(hashtext(?)) AS locked', [$key]);
         }
 
-        $length = max(4, (int) config('sim_serti.invoice_number_sequence_length', 6));
+        $length = max(4, (int) $numbering['invoice_number_sequence_length']);
         $latest = DB::table('invoices')
             ->where('invoice_number', 'like', $before.'%')
             ->orderByDesc('invoice_number')

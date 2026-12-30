@@ -143,6 +143,16 @@
                 </div>
             </div>
 
+            @if (! empty($certificationProgress))
+                <div class="mt-3">
+                    @include('whatsapp._progress_card', [
+                        'progress' => $certificationProgress,
+                        'registration' => $registration,
+                        'progressShowUrl' => route('whatsapp.progress.show', $registration),
+                    ])
+                </div>
+            @endif
+
             <div class="card sim-card mt-3">
                 <div class="card-header">Riwayat Status</div>
                 <div class="card-body">

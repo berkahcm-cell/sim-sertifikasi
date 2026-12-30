@@ -2,6 +2,7 @@
 
 namespace App\Modules\Payments\Services;
 
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -9,12 +10,15 @@ use Illuminate\Support\Facades\DB;
  */
 class PaymentNumberGenerator
 {
+    public function __construct(private readonly ApplicationSettingsService $settings) {}
+
     public function generate(?string $date = null): string
     {
+        $numbering = $this->settings->numbering();
         $date = $date ?: now('Asia/Jakarta')->format('Y-m-d');
-        $prefix = (string) config('sim_serti.payment_number_prefix', 'PAY');
+        $prefix = (string) $numbering['payment_number_prefix'];
         $year = substr($date, 0, 4);
-        $format = (string) config('sim_serti.payment_number_format', '{prefix}/{year}/{sequence}');
+        $format = (string) $numbering['payment_number_format'];
         $rendered = str_replace(
             ['{prefix}', '{year}', '{month}', '{day}'],
             [$prefix, $year, substr($date, 5, 2), substr($date, 8, 2)],
@@ -28,7 +32,7 @@ class PaymentNumberGenerator
             DB::selectOne('SELECT pg_advisory_xact_lock(hashtext(?)) AS locked', [$key]);
         }
 
-        $length = max(4, (int) config('sim_serti.payment_number_sequence_length', 6));
+        $length = max(4, (int) $numbering['payment_number_sequence_length']);
         $latest = DB::table('payments')
             ->where('payment_number', 'like', $before.'%')
             ->orderByDesc('payment_number')

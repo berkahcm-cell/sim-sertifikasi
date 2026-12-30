@@ -2,6 +2,11 @@
 
 @section('title', 'Masuk')
 
+@php
+    $loginIdentity = app(\App\Modules\ApplicationSettings\Services\ApplicationSettingsService::class)->identity();
+    $loginLogo = $loginIdentity['logo_url'] ?? null;
+@endphp
+
 @section('content')
     <main id="main-content" class="sim-auth-wrapper">
         <div class="container py-4 py-lg-5">
@@ -10,17 +15,23 @@
                     <div class="sim-auth-aside p-5 h-100 d-flex flex-column justify-content-between">
                         <div>
                             <a href="{{ route('home') }}" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none mb-4">
-                                <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white text-primary shadow-sm" style="width: 2.75rem; height: 2.75rem;">
-                                    <i class="bi bi-patch-check-fill fs-4"></i>
-                                </span>
+                                @if ($loginLogo)
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white shadow-sm p-1" style="width: 3.25rem; height: 3.25rem;">
+                                        <img src="{{ $loginLogo }}" alt="Logo {{ $loginIdentity['lsp_name'] }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                    </span>
+                                @else
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-white text-primary shadow-sm" style="width: 2.75rem; height: 2.75rem;">
+                                        <i class="bi bi-patch-check-fill fs-4"></i>
+                                    </span>
+                                @endif
                                 <span>
-                                    <span class="fw-bold d-block lh-1 fs-5">SIM-SERTI</span>
-                                    <span class="small text-white-50">KOMSINDO</span>
+                                    <span class="fw-bold d-block lh-1 fs-5">{{ $loginIdentity['app_name'] }}</span>
+                                    <span class="small text-white-50">{{ $loginIdentity['lsp_name'] }}</span>
                                 </span>
                             </a>
                             <h2 class="h3 fw-bold mb-3">Sistem Informasi Manajemen Sertifikasi Kompetensi</h2>
                             <p class="text-white-50 mb-0">
-                                Platform terpadu LSP Komsindo untuk mengelola mitra, TUK, skema,
+                                Platform terpadu {{ $loginIdentity['lsp_name'] }} untuk mengelola mitra, TUK, skema,
                                 asesi, asesmen, dan sertifikasi secara aman dan terdokumentasi.
                             </p>
                         </div>
@@ -35,11 +46,15 @@
                 <div class="col-lg-7 bg-white">
                     <div class="p-4 p-md-5 h-100 d-flex flex-column justify-content-center">
                         <div class="d-lg-none text-center mb-4">
-                            <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white shadow-sm mb-2" style="width: 3rem; height: 3rem;">
-                                <i class="bi bi-patch-check-fill fs-3"></i>
-                            </span>
-                            <div class="fw-bold">SIM-SERTI KOMSINDO</div>
-                            <div class="small text-muted">Sistem Informasi Manajemen Sertifikasi Kompetensi</div>
+                            @if ($loginLogo)
+                                <img src="{{ $loginLogo }}" alt="Logo {{ $loginIdentity['lsp_name'] }}" class="mb-2" style="height: 3.25rem; width: 3.25rem; object-fit: contain;">
+                            @else
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white shadow-sm mb-2" style="width: 3rem; height: 3rem;">
+                                    <i class="bi bi-patch-check-fill fs-3"></i>
+                                </span>
+                            @endif
+                            <div class="fw-bold">{{ $loginIdentity['app_name'] }}</div>
+                            <div class="small text-muted">{{ $loginIdentity['lsp_name'] }} &middot; {{ $loginIdentity['app_footer_text'] }}</div>
                         </div>
 
                         <div class="mb-4">
@@ -114,14 +129,14 @@
                             <i class="bi bi-info-circle me-1"></i>
                             Belum memiliki akun Asesi?
                             <a href="{{ route('register.asesi.form') }}" class="fw-semibold text-decoration-none">Daftar akun Asesi di sini</a>.
-                            Untuk role lain, hubungi administrator LSP Komsindo.
+                            Untuk role lain, hubungi administrator {{ $loginIdentity['lsp_name'] }}.
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="text-center small text-muted mt-4">
-                &copy; {{ date('Y') }} {{ config('sim_serti.organization') }} &middot;
+                &copy; {{ date('Y') }} {{ $loginIdentity['lsp_name'] }} &middot;
                 <a href="{{ route('home') }}" class="link-secondary">Beranda</a> &middot;
                 <a href="{{ route('health') }}" class="link-secondary" target="_blank" rel="noopener">Status Sistem</a>
             </div>

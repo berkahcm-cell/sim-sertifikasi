@@ -4,6 +4,7 @@ namespace App\Modules\Certificates\Services;
 
 use App\Enums\CertificateNumberResetPolicy;
 use App\Models\User;
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use App\Modules\Certification\Models\CertificateSetting;
 use App\Modules\Certification\Models\CertificateTemplate;
 use App\Modules\UserManagement\Services\AuditLogService;
@@ -20,6 +21,7 @@ class CertificateSettingService
     public function __construct(
         private readonly AuditLogService $audit,
         private readonly CertificateNumberGenerator $numbers,
+        private readonly ApplicationSettingsService $appSettings,
     ) {}
 
     public function current(): CertificateSetting
@@ -191,12 +193,14 @@ class CertificateSettingService
      */
     private function defaults(): array
     {
+        $identity = $this->appSettings->identity();
+
         return [
-            'organization_name' => (string) config('sim_serti.certificate_organization_name', 'LSP Komsindo'),
-            'organization_address' => (string) config('sim_serti.certificate_organization_address', 'Alamat LSP belum diatur.'),
-            'organization_contact' => (string) config('sim_serti.certificate_organization_contact', 'Kontak LSP belum diatur.'),
-            'organization_website' => (string) config('sim_serti.certificate_organization_website', ''),
-            'organization_code' => (string) config('sim_serti.certificate_organization_code', 'KOMSINDO'),
+            'organization_name' => (string) ($identity['lsp_name'] ?: config('sim_serti.certificate_organization_name', 'LSP Komsindo')),
+            'organization_address' => (string) ($identity['lsp_address'] ?: config('sim_serti.certificate_organization_address', 'Alamat LSP belum diatur.')),
+            'organization_contact' => (string) ($identity['lsp_contact'] ?: config('sim_serti.certificate_organization_contact', 'Kontak LSP belum diatur.')),
+            'organization_website' => (string) ($identity['lsp_website'] ?: config('sim_serti.certificate_organization_website', '')),
+            'organization_code' => (string) ($identity['lsp_code'] ?: config('sim_serti.certificate_organization_code', 'KOMSINDO')),
             'default_validity_years' => (int) config('sim_serti.certificate_default_validity_years', 3),
             'number_format' => (string) config('sim_serti.certificate_number_format', 'KOMSINDO/{scheme}/{year}/{sequence}'),
             'number_sequence_length' => (int) config('sim_serti.certificate_number_sequence_length', 6),

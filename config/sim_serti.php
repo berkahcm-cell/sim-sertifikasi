@@ -619,6 +619,21 @@ return [
     ],
 
     /*
+    |--------------------------------------------------------------------------
+    | WhatsApp Notification (Sprint 21C)
+    |--------------------------------------------------------------------------
+    |
+    | Click-to-Chat only. Tidak ada API/gateway WhatsApp dan tidak ada klaim
+    | status terkirim otomatis. Retensi membatasi penyimpanan snapshot pesan.
+    |
+    */
+    'whatsapp' => [
+        'retention_days' => (int) env('WHATSAPP_LOG_RETENTION_DAYS', 365),
+        'max_bulk_recipients' => (int) env('WHATSAPP_MAX_BULK_RECIPIENTS', 50),
+        'per_page' => (int) env('WHATSAPP_PER_PAGE', 20),
+        'template_max_length' => 10000,
+        'message_max_length' => 5000,
+    ],
 
     'module_namespace' => 'App\\Modules',
 

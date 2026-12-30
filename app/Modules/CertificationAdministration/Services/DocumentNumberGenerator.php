@@ -3,6 +3,7 @@
 namespace App\Modules\CertificationAdministration\Services;
 
 use App\Models\User;
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use App\Modules\CertificationAdministration\Models\AssessmentAdminDocument;
 use App\Modules\CertificationAdministration\Models\AssessmentAdminNumberSequence;
 use App\Modules\CertificationAdministration\Support\DocumentType;
@@ -18,16 +19,20 @@ use Illuminate\Validation\ValidationException;
  */
 final class DocumentNumberGenerator
 {
-    public function __construct(private readonly AuditLogService $audit) {}
+    public function __construct(
+        private readonly AuditLogService $audit,
+        private readonly ApplicationSettingsService $settings,
+    ) {}
 
     public function generate(DocumentType $type, User $actor, ?string $period = null, ?Request $request = null): string
     {
+        $appNumbering = $this->settings->numbering();
         $period ??= now(config('sim_serti.assessment_admin.timezone', 'Asia/Jakarta'))->format('Y');
         $maxRetries = max(1, (int) config('sim_serti.assessment_admin.numbering.max_retries', 5));
 
         for ($attempt = 0; $attempt < $maxRetries; $attempt++) {
             try {
-                return DB::transaction(function () use ($type, $period): string {
+                return DB::transaction(function () use ($type, $period, $appNumbering): string {
                     $key = 'assessment_admin_number:'.$type->value.':'.$period;
 
                     if (DB::connection()->getDriverName() === 'pgsql') {
@@ -45,10 +50,10 @@ final class DocumentNumberGenerator
                             'document_type' => $type->value,
                             'period' => $period,
                             'prefix' => $type->defaultPrefix(),
-                            'format' => $type->defaultFormat(),
+                            'format' => (string) ($appNumbering['assessment_admin_number_format'] ?: $type->defaultFormat()),
                             'sequence' => 0,
-                            'sequence_length' => max(1, (int) config('sim_serti.assessment_admin.numbering.sequence_length', 5)),
-                            'organization_code' => (string) config('sim_serti.assessment_admin.numbering.organization_code', 'KOM'),
+                            'sequence_length' => max(1, (int) $appNumbering['assessment_admin_sequence_length']),
+                            'organization_code' => (string) ($appNumbering['assessment_admin_organization_code'] ?: 'KOM'),
                         ]);
                         $row = AssessmentAdminNumberSequence::query()->whereKey($row->getKey())->lockForUpdate()->firstOrFail();
                     }
@@ -179,13 +184,16 @@ final class DocumentNumberGenerator
     /** @return array<string, mixed> */
     public function defaults(): array
     {
+        $appNumbering = $this->settings->numbering();
         $defaults = [];
 
         foreach (DocumentType::cases() as $type) {
             $defaults[$type->value] = [
                 'label' => $type->label(),
                 'prefix' => $type->defaultPrefix(),
-                'format' => $type->defaultFormat(),
+                'format' => (string) ($appNumbering['assessment_admin_number_format'] ?: $type->defaultFormat()),
+                'sequence_length' => max(1, (int) $appNumbering['assessment_admin_sequence_length']),
+                'organization_code' => (string) ($appNumbering['assessment_admin_organization_code'] ?: 'KOM'),
             ];
         }
 

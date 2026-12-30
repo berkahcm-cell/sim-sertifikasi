@@ -2,6 +2,7 @@
 
 namespace App\Modules\CertificationAdministration\Services;
 
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use App\Modules\CertificationAdministration\Models\AssessmentAdminDocument;
 use App\Modules\CertificationAdministration\Models\AssessmentAdminTemplate;
 use App\Modules\CertificationAdministration\Support\TemplateType;
@@ -22,6 +23,7 @@ final class PrintDocumentService
     public function __construct(
         private readonly TemplateService $templates,
         private readonly DocxDocumentService $docx,
+        private readonly ApplicationSettingsService $appSettings,
     ) {}
 
     /** @param array<string, mixed> $data */
@@ -114,6 +116,8 @@ final class PrintDocumentService
         }
 
         $isDraft = $document ? ! $document->isFinal() : true;
+        $identity = $this->appSettings->identity();
+        $assessment = $this->appSettings->assessment();
 
         return [
             ...$data,
@@ -121,15 +125,15 @@ final class PrintDocumentService
             'logoDataUri' => $this->templates->logoDataUri($template),
             'signers' => $this->templates->signers($template, $data['signers'] ?? []),
             'isDraft' => $isDraft,
-            'internalLabel' => config('sim_serti.assessment_admin.internal_label', 'DOKUMEN INTERNAL LSP KOMSINDO'),
-            'draftLabel' => config('sim_serti.assessment_admin.draft_label', 'DRAFT'),
-            'organizationName' => $template?->header_title ?: config('sim_serti.assessment_admin.organization_name', 'LSP Komsindo'),
-            'organizationAddress' => $template?->header_subtitle ?: config('sim_serti.assessment_admin.organization_address', 'Alamat LSP belum diatur.'),
-            'organizationContact' => config('sim_serti.assessment_admin.organization_contact', 'Kontak LSP belum diatur.'),
-            'organizationLicense' => config('sim_serti.assessment_admin.organization_license_number'),
+            'internalLabel' => $assessment['internal_label'] ?: config('sim_serti.assessment_admin.internal_label', 'DOKUMEN INTERNAL LSP KOMSINDO'),
+            'draftLabel' => $assessment['draft_label'] ?: config('sim_serti.assessment_admin.draft_label', 'DRAFT'),
+            'organizationName' => $template?->header_title ?: $identity['lsp_name'],
+            'organizationAddress' => $template?->header_subtitle ?: $identity['lsp_address'],
+            'organizationContact' => $identity['lsp_contact'],
+            'organizationLicense' => $assessment['license_number'] ?: config('sim_serti.assessment_admin.organization_license_number'),
             'orientation' => $template?->orientation ?: ($data['orientation'] ?? 'portrait'),
             'paperSize' => $template?->paper_size ?: 'A4',
-            'footerText' => $template?->footer_text ?: ($data['footer_text'] ?? null),
+            'footerText' => $template?->footer_text ?: (($assessment['footer_text'] ?: null) ?? ($data['footer_text'] ?? null)),
             'generatedAt' => now('Asia/Jakarta'),
         ];
     }

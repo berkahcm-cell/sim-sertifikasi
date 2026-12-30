@@ -2,6 +2,7 @@
 
 namespace App\Modules\Registration\Services;
 
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use App\Modules\Registration\Models\Registration;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -17,10 +18,14 @@ use InvalidArgumentException;
  */
 class RegistrationNumberGenerator
 {
+    public function __construct(private readonly ApplicationSettingsService $settings) {}
+
     public function generate(): string
     {
-        return DB::transaction(function (): string {
-            $format = (string) config('sim_serti.registration_number.format', 'REG/{org}/{year}/{sequence}');
+        $numbering = $this->settings->numbering();
+
+        return DB::transaction(function () use ($numbering): string {
+            $format = (string) $numbering['registration_number_format'];
 
             if (! str_contains($format, '{sequence}')) {
                 throw new InvalidArgumentException('Format nomor pendaftaran wajib memuat token {sequence}.');
@@ -32,10 +37,10 @@ class RegistrationNumberGenerator
                 throw new InvalidArgumentException('Token {sequence} harus berada di akhir format nomor pendaftaran.');
             }
 
-            $prefix = $this->render($before);
+            $prefix = $this->render($before, $numbering);
             $this->acquireLock($prefix);
 
-            $length = max((int) config('sim_serti.registration_number.sequence_length', 6), 1);
+            $length = max((int) $numbering['registration_number_sequence_length'], 1);
             $sequence = $this->nextSequence($prefix);
             $candidate = $prefix.str_pad((string) $sequence, $length, '0', STR_PAD_LEFT);
 
@@ -48,11 +53,14 @@ class RegistrationNumberGenerator
         });
     }
 
-    private function render(string $template): string
+    /**
+     * @param  array<string, mixed>  $numbering
+     */
+    private function render(string $template, array $numbering): string
     {
         return strtr($template, [
-            '{prefix}' => (string) config('sim_serti.registration_number.prefix', 'REG'),
-            '{org}' => (string) config('sim_serti.registration_number.organization_code', 'KOM'),
+            '{prefix}' => (string) $numbering['registration_number_prefix'],
+            '{org}' => (string) $numbering['registration_number_organization_code'],
             '{year}' => now()->format('Y'),
             '{month}' => now()->format('m'),
             '{day}' => now()->format('d'),

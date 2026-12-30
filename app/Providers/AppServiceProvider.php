@@ -56,6 +56,10 @@ use App\Modules\SchemeManagement\Models\CompetencyUnit;
 use App\Modules\SchemeManagement\Models\Scheme;
 use App\Modules\TUKManagement\Models\Tuk;
 use App\Modules\UserManagement\Models\Assessor;
+use App\Modules\WhatsAppNotification\Console\Commands\PruneWhatsAppLogsCommand;
+use App\Modules\WhatsAppNotification\Models\WhatsAppMessageTemplate;
+use App\Modules\WhatsAppNotification\Models\WhatsAppNotificationLog;
+use App\Modules\WhatsAppNotification\Policies\WhatsAppPolicy;
 use App\Policies\Apl01FormPolicy;
 use App\Policies\Apl01RequirementPolicy;
 use App\Policies\Apl02FormPolicy;
@@ -138,6 +142,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(PublicFaq::class, PublicContentPolicy::class);
         Gate::policy(PublicAnnouncement::class, PublicContentPolicy::class);
         Gate::policy(PublicBanner::class, PublicContentPolicy::class);
+        Gate::policy(WhatsAppNotificationLog::class, WhatsAppPolicy::class);
+        Gate::policy(WhatsAppMessageTemplate::class, WhatsAppPolicy::class);
 
         Certificate::observe(CertificateObserver::class);
 
@@ -161,6 +167,7 @@ class AppServiceProvider extends ServiceProvider
             $this->commands([
                 RunDueBackupsCommand::class,
                 PruneBackupsCommand::class,
+                PruneWhatsAppLogsCommand::class,
             ]);
         }
     }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Reports\Exports;
 
+use App\Modules\ApplicationSettings\Services\ApplicationSettingsService;
 use App\Modules\Reports\Support\ReportCatalog;
 use App\Modules\Reports\Support\ReportFormatter;
 use Carbon\CarbonImmutable;
@@ -70,11 +71,12 @@ final class ReportExportSupport
     public static function organization(): array
     {
         $org = (array) config('sim_serti.reports', []);
+        $identity = app(ApplicationSettingsService::class)->identity();
 
         return [
-            'name' => (string) ($org['organization_name'] ?? 'LSP Komsindo'),
-            'address' => (string) ($org['organization_address'] ?? '-'),
-            'contact' => (string) ($org['organization_contact'] ?? '-'),
+            'name' => (string) ($identity['lsp_name'] ?: ($org['organization_name'] ?? 'LSP Komsindo')),
+            'address' => (string) ($identity['lsp_address'] ?: ($org['organization_address'] ?? '-')),
+            'contact' => (string) ($identity['lsp_contact'] ?: ($org['organization_contact'] ?? '-')),
         ];
     }
 
@@ -91,6 +93,12 @@ final class ReportExportSupport
      */
     public static function logoDataUri(): ?string
     {
+        $appLogo = app(ApplicationSettingsService::class)->logoDataUri();
+
+        if ($appLogo !== null) {
+            return $appLogo;
+        }
+
         $configured = config('sim_serti.reports.logo_path');
 
         if (! is_string($configured) || trim($configured) === '') {
