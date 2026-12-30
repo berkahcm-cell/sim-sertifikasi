@@ -46,6 +46,8 @@ class CompetencyImportController extends Controller
                 'SKM-CONTOH', 'UNIT-CONTOH', 'Judul unit contoh', 'Deskripsi singkat unit',
                 'SKKNI Contoh', '2018', 'aktif', '1', 'Elemen contoh', 'Deskripsi elemen',
                 '1.1', 'Contoh kriteria unjuk kerja.',
+                'Skema Contoh Import', 'okupasi', '1.0', 'Deskripsi skema contoh.', 'Persyaratan skema contoh.',
+                'DOK-CONTOH-001', now()->toDateString(), now()->addYear()->toDateString(),
             ]);
         });
     }
@@ -81,7 +83,7 @@ class CompetencyImportController extends Controller
         $result = $this->imports->commit($payload, $actor, $request);
 
         return redirect()->route('competency-units.index')
-            ->with('success', "Import selesai: {$result['units']} unit, {$result['elements']} elemen, {$result['criteria']} KUK dibuat.");
+            ->with('success', "Import selesai: {$result['schemes']} skema, {$result['units']} unit, {$result['elements']} elemen, {$result['criteria']} KUK dibuat.");
     }
 
     public function cancel(Request $request): RedirectResponse

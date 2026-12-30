@@ -307,6 +307,7 @@ Langkah umum:
 3. Verifikasi dan aktifkan melalui aksi resmi. Superadmin dapat mengubah skema `draft` langsung menjadi `aktif`; Admin LSP tetap melalui `menunggu_verifikasi`.
 4. Buat versi baru bila skema sudah memiliki riwayat operasional.
 5. Kelola dokumen skema secara privat.
+6. Import skema beserta unit, elemen, dan KUK melalui CSV di menu Unit Kompetensi -> Import atau tombol **Import Skema & Unit** di halaman Skema. Skema baru otomatis berstatus draft; kolom KUK boleh dikosongkan bila hanya mengimpor elemen.
 
 Catatan:
 

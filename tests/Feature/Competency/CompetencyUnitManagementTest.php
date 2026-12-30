@@ -3,6 +3,7 @@
 namespace Tests\Feature\Competency;
 
 use App\Enums\CompetencyUnitStatus;
+use App\Enums\SchemeStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\ApplicantManagement\Models\Applicant;
@@ -376,6 +377,128 @@ class CompetencyUnitManagementTest extends TestCase
             ])
             ->assertOk()
             ->assertSee('lebih dari satu skema');
+    }
+
+    public function test_import_can_create_new_scheme_units_and_elements_without_criteria(): void
+    {
+        $admin = $this->userWithRole(UserRole::AdminLsp);
+
+        $content = $this->csvContent([
+            [
+                'SKM-IMPOR-BARU', 'UNIT-BARU-001', 'Unit Baru', 'Deskripsi unit', 'SKKNI', '2024', 'aktif',
+                '1', 'Elemen Satu', 'Deskripsi elemen satu', '', '',
+                'Skema Baru Import', 'okupasi', '1.2', 'Deskripsi skema baru', 'Syarat skema baru',
+                'DOK-IMP-001', '2026-01-01', '2027-01-01',
+            ],
+            [
+                'SKM-IMPOR-BARU', 'UNIT-BARU-001', 'Unit Baru', 'Deskripsi unit', 'SKKNI', '2024', 'aktif',
+                '2', 'Elemen Dua', 'Deskripsi elemen dua', '', '',
+                '', '', '', '', '', '', '', '',
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('competency-units.import.preview'), [
+                'file' => UploadedFile::fake()->createWithContent('skema-baru.csv', $content),
+            ])
+            ->assertOk()
+            ->assertSee('Skema Baru Import')
+            ->assertSee('skema baru, draft')
+            ->assertSee('Seluruh baris valid');
+
+        $this->actingAs($admin)
+            ->post(route('competency-units.import.confirm'))
+            ->assertRedirect(route('competency-units.index'));
+
+        $scheme = Scheme::query()->where('code', 'SKM-IMPOR-BARU')->firstOrFail();
+        $this->assertSame('Skema Baru Import', $scheme->name);
+        $this->assertSame('okupasi', $scheme->type);
+        $this->assertSame('1.2', $scheme->version);
+        $this->assertSame(SchemeStatus::Draft, $scheme->status);
+        $this->assertFalse($scheme->is_active);
+        $this->assertNull($scheme->published_at);
+        $this->assertSame('2026-01-01', $scheme->effective_from?->toDateString());
+        $this->assertSame('2027-01-01', $scheme->effective_until?->toDateString());
+        $this->assertSame('DOK-IMP-001', $scheme->document_number);
+
+        $version = $scheme->versions()->where('is_current', true)->firstOrFail();
+        $this->assertSame('1.2', $version->version);
+        $this->assertSame($admin->id, $version->created_by);
+
+        $unit = CompetencyUnit::query()->where('code', 'UNIT-BARU-001')->firstOrFail();
+        $this->assertSame($scheme->id, $unit->scheme_id);
+        $this->assertSame(2, $unit->elements()->count());
+        $this->assertSame(['1', '2'], $unit->elements()->orderBy('sort_order')->pluck('code')->all());
+        $this->assertSame(0, PerformanceCriterion::query()->count());
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'scheme.created',
+            'entity_id' => $scheme->id,
+            'entity_type' => $scheme->getMorphClass(),
+        ]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'competency.imported']);
+    }
+
+    public function test_import_new_scheme_validates_metadata_and_consistency(): void
+    {
+        $admin = $this->userWithRole(UserRole::AdminLsp);
+
+        $invalid = $this->csvContent([
+            [
+                'SKM-BARU-X', 'UNIT-X-001', 'Unit X', '', '', '', 'aktif',
+                '1', 'Elemen X', '', '', '',
+                'Skema X', 'jenis-salah', '1.0', '', '', '', '2027-01-01', '2026-01-01',
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('competency-units.import.preview'), [
+                'file' => UploadedFile::fake()->createWithContent('invalid-meta.csv', $invalid),
+            ])
+            ->assertOk()
+            ->assertSee('Jenis skema harus')
+            ->assertSee('tidak boleh sebelum');
+
+        $this->actingAs($admin)
+            ->post(route('competency-units.import.confirm'))
+            ->assertSessionHasErrors('import');
+
+        $this->assertSame(0, Scheme::query()->where('code', 'SKM-BARU-X')->count());
+
+        $conflict = $this->csvContent([
+            [
+                'SKM-BARU-Y', 'UNIT-Y-001', 'Unit Y', '', '', '', 'aktif',
+                '1', 'Elemen Satu', '', '', '',
+                'Skema Y Satu', 'okupasi', '1.0', '', '', '', '', '',
+            ],
+            [
+                'SKM-BARU-Y', 'UNIT-Y-001', 'Unit Y', '', '', '', 'aktif',
+                '2', 'Elemen Dua', '', '', '',
+                'Skema Y Dua', 'okupasi', '1.0', '', '', '', '', '',
+            ],
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('competency-units.import.preview'), [
+                'file' => UploadedFile::fake()->createWithContent('conflict-meta.csv', $conflict),
+            ])
+            ->assertOk()
+            ->assertSee('berbeda antar baris');
+
+        $this->assertSame(0, Scheme::query()->where('code', 'SKM-BARU-Y')->count());
+    }
+
+    public function test_import_template_includes_scheme_columns(): void
+    {
+        $admin = $this->userWithRole(UserRole::AdminLsp);
+
+        $response = $this->actingAs($admin)->get(route('competency-units.import.template'));
+
+        $response->assertOk();
+        $content = $response->streamedContent();
+        $this->assertStringContainsString('scheme_name', $content);
+        $this->assertStringContainsString('scheme_effective_until', $content);
+        $this->assertStringContainsString('Skema Contoh Import', $content);
     }
 
     public function test_export_units_and_hierarchy_are_authorized_and_contain_csv_data(): void

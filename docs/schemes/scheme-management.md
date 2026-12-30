@@ -10,6 +10,7 @@ Termasuk:
 - transisi status dengan validasi, alasan wajib, dan audit;
 - riwayat versi imutabel;
 - dokumen privat dengan unduhan terotorisasi;
+- import skema beserta unit, elemen, dan KUK melalui CSV (skema baru dibuat berstatus `draft`, lihat panduan import unit kompetensi);
 - tampilan daftar, detail, tambah, edit, dokumen, dan riwayat aktivitas;
 - RBAC, policy, DataScope, dan audit.
 

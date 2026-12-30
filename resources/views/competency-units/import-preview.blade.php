@@ -20,6 +20,7 @@
         @php
             $stats = [
                 ['label' => 'Baris Data', 'value' => $payload['row_count'], 'class' => 'primary'],
+                ['label' => 'Skema Baru', 'value' => $payload['scheme_count'] ?? 0, 'class' => 'info'],
                 ['label' => 'Unit', 'value' => $payload['unit_count'], 'class' => 'info'],
                 ['label' => 'Elemen', 'value' => $payload['element_count'], 'class' => 'info'],
                 ['label' => 'KUK', 'value' => $payload['criteria_count'], 'class' => 'success'],
@@ -71,7 +72,15 @@
                     @foreach ($payload['rows'] as $row)
                         <tr class="{{ $row['errors'] !== [] ? 'table-danger' : '' }}">
                             <td class="small text-muted">{{ $row['line'] }}</td>
-                            <td class="small font-monospace">{{ $row['scheme_code'] }}<div class="text-muted">{{ $row['scheme_id'] ? 'ID '.$row['scheme_id'] : 'tidak ditemukan' }}</div></td>
+                            <td class="small font-monospace">{{ $row['scheme_code'] }}
+                                @if ($row['scheme_is_new'] ?? false)
+                                    <div class="text-success">{{ $row['scheme_name'] }} (skema baru, draft)</div>
+                                @elseif ($row['scheme_id'])
+                                    <div class="text-muted">ID {{ $row['scheme_id'] }}</div>
+                                @else
+                                    <div class="text-danger">tidak ditemukan</div>
+                                @endif
+                            </td>
                             <td class="small">
                                 <span class="font-monospace">{{ $row['unit_code'] }}</span>
                                 <div class="text-muted">{{ $row['unit_title'] }}</div>

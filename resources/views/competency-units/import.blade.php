@@ -30,7 +30,10 @@
                 <div class="card-body">
                     <p class="small text-muted">
                         Format yang didukung saat ini adalah <strong>CSV</strong> (pustaka Excel/PDF belum terpasang).
-                        Satu baris mewakili satu KUK. Baris dengan unit/element yang sama akan dikelompokkan otomatis menjadi hierarki.
+                        Satu baris mewakili satu KUK (kolom KUK boleh dikosongkan bila hanya mengimpor elemen).
+                        Baris dengan unit/element yang sama akan dikelompokkan otomatis menjadi hierarki.
+                        Untuk <strong>skema baru</strong>, isi juga kolom <code>scheme_name</code> dan metadata skema lainnya;
+                        skema baru dibuat berstatus draft.
                     </p>
 
                     <form method="POST" action="{{ route('competency-units.import.preview') }}" enctype="multipart/form-data">
@@ -68,8 +71,11 @@
                         @endforeach
                     </ol>
                     <p class="small text-muted mb-0">
-                        Kode skema harus sudah terdaftar. Kode unit harus unik dan belum ada di database. Status unit hanya
-                        <code>aktif</code> atau <code>nonaktif</code>.
+                        Kolom <code>scheme_name</code> s.d. <code>scheme_effective_until</code> opsional dan hanya
+                        dipakai bila <code>scheme_code</code> belum terdaftar. Kode skema yang sudah ada akan dipakai
+                        tanpa mengubah datanya. Kode unit harus unik dan belum ada di database. Status unit hanya
+                        <code>aktif</code> atau <code>nonaktif</code>. Kolom <code>criteria_code</code> dan
+                        <code>criteria_description</code> boleh dikosongkan bila hanya mengimpor unit/elemen.
                     </p>
                 </div>
             </div>

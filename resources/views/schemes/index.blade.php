@@ -11,6 +11,11 @@
             ]" />
         </x-slot:breadcrumb>
         <x-slot:actions>
+            @can('import', \App\Modules\SchemeManagement\Models\CompetencyUnit::class)
+                <a href="{{ route('competency-units.import') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-upload me-1"></i> Import Skema &amp; Unit
+                </a>
+            @endcan
             @can('create', \App\Modules\SchemeManagement\Models\Scheme::class)
                 <a href="{{ route('schemes.create') }}" class="btn btn-primary">
                     <i class="bi bi-journal-plus me-1"></i> Tambah Skema
