@@ -101,6 +101,7 @@ class RolePermissionMatrix
                 'reports.view', 'reports.export',
                 ...self::reportPermissions(true),
                 ...self::assessmentAdminPermissions(UserRole::AdminLsp->value),
+                ...self::physicalAdminPermissions(UserRole::AdminLsp->value),
                 'backup.view', 'backup.view_history',
                 'audit_logs.view',
                 'public_portal.view', 'public_portal.manage-guides', 'public_portal.manage-faqs',
@@ -195,6 +196,7 @@ class RolePermissionMatrix
                 'reports.view',
                 ...self::reportPermissions(false),
                 ...self::assessmentAdminPermissions(UserRole::AdminTuk->value),
+                ...self::physicalAdminPermissions(UserRole::AdminTuk->value),
             ],
             UserRole::Asesor->value => [
                 'dashboard.view',
@@ -364,6 +366,67 @@ class RolePermissionMatrix
                 'assessment-admin.recommendations.view',
                 'assessment-admin.recommendations.print',
                 'assessment-admin.document-history.view',
+            ],
+            default => [],
+        };
+    }
+
+    /**
+     * Permission administrasi dan pelaporan fisik. Hanya superadmin (katalog
+     * penuh), Admin LSP (seluruh permission modul), dan Admin TUK (operasional
+     * terbatas pada TUK sendiri). Role lain tidak menerima satu pun.
+     *
+     * @return list<string>
+     */
+    private static function physicalAdminPermissions(string $role): array
+    {
+        $all = [
+            'physical-admin.dashboard.view',
+            'physical-admin.activities.view',
+            'physical-admin.documents.view',
+            'physical-admin.documents.create',
+            'physical-admin.documents.edit',
+            'physical-admin.documents.review',
+            'physical-admin.documents.approve',
+            'physical-admin.documents.finalize',
+            'physical-admin.documents.print',
+            'physical-admin.documents.cancel',
+            'physical-admin.documents.correct',
+            'physical-admin.documents.archive',
+            'physical-admin.packages.view',
+            'physical-admin.packages.manage',
+            'physical-admin.packages.finalize',
+            'physical-admin.checklists.view',
+            'physical-admin.checklists.manage',
+            'physical-admin.templates.view',
+            'physical-admin.templates.manage',
+            'physical-admin.numbering.view',
+            'physical-admin.numbering.manage',
+            'physical-admin.print-history.view',
+            'physical-admin.certificates.view',
+            'physical-admin.documentation.view',
+            'physical-admin.documentation.manage',
+            'physical-admin.archive.view',
+        ];
+
+        return match ($role) {
+            UserRole::AdminLsp->value => $all,
+            UserRole::AdminTuk->value => [
+                'physical-admin.dashboard.view',
+                'physical-admin.activities.view',
+                'physical-admin.documents.view',
+                'physical-admin.documents.create',
+                'physical-admin.documents.edit',
+                'physical-admin.documents.print',
+                'physical-admin.packages.view',
+                'physical-admin.packages.manage',
+                'physical-admin.checklists.view',
+                'physical-admin.checklists.manage',
+                'physical-admin.print-history.view',
+                'physical-admin.certificates.view',
+                'physical-admin.documentation.view',
+                'physical-admin.documentation.manage',
+                'physical-admin.archive.view',
             ],
             default => [],
         };

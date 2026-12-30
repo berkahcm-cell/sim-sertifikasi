@@ -229,6 +229,7 @@ Admin LSP membuat jadwal di `/admin/assessment-schedules`:
 
 - Laporan lintas modul tersedia di `/admin/reports`.
 - Dokumen administrasi asesmen tersedia di `/admin/administrasi-asesmen`.
+- Administrasi dan pelaporan fisik sertifikasi (dokumen, paket laporan, checklist, template, penomoran, arsip) tersedia di `/admin/administrasi-pelaporan-fisik` untuk Superadmin, Admin LSP, dan Admin TUK sesuai cakupan TUK.
 - Pengaturan aplikasi tersedia di `/admin/application-settings` untuk Superadmin.
 - Backup dan restore tersedia di `/admin/backup` untuk role berwenang.
 
@@ -728,6 +729,54 @@ Jadwal dan retensi:
 - `backup:prune` dijalankan harian pukul 03:30 `Asia/Jakarta`.
 - Pastikan scheduler dan queue worker aktif.
 
+### 5.24 Administrasi dan Pelaporan Fisik Sertifikasi
+
+Menu: **ADMINISTRASI DAN PELAPORAN FISIK**
+URL: `/admin/administrasi-pelaporan-fisik`
+
+Grup menu berisi 20 submenu:
+
+1. Dashboard Administrasi
+2. Daftar Kegiatan Sertifikasi
+3. Dokumen Persiapan Sertifikasi
+4. Daftar Hadir Asesi
+5. Daftar Hadir Asesor
+6. Daftar Hadir Penyelenggara
+7. Surat Tugas Asesor
+8. Surat Keterangan TUK (Surat Keterangan Penggunaan Tempat Uji Kompetensi untuk Kegiatan Sertifikasi; dokumen internal LSP, bukan lisensi BNSP)
+9. Berita Acara Pelaksanaan Asesmen
+10. Berita Acara Verifikasi Hasil
+11. Rekap Hasil Asesmen
+12. Rekap Keputusan Sertifikasi
+13. Daftar Sertifikat Terbit
+14. Dokumentasi Kegiatan
+15. Paket Laporan Fisik
+16. Checklist Kelengkapan Laporan
+17. Template Dokumen
+18. Penomoran Dokumen
+19. Riwayat Pencetakan
+20. Arsip Dokumen
+
+Fitur utama:
+
+- Dashboard statistik nyata dari PostgreSQL dengan filter tahun, bulan, skema, Mitra, TUK, periode asesmen, dan status dokumen.
+- Pusat dokumen per kegiatan dengan 10 tab: Informasi Kegiatan, Peserta, Asesor, Dokumen Persiapan, Daftar Hadir, Berita Acara, Hasil dan Keputusan, Dokumentasi, Paket Laporan, dan Riwayat Dokumen.
+- 11 jenis dokumen inti dengan alur Draft → Menunggu Pemeriksaan → (Perlu Revisi) / Disetujui → Final → Dicetak → Diarsipkan; dokumen non-final dapat Dibatalkan.
+- Dokumen final bersifat immutable; perubahan hanya melalui **Koreksi Berversi** dengan alasan, nomor dokumen tetap, versi lama tersimpan.
+- Penomoran dokumen terkonfigurasi, transaksional, unik, dan tidak memakai ulang nomor batal; format default mengikuti pengaturan penomoran aplikasi.
+- Paket Laporan Fisik (Paket Administrasi Kegiatan dan Paket Laporan Hasil Pelaksanaan Sertifikasi) berupa PDF gabungan tunggal yang disimpan privat; draft/belum final tidak pernah dimasukkan dan dokumen wajib yang belum final memunculkan peringatan.
+- Checklist kelengkapan sebelum/saat/setelah kegiatan yang dapat disesuaikan per tipe kegiatan/skema.
+- Template dokumen internal LSP dan template resmi BNSP (wajib referensi sumber dan terkunci).
+- Cetak A4 potret/lanskap dengan kop LSP dari Pengaturan Aplikasi, nomor dokumen, nomor halaman, label **DOKUMEN INTERNAL LSP KOMSINDO**, dan area tanda tangan manual.
+
+Hak akses:
+
+- **Superadmin dan Admin LSP**: seluruh fungsi modul.
+- **Admin TUK**: hanya data `tuk_id` miliknya; dapat membuat/mengubah draft, mengajukan, mencetak dokumen TUK sendiri, mengelola draft paket, checklist, dan dokumentasi; tidak dapat menyetujui/memfinalisasi/membatalkan/mengoreksi/mengarsipkan dokumen, memfinalisasi paket, atau mengelola template dan penomoran.
+- **Direktur, Admin Mitra, Asesor, Asesi**: tidak memiliki akses.
+
+Panduan lengkap: [Panduan Pengguna Modul Administrasi dan Pelaporan Fisik](../physical-certification-report/user-guide.md). Batasan resmi dijelaskan pada [Referensi Regulasi dan Batasan](../physical-certification-report/regulatory-reference.md).
+
 ---
 
 ## 6. Panduan Berdasarkan Role
@@ -797,6 +846,7 @@ Tugas utama:
 2. Mengelola fasilitas dan dokumen TUK.
 3. Memantau jadwal dan asesmen di TUK-nya.
 4. Mengakses laporan sesuai cakupan TUK.
+5. Mengelola draft dokumen, draft paket laporan, checklist, dan dokumentasi pada modul **Administrasi dan Pelaporan Fisik** untuk TUK-nya, tanpa kewenangan menyetujui/memfinalisasi/mengoreksi/mengarsipkan.
 
 Data TUK lain tidak dapat diakses.
 

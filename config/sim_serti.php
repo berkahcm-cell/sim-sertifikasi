@@ -546,6 +546,69 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Administrasi dan Pelaporan Fisik Sertifikasi
+    |--------------------------------------------------------------------------
+    |
+    | Modul ini membaca data inti (jadwal, peserta, asesor, hasil, keputusan,
+    | sertifikat) tanpa menduplikasi tabel domain. Dokumen berlabel internal
+    | LSP KOMSINDO dan tidak mengklaim nomor formulir resmi BNSP.
+    |
+    */
+
+    'physical_admin' => [
+        'timezone' => 'Asia/Jakarta',
+        'internal_label' => env('PHYSICAL_ADMIN_INTERNAL_LABEL', 'DOKUMEN INTERNAL LSP KOMSINDO'),
+        'draft_label' => env('PHYSICAL_ADMIN_DRAFT_LABEL', 'DRAFT'),
+        'per_page' => (int) env('PHYSICAL_ADMIN_PER_PAGE', 20),
+        'template_max_kb' => (int) env('PHYSICAL_ADMIN_TEMPLATE_MAX_KB', 5120),
+        'template_mimes' => env('PHYSICAL_ADMIN_TEMPLATE_MIMES', 'pdf,doc,docx,jpg,jpeg,png'),
+        'storage_disk' => env('PHYSICAL_ADMIN_DISK', 'local'),
+        'storage_root' => 'physical-documents',
+        'numbering' => [
+            'organization_code' => env('PHYSICAL_ADMIN_ORG_CODE', 'KOM'),
+            'sequence_length' => (int) env('PHYSICAL_ADMIN_SEQUENCE_LENGTH', 5),
+            'format' => env('PHYSICAL_ADMIN_NUMBER_FORMAT', '{prefix}/{org}/{year}/{sequence}'),
+            'max_retries' => (int) env('PHYSICAL_ADMIN_NUMBER_MAX_RETRIES', 5),
+            'prefixes' => [
+                'keputusan_pelaksanaan' => 'KPU',
+                'daftar_hadir_asesi' => 'DHA',
+                'daftar_hadir_asesor' => 'DHT',
+                'daftar_hadir_penyelenggara' => 'DHP',
+                'surat_tugas_asesor' => 'ST',
+                'surat_keterangan_tuk' => 'SKT',
+                'berita_acara_pelaksanaan' => 'BAP',
+                'berita_acara_verifikasi' => 'BAV',
+                'rekap_hasil_asesmen' => 'RHA',
+                'rekap_keputusan_sertifikasi' => 'RKS',
+                'daftar_kelengkapan_administrasi' => 'DKA',
+                'laporan_kegiatan' => 'LPK',
+                'paket_laporan' => 'PKT',
+            ],
+        ],
+        'checklist_defaults' => [
+            'before' => [
+                ['label' => 'Surat keputusan pelaksanaan uji kompetensi', 'required' => true],
+                ['label' => 'Surat tugas asesor', 'required' => true],
+                ['label' => 'Surat keterangan penggunaan TUK', 'required' => false],
+                ['label' => 'Daftar hadir asesi', 'required' => true],
+                ['label' => 'Daftar hadir asesor', 'required' => true],
+            ],
+            'during' => [
+                ['label' => 'Daftar hadir penyelenggara', 'required' => false],
+                ['label' => 'Berita acara pelaksanaan asesmen', 'required' => true],
+                ['label' => 'Dokumentasi kegiatan', 'required' => false],
+            ],
+            'after' => [
+                ['label' => 'Rekap hasil asesmen', 'required' => true],
+                ['label' => 'Berita acara verifikasi hasil', 'required' => false],
+                ['label' => 'Rekap keputusan sertifikasi', 'required' => true],
+                ['label' => 'Paket laporan fisik', 'required' => true],
+            ],
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Backup & Restore (Sprint 23A)
     |--------------------------------------------------------------------------
     |

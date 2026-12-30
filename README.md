@@ -4,7 +4,7 @@ Sistem Informasi Manajemen Sertifikasi Kompetensi untuk LSP Komsindo. Aplikasi w
 
 > **Status pengembangan saat ini: fitur inti aplikasi telah tersedia hingga Backup & Restore, Dashboard Modular, dan Navigasi Cepat.**
 >
-> Implementasi mencakup fondasi autentikasi dan RBAC, master data, seluruh alur sertifikasi, sertifikat digital dan verifikasi publik, pembayaran dan notifikasi, pendaftaran mandiri, Portal Informasi Publik, WhatsApp Click-to-Chat, laporan dan ekspor, administrasi asesmen, Pengaturan Aplikasi, Backup & Restore, dashboard modular, dan navigasi cepat semua role.
+> Implementasi mencakup fondasi autentikasi dan RBAC, master data, seluruh alur sertifikasi, sertifikat digital dan verifikasi publik, pembayaran dan notifikasi, pendaftaran mandiri, Portal Informasi Publik, WhatsApp Click-to-Chat, laporan dan ekspor, administrasi asesmen, administrasi dan pelaporan fisik sertifikasi, Pengaturan Aplikasi, Backup & Restore, dashboard modular, dan navigasi cepat semua role.
 >
 > **Catatan kesiapan produksi:** verifikasi runtime Docker, restore ke server staging terpisah, queue async restore, dan object storage S3 belum diuji end-to-end pada lingkungan pengembangan lokal. Aplikasi belum boleh diklaim siap produksi penuh sebelum verifikasi tersebut dan pengujian regresi menyeluruh dilakukan. Lihat [Batasan dan Catatan Produksi](#batasan-dan-catatan-produksi).
 
@@ -44,9 +44,9 @@ SIM-SERTI KOMSINDO digunakan oleh LSP Komsindo untuk mengelola proses sertifikas
 
 Inventaris kode saat README ini disusun:
 
-- **27 direktori modul** di `app/Modules`.
-- **665 route** terdaftar (`php artisan route:list`).
-- **282 permission** katalog pada `PermissionCatalog`.
+- **28 direktori modul** di `app/Modules`.
+- **665+ route** terdaftar (`php artisan route:list`).
+- **308 permission** katalog pada `PermissionCatalog` (termasuk 26 permission `physical-admin.*`).
 - **7 role inti**: `superadmin`, `admin_lsp`, `direktur`, `admin_mitra`, `admin_tuk`, `asesor`, `asesi`.
 
 ## Ringkasan Teknologi
@@ -261,6 +261,15 @@ Prinsip keamanan akses:
 - Label internal **DOKUMEN INTERNAL LSP KOMSINDO** dan catatan bukan dokumen resmi BNSP.
 - Scope TUK/asesor melalui `AssessmentAdminScopeService`, permission `assessment-admin.*`, audit, template berversi, dan dukungan penomoran terpusat.
 - Ekspor DOCX dan PDF dengan penomoran halaman terjamin.
+
+### Administrasi dan Pelaporan Fisik Sertifikasi
+
+- Area `/admin/administrasi-pelaporan-fisik` dengan grup menu **ADMINISTRASI DAN PELAPORAN FISIK** berisi 20 submenu: Dashboard Administrasi, Daftar Kegiatan Sertifikasi, Dokumen Persiapan Sertifikasi, Daftar Hadir Asesi, Daftar Hadir Asesor, Daftar Hadir Penyelenggara, Surat Tugas Asesor, Surat Keterangan TUK, Berita Acara Pelaksanaan Asesmen, Berita Acara Verifikasi Hasil, Rekap Hasil Asesmen, Rekap Keputusan Sertifikasi, Daftar Sertifikat Terbit, Dokumentasi Kegiatan, Paket Laporan Fisik, Checklist Kelengkapan Laporan, Template Dokumen, Penomoran Dokumen, Riwayat Pencetakan, dan Arsip Dokumen.
+- Mengakses data inti yang sudah ada (jadwal, peserta, kehadiran, asesor, hasil, keputusan, sertifikat) tanpa menduplikasi tabel domain; menambah 10 tabel workflow/template/penomoran/paket/checklist (`physical_*`).
+- Akses hanya untuk `superadmin`, `admin_lsp`, dan `admin_tuk` (dibatasi `tuk_id`); `direktur`, `admin_mitra`, `asesor`, dan `asesi` ditolak di middleware, permission, scope, dan policy.
+- 11 jenis dokumen inti dengan alur draft → pemeriksaan → persetujuan → final → cetak → arsip, koreksi berversi beralasan, imutabilitas dokumen final, penomoran unik transaksional yang terintegrasi dengan pengaturan penomoran aplikasi, serta audit log.
+- Paket laporan fisik (administrasi kegiatan dan laporan hasil pelaksanaan) berupa PDF gabungan tunggal Dompdf yang disimpan privat, dengan pengecualian draft/belum final, peringatan dokumen wajib, dan snapshot stabil.
+- Template resmi BNSP wajib referensi sumber dan terkunci; template internal dapat dikelola. Target dokumentasi: `docs/physical-certification-report/`.
 
 ### 18. Laporan dan Rekapitulasi
 
@@ -679,6 +688,7 @@ php artisan route:list --except-vendor
 | --- | --- |
 | `/admin/reports`, `/admin/reports/{slug}`, `/admin/reports/{slug}/export` | Laporan, rekap, dan ekspor PDF/XLSX/CSV |
 | `/admin/administrasi-asesmen` | Administrasi asesmen dan cetak dokumen PDF/DOCX |
+| `/admin/administrasi-pelaporan-fisik` | Administrasi dan pelaporan fisik sertifikasi (20 submenu, dokumen, paket laporan, checklist, template, penomoran, arsip) |
 | `/`, `/profil-lsp`, `/skema-sertifikasi`, `/jadwal-uji`, `/uji-berlangsung`, `/panduan-asesi`, `/pengumuman` | Portal Informasi Publik |
 | `/admin/portal-publik` | Pengelolaan konten dan publikasi portal |
 | `/whatsapp`, `/whatsapp/kirim`, `/whatsapp/progress`, `/whatsapp/template`, `/whatsapp/riwayat`, `/whatsapp/pengaturan-nomor` | WhatsApp Click-to-Chat dan Progress Sertifikasi |
@@ -724,6 +734,7 @@ app/
     Notification/               # Notifikasi legacy
     Notifications/              # Pusat notifikasi dan preferensi pengguna
     CertificationAdministration/ # Administrasi asesmen, formulir, berita acara, cetak PDF/DOCX
+    PhysicalCertificationAdministration/ # Administrasi dan pelaporan fisik, paket laporan, checklist, template, penomoran
     Reports/                    # Laporan dan rekapitulasi, ekspor PDF/XLSX/CSV, audit
     PublicPortal/               # Portal Informasi Publik dan pengelolaan konten
     WhatsAppNotification/       # WhatsApp Click-to-Chat dan Progress Sertifikasi
@@ -738,6 +749,7 @@ database/
   seeders/                      # Role, Permission, RolePermission, Rbac, SystemSetting, DevelopmentData
 docs/
   backup-restore/               # Dokumentasi operasional Backup & Restore
+  physical-certification-report/ # Audit, arsitektur, katalog dokumen, alur, template, paket, layout cetak, panduan, laporan uji modul administrasi & pelaporan fisik
   final-audit/                  # Audit kesiapan proyek
   application-settings/         # Dokumentasi Pengaturan Aplikasi
   reports/                      # Laporan dan ekspor
@@ -963,6 +975,20 @@ npm run build
 - [Audit dan Riwayat Laporan](docs/reports/report-audit-and-history.md)
 - [Kamus Data Laporan](docs/reports/report-data-dictionary.md)
 - [Batasan Laporan](docs/reports/report-limitations.md)
+
+### Administrasi dan Pelaporan Fisik Sertifikasi
+
+- [Audit Modul](docs/physical-certification-report/audit.md)
+- [Arsitektur](docs/physical-certification-report/architecture.md)
+- [Katalog Dokumen](docs/physical-certification-report/document-catalog.md)
+- [Referensi Regulasi dan Batasan](docs/physical-certification-report/regulatory-reference.md)
+- [Matriks Role dan Permission](docs/physical-certification-report/role-permission-matrix.md)
+- [Alur Dokumen](docs/physical-certification-report/document-workflow.md)
+- [Manajemen Template](docs/physical-certification-report/template-management.md)
+- [Paket Laporan Fisik](docs/physical-certification-report/physical-report-package.md)
+- [Layout Cetak](docs/physical-certification-report/print-layout.md)
+- [Panduan Pengguna](docs/physical-certification-report/user-guide.md)
+- [Laporan Pengujian](docs/physical-certification-report/testing-report.md)
 
 ### WhatsApp, Portal Publik, dan Pendaftaran Mandiri
 
