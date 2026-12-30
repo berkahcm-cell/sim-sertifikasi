@@ -4,6 +4,7 @@ namespace App\Modules\SchemeManagement\Http\Controllers;
 
 use App\Enums\SchemeDocumentType;
 use App\Enums\SchemeStatus;
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\SchemeManagement\Http\Requests\ChangeSchemeStatusRequest;
 use App\Modules\SchemeManagement\Http\Requests\StoreSchemeRequest;
@@ -75,11 +76,13 @@ class SchemeController extends Controller
             ->with('success', 'Skema berhasil dibuat sebagai draft. Lengkapi data, dokumen, lalu ajukan verifikasi.');
     }
 
-    public function show(Scheme $scheme): View
+    public function show(Request $request, Scheme $scheme): View
     {
         Gate::authorize('view', $scheme);
 
         $scheme->load(['verifier']);
+
+        $superadminBypass = $request->user()?->hasRole(UserRole::Superadmin->value) ?? false;
 
         return view('schemes.show', [
             'scheme' => $scheme,
@@ -89,7 +92,7 @@ class SchemeController extends Controller
             'assessorAuthorizations' => $scheme->assessorSchemes()->with('assessor')->orderByDesc('assigned_at')->get(),
             'competencyUnits' => $scheme->competencyUnits()->withCount('elements')->orderBy('sort_order')->orderBy('code')->get(),
             'activities' => $scheme->auditLogs()->latest('created_at')->limit(10)->get(),
-            'allowedTransitions' => $scheme->status->allowedTransitions(),
+            'allowedTransitions' => $scheme->status->allowedTransitions($superadminBypass),
             'documentTypes' => SchemeDocumentType::options(),
         ]);
     }

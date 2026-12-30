@@ -20,7 +20,7 @@ Status `aktif` **tidak** otomatis berarti skema memenuhi seluruh persyaratan reg
 
 | Dari | Tujuan yang Diizinkan |
 | --- | --- |
-| `draft` | `menunggu_verifikasi` |
+| `draft` | `menunggu_verifikasi` (Superadmin juga dapat langsung ke `aktif`) |
 | `menunggu_verifikasi` | `aktif`, `perlu_perbaikan` |
 | `perlu_perbaikan` | `menunggu_verifikasi` |
 | `aktif` | `ditangguhkan`, `nonaktif`, `kedaluwarsa` |
@@ -29,6 +29,10 @@ Status `aktif` **tidak** otomatis berarti skema memenuhi seluruh persyaratan reg
 | `nonaktif` | `menunggu_verifikasi` |
 
 Transisi lain ditolak oleh service dengan pesan validasi berbahasa Indonesia.
+
+### Jalur Pintas Superadmin
+
+Hanya Superadmin yang dapat melakukan transisi langsung `draft` -> `aktif` tanpa melalui `menunggu_verifikasi`. Admin LSP dan peran lain tetap wajib mengikuti alur normal. Aktivasi langsung tetap mencatat `verified_at`, `verified_by`, `published_at`, `is_active = true`, dan audit `scheme.status_changed` dengan status asal `draft`.
 
 ## Alasan Wajib
 

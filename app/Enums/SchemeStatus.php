@@ -55,12 +55,17 @@ enum SchemeStatus: string
     }
 
     /**
+     * Status tujuan yang diizinkan. Superadmin mendapat jalur pintas
+     * `draft` -> `aktif` tanpa melewati `menunggu_verifikasi`.
+     *
      * @return list<self>
      */
-    public function allowedTransitions(): array
+    public function allowedTransitions(bool $superadminBypass = false): array
     {
         return match ($this) {
-            self::Draft => [self::PendingVerification],
+            self::Draft => $superadminBypass
+                ? [self::PendingVerification, self::Active]
+                : [self::PendingVerification],
             self::PendingVerification => [self::Active, self::NeedsRevision],
             self::NeedsRevision => [self::PendingVerification],
             self::Active => [self::Suspended, self::Inactive, self::Expired],
@@ -70,9 +75,9 @@ enum SchemeStatus: string
         };
     }
 
-    public function canTransitionTo(self $target): bool
+    public function canTransitionTo(self $target, bool $superadminBypass = false): bool
     {
-        return in_array($target, $this->allowedTransitions(), true);
+        return in_array($target, $this->allowedTransitions($superadminBypass), true);
     }
 
     public function requiresReason(): bool

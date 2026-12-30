@@ -304,7 +304,7 @@ Langkah umum:
 
 1. Buat skema baru (status awal draft).
 2. Isi identitas, persyaratan, masa berlaku, dan dokumen.
-3. Verifikasi dan aktifkan melalui aksi resmi.
+3. Verifikasi dan aktifkan melalui aksi resmi. Superadmin dapat mengubah skema `draft` langsung menjadi `aktif`; Admin LSP tetap melalui `menunggu_verifikasi`.
 4. Buat versi baru bila skema sudah memiliki riwayat operasional.
 5. Kelola dokumen skema secara privat.
 

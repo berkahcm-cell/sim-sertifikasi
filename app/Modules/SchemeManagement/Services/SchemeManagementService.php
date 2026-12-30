@@ -3,6 +3,7 @@
 namespace App\Modules\SchemeManagement\Services;
 
 use App\Enums\SchemeStatus;
+use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\SchemeManagement\Models\Scheme;
 use App\Modules\SchemeManagement\Models\SchemeVersion;
@@ -131,8 +132,9 @@ class SchemeManagementService
         Request $request,
     ): Scheme {
         $current = $scheme->status;
+        $superadminBypass = $actor->hasRole(UserRole::Superadmin->value);
 
-        if (! $current->canTransitionTo($target)) {
+        if (! $current->canTransitionTo($target, $superadminBypass)) {
             throw ValidationException::withMessages([
                 'status' => "Transisi status dari {$current->label()} ke {$target->label()} tidak diizinkan.",
             ]);

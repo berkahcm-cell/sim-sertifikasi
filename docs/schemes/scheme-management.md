@@ -75,7 +75,7 @@ Catatan: Direktur tidak memiliki aksi persetujuan karena PRD tidak menyatakannya
 1. Skema baru selalu `draft`, `is_active = false`, dan `published_at = null`.
 2. Kode skema dinormalisasi menjadi huruf besar dan unik.
 3. Status hanya berubah melalui endpoint transisi resmi, bukan melalui form edit.
-4. Aktivasi hanya dari `menunggu_verifikasi` atau status yang diizinkan, mencatat verifier dan waktu publikasi.
+4. Aktivasi hanya dari `menunggu_verifikasi` atau status yang diizinkan, mencatat verifier dan waktu publikasi. Khusus Superadmin, skema `draft` dapat langsung diaktifkan tanpa melalui `menunggu_verifikasi`.
 5. Skema dengan riwayat operasional (pendaftaran, jadwal asesmen, atau sertifikat) tidak boleh diubah identitasnya; gunakan versi baru.
 6. Soft delete hanya untuk Superadmin dan hanya bila tidak ada riwayat operasional maupun dependensi referensi.
 7. Dokumen selalu privat; tidak ada URL storage publik permanen.

@@ -196,6 +196,44 @@ class SchemeManagementTest extends TestCase
         $this->assertSame(SchemeStatus::Active->value, $activation->new_values['status']);
     }
 
+    public function test_superadmin_can_activate_scheme_directly_from_draft(): void
+    {
+        $admin = $this->userWithRole(UserRole::AdminLsp);
+        $superadmin = $this->userWithRole(UserRole::Superadmin);
+        $scheme = Scheme::factory()->draft()->create(['name' => 'Skema Aktivasi Langsung']);
+
+        // Admin LSP tetap harus melalui menunggu_verifikasi.
+        $this->actingAs($admin)->get(route('schemes.show', $scheme))->assertOk();
+        $this->actingAs($admin)
+            ->patch(route('schemes.status', $scheme), ['status' => SchemeStatus::Active->value])
+            ->assertSessionHasErrors('status');
+
+        // Superadmin melihat opsi Aktif dan dapat mengaktifkan langsung dari draft.
+        $this->actingAs($superadmin)
+            ->get(route('schemes.show', $scheme))
+            ->assertOk()
+            ->assertSee('Aktif');
+
+        $this->actingAs($superadmin)
+            ->patch(route('schemes.status', $scheme), ['status' => SchemeStatus::Active->value])
+            ->assertSessionHasNoErrors();
+
+        $scheme->refresh();
+        $this->assertSame(SchemeStatus::Active, $scheme->status);
+        $this->assertTrue($scheme->is_active);
+        $this->assertNotNull($scheme->verified_at);
+        $this->assertSame($superadmin->id, $scheme->verified_by);
+        $this->assertNotNull($scheme->published_at);
+
+        $log = AuditLog::query()
+            ->where('action', 'scheme.status_changed')
+            ->where('entity_id', $scheme->id)
+            ->latest('id')
+            ->firstOrFail();
+        $this->assertSame(SchemeStatus::Draft->value, $log->old_values['status']);
+        $this->assertSame(SchemeStatus::Active->value, $log->new_values['status']);
+    }
+
     public function test_published_scheme_scope_applies_to_asesi_and_assessor_authorization(): void
     {
         $published = Scheme::factory()->create(['name' => 'Skema Publik Aktif']);
