@@ -942,6 +942,12 @@ npm run build
 
 ## Dokumentasi
 
+### Panduan Penggunaan
+
+- [Panduan Penggunaan Aplikasi](docs/user-guide/panduan-penggunaan-aplikasi.md)
+- [Panduan Autentikasi dan Akun](docs/user-guide/authentication.md)
+- [Panduan Pengelolaan Role dan Permission](docs/user-guide/role-permission-management.md)
+
 ### Backup & Restore
 
 - [Modul Backup & Restore](docs/backup-restore/README.md)
