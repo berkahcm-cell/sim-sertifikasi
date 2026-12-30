@@ -2,8 +2,179 @@
 
 Sistem Informasi Manajemen Sertifikasi Kompetensi LSP Komsindo. Aplikasi web berbasis Laravel 12 untuk mengelola proses sertifikasi kompetensi secara terintegrasi, mulai dari mitra dan TUK, pendaftaran asesi, asesmen, keputusan, hingga sertifikat digital.
 
-> **Status saat ini: Sprint 17 - Pelaksanaan Asesmen dan Instrumen.**
-> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran. Sprint 12 menambahkan formulir APL-01 dengan data pribadi/pekerjaan, persyaratan per skema, dokumen privat berversi, alur verifikasi, serta PDF.
+> **Status saat ini: Sprint 23B - Backup & Restore, Dashboard Modular, dan Navigasi Cepat.**
+> Sprint 01 menyiapkan fondasi aplikasi, Sprint 02 menambahkan skema PostgreSQL dan model domain, Sprint 03 menambahkan autentikasi aman, profil, riwayat login, serta manajemen pengguna, Sprint 04 menambahkan tujuh role inti, permission granular, policy, data scope, serta pengelolaan role/permission, Sprint 05 menambahkan tujuh dashboard role dengan statistik PostgreSQL, filter tanggal, grafik, aktivitas, progres sertifikasi, serta isolasi data per role, dan Sprint 06 menambahkan manajemen mitra, dokumen privat, alur status, relasi satu mitra satu TUK, akun Admin Mitra, serta audit aktivitas mitra. Sprint 07 menambahkan manajemen TUK lengkap, fasilitas terstruktur, dokumen privat, transisi status, serta scoping Admin TUK, Admin Mitra, Asesor, dan Asesi. Sprint 08 menambahkan manajemen asesor: profil dan akun pengguna tertaut, kualifikasi/kompetensi, kewenangan skema, dokumen privat, masa berlaku, transisi status, pengarsipan aman, serta audit aktivitas. Sprint 09 menambahkan manajemen skema sertifikasi: identitas dan masa berlaku, status tervalidasi, dokumen privat, riwayat versi, proteksi skema terpakai, serta integrasi kewenangan asesor tanpa relasi duplikat. Sprint 10 menambahkan manajemen unit kompetensi: hierarki skema → unit → elemen → KUK, status aktif/nonaktif, pengurutan, import CSV dengan pratinjau dan validasi, export CSV, proteksi data historis, serta pembatasan akses berbasis role dan DataScope. Sprint 11 menambahkan pendaftaran Asesi lengkap dengan profil, nomor pendaftaran otomatis, alur status, dashboard, dan bukti pendaftaran. Sprint 12 menambahkan formulir APL-01 dengan data pribadi/pekerjaan, persyaratan per skema, dokumen privat berversi, alur verifikasi, serta PDF. Sprint 18 menambahkan hasil asesmen K/BK per KUK, rekomendasi asesor, review administratif, serta laporan cetak/PDF. Sprint 19 menambahkan manajemen keputusan sertifikasi berversi dengan pemeriksaan kelayakan, pemisahan tugas, review, approval, koreksi, lampiran, dan PDF. Sprint 20 menambahkan sertifikat digital PDF, QR Code, verifikasi publik, template berversi, dan pengaturan penomoran. Sprint 21 menambahkan tarif, invoice, pembayaran manual/gateway opsional, verifikasi, laporan keuangan, pusat notifikasi, dan preferensi pengguna. Sprint 21A menambahkan pendaftaran mandiri Asesi dan import massal data Asesi; Sprint 21B menambahkan Portal Informasi Publik; Sprint 21C menambahkan WhatsApp Click-to-Chat dan indikator Progress Sertifikasi. Sprint 22 menambahkan Laporan & Rekapitulasi lintas modul dengan ekspor PDF/XLSX/CSV serta addendum Administrasi Asesmen dan cetak dokumen PDF/DOCX. Sprint 23A menambahkan Pengaturan Aplikasi terpusat. Sprint 23B melengkapi Backup & Restore (database/file/full, enkripsi opsional, jadwal, retensi, verifikasi, restore terstaging), dashboard modular, dan navigasi cepat semua role.
+
+## Fitur Sprint 23B - Backup & Restore, Dashboard Modular, dan Navigasi Cepat
+
+- Modul Backup & Restore berada di menu **Administrasi Sistem → Backup & Restore**, dengan URL utama `/admin/backup` dan alias kompatibilitas `/admin/backup-restore`.
+- Backup **Database** (`pg_dump --format=custom`), **File** (ZIP storage aplikasi), dan **Full** (database + file + manifest) dengan UUID, manifest, checksum SHA-256, status verifikasi, dan deteksi file `corrupted`.
+- Enkripsi opsional **AES-256-GCM**; kunci disimpan terpisah di environment dan tidak pernah ditampilkan atau dicatat ke log.
+- Penyimpanan privat `storage/app/backups` dengan pengelolaan lokasi penyimpanan (lokal, eksternal, atau object storage S3-compatible).
+- Jadwal otomatis harian/mingguan/bulanan/akhir bulan dengan lock anti-overlap, notifikasi, kebijakan retensi, dan perlindungan backup terakhir yang valid.
+- Restore database/file/full terstaging khusus **Superadmin**: autentikasi ulang, konfirmasi POST, safety backup, maintenance mode, validasi target, validasi keamanan arsip, verifikasi pasca-restore, dan audit log.
+- RBAC 16 permission `backup.*`; Superadmin memegang seluruh permission, Admin LSP dan Direktur hanya monitoring/riwayat.
+- Perintah terjadwal: `backup:run-due` setiap menit dan `backup:prune` harian pukul 03:30 `Asia/Jakarta`.
+- Dashboard modular memakai registry `config/dashboard_modules.php` untuk kartu modul, sidebar berkelompok, dan **Navigasi Cepat** yang dihitung per role dari service dashboard masing-masing.
+- Navigasi Cepat mencakup seluruh role, hanya menautkan modul yang tersedia, mendukung parameter route dengan fallback aman, dan membatasi tautan Admin TUK ke fasilitas/dokumen sesuai `tuk_id` pengguna.
+
+Dokumentasi:
+
+- [Backup & Restore](docs/backup-restore/README.md)
+- [Laporan Pengujian Backup & Restore](docs/backup-restore/testing-report.md)
+- [Audit Sprint 22-24](docs/final-audit/audit-sprint-22-24.md)
+- [Arsitektur Dashboard](docs/dashboard/dashboard-architecture.md)
+- [Audit Tambahan Backup 23A](docs/sprint-reports/sprint-23a-report.md)
+
+## Fitur Sprint 23A - Pengaturan Aplikasi
+
+- Modul terpusat **Pengaturan Aplikasi** untuk Superadmin di `/admin/application-settings`, menggunakan permission `settings.view` dan `settings.update`.
+- Layar ringkasan, identitas aplikasi & LSP (termasuk unggah/hapus logo), penomoran dokumen, template administrasi asesmen, sertifikat, notifikasi & email, serta pembayaran.
+- Logo disimpan di disk privat `local` dan disajikan melalui route publik terkontrol `/app-logo`, tanpa memerlukan `storage:link`.
+- Middleware `ApplyApplicationSettings` menerapkan identitas, organisasi, email pengirim, dan default dokumen pada runtime; pengaturan penomoran memengaruhi generator nomor pendaftaran, invoice, pembayaran, dan dokumen administrasi asesmen.
+- Semua perubahan dicatat ke audit log; kredensial SMTP dan gateway tetap berada di environment dan tidak disimpan/ditampilkan di layar.
+- Modul memakai ulang tabel `system_settings` tanpa migration, seeder, atau permission baru.
+
+Dokumentasi:
+
+- [Laporan Sprint 23A Application Settings](docs/application-settings/sprint-23a-report.md)
+- [Audit Sprint 23A](docs/application-settings/sprint-23a-audit.md)
+
+## Fitur Sprint 22 - Laporan, Rekapitulasi, dan Administrasi Asesmen
+
+- Dashboard laporan di `/admin/reports` dan 12 halaman laporan: Asesi, Pendaftaran, APL-01, APL-02, Mitra, TUK, Kinerja Asesor, Pelaksanaan & Hasil Asesmen, Keputusan Sertifikasi, Sertifikat, serta Keuangan (tab Rekap/Invoice/Pembayaran).
+- Filter global terpadu (periode, tahun/bulan, skema, Mitra, TUK, asesor, status, pencarian, pengurutan, paginasi) yang divalidasi server-side dan tidak dapat memperluas `DataScope`.
+- Ekspor privat PDF (Dompdf A4 landscape), XLSX (PhpSpreadsheet), dan CSV (UTF-8 BOM + proteksi formula) dengan header `private, no-store` dan penamaan berkas konsisten.
+- Audit `report.open` dan `report.export` tanpa PII; riwayat ekspor di `/admin/reports/exports`; 15 permission laporan dan `ReportPolicy`.
+- Seluruh dokumen internal diberi label **DOKUMEN INTERNAL LSP KOMSINDO** dan catatan bukan dokumen resmi BNSP.
+- Addendum Administrasi Asesmen menyediakan 72 route, 12 controller, dokumen cetak/PDF/DOCX, 11 formulir, berita acara dengan revisi/finalisasi, template, penomoran, registry, riwayat cetak, audit, dan scoping TUK/asesor.
+
+Dokumentasi:
+
+- [Ringkasan Laporan](docs/reports/reports-overview.md)
+- [Filter dan Periode](docs/reports/report-filters-and-periods.md)
+- [Ekspor Laporan](docs/reports/report-exports.md)
+- [Hak Akses Laporan](docs/reports/report-permissions.md)
+- [Laporan Keuangan](docs/reports/financial-reports.md)
+- [Batasan Laporan](docs/reports/report-limitations.md)
+- [Laporan Sprint 22](docs/sprint-reports/sprint-22-report.md)
+
+## Fitur Sprint 21C - WhatsApp Click-to-Chat dan Progress Sertifikasi
+
+- Notifikasi WhatsApp **Click-to-Chat** (`https://wa.me`) untuk Admin LSP/Superadmin dan Asesor yang ditugaskan; bukan WhatsApp Business API, gateway, atau broadcast otomatis.
+- Pratinjau pesan, buka WhatsApp, konfirmasi manual pengiriman (`confirmed_sent`), pembatalan, riwayat, dan ekspor CSV dengan scoping per role.
+- 13 template default dengan 15 placeholder, pengelolaan template, normalisasi nomor E.164, dan pengaturan nomor pengirim.
+- Indikator Progress Sertifikasi dihitung dari 10 indikator data aktual modul terkait; batas penafsiran keputusan kompetensi tetap dijaga.
+- Permission `whatsapp.*` granular dan pembersihan log terjadwal `whatsapp:prune-logs` pukul 03:45 `Asia/Jakarta`.
+
+Dokumentasi:
+
+- [WhatsApp Notification & Progress](docs/whatsapp-notification/README.md)
+- [Arsitektur dan Integrasi](docs/whatsapp-notification/architecture.md)
+- [Manajemen Nomor](docs/whatsapp-notification/number-management.md)
+- [Template Pesan](docs/whatsapp-notification/templates.md)
+- [Alur Admin LSP](docs/whatsapp-notification/admin-flow.md)
+- [Alur Asesor](docs/whatsapp-notification/assessor-flow.md)
+- [Progress Sertifikasi](docs/whatsapp-notification/progress-integration.md)
+- [Keamanan Click-to-Chat](docs/whatsapp-notification/security-click-to-chat.md)
+
+## Fitur Sprint 21B - Portal Informasi Publik
+
+- Portal publik tanpa login di `/` serta halaman profil LSP, skema sertifikasi, jadwal uji, uji berlangsung, panduan, pengumuman, FAQ, dan verifikasi sertifikat.
+- Publikasi terkendali: skema tampil hanya jika aktif, terpublikasi, dan belum kedaluwarsa; jadwal tampil hanya jika `is_public = true`, sudah dipublikasikan, dan skemanya memenuhi syarat publik.
+- Minimisasi data pribadi: halaman publik tidak menampilkan NIK, email, kontak, alamat asesi, hasil individual, atau dokumen internal; verifikasi sertifikat hanya menampilkan nama pemegang yang disamarkan.
+- Pendaftaran publik diarahkan ke satu sistem registrasi Sprint 21A (`/register/asesi`), bukan sistem kedua.
+- Area pengelolaan konten dan publikasi di `/admin/portal-publik` untuk Admin LSP/Superadmin: panduan, FAQ, pengumuman, banner, publikasi skema/jadwal, pengaturan, audit, dan riwayat publikasi.
+- Sanitasi HTML/XSS, CSRF, header keamanan, rate limit verifikasi publik, dan log verifikasi.
+
+Dokumentasi:
+
+- [Portal Informasi Publik](docs/public-portal/README.md)
+- [Halaman Publik](docs/public-portal/public-pages.md)
+- [Publikasi Skema dan Jadwal](docs/public-portal/scheme-and-schedule-publication.md)
+- [Uji Berlangsung](docs/public-portal/ongoing-assessments.md)
+- [Panduan dan FAQ](docs/public-portal/guides-and-faq.md)
+- [Verifikasi Sertifikat](docs/public-portal/certificate-verification.md)
+- [Pengelolaan Konten Admin](docs/public-portal/admin-content-management.md)
+- [Permission dan Keamanan](docs/public-portal/permissions-and-security.md)
+- [Laporan Sprint 21B](docs/public-portal/sprint-21b-report.md)
+
+## Fitur Sprint 21A - Pendaftaran Mandiri dan Import Massal Asesi
+
+- Pendaftaran mandiri Asesi melalui `/register/asesi` dengan verifikasi akun, pemilihan skema aktif, data pribadi/pekerjaan, persyaratan, dan bukti pendaftaran.
+- Alur pendaftaran terintegrasi dengan master Asesi, APL-01, APL-02, dan administrasi pendaftaran yang sudah ada; tidak membuat sistem registrasi kedua.
+- Import massal data Asesi melalui `/admin/asesi/impor` (permission `applicants.import`) dengan template, pratinjau, pemetaan kolom manual, mode import, laporan hasil CSV, dan pemrosesan antrean per potongan untuk berkas besar.
+- Batch import tercatat pada `applicant_import_batches`, dengan undangan aktivasi akun dan pemisahan tegas dari data pendaftaran sertifikasi.
+- Hak akses import dibatasi role dan policy; Admin Mitra hanya dapat mengimpor bila permission diberikan eksplisit dan tetap dalam `DataScope`.
+
+Dokumentasi:
+
+- [Pendaftaran Mandiri](docs/registration-import/self-registration.md)
+- [Import Data Asesi](docs/registration-import/applicant-import.md)
+- [Audit dan Implementasi Import](docs/registration-import/README.md)
+- [Manajemen Pendaftaran](docs/registration/registration-management.md)
+
+## Fitur Sprint 21 - Pembayaran, Invoice, dan Pusat Notifikasi
+
+- Tarif sertifikasi per skema dan opsional per Mitra dengan periode berlaku; invoice dengan nomor unik, snapshot item/tarif, jatuh tempo, pembatalan, cetak, PDF, dan ekspor CSV.
+- Pembayaran manual transfer/tunai/metode lain, bukti pembayaran privat dengan checksum, alur verifikasi `submitted → under_review → verified/rejected`, pembayaran sebagian opsional, pembatalan, dan pengembalian dana.
+- Payment gateway opsional yang provider-agnostik dengan webhook bertanda tangan HMAC dan idempoten; default driver `null` agar tidak ada transaksi palsu.
+- Pusat notifikasi dan preferensi pengguna (database/email queued), pengingat jatuh tempo terjadwal, dashboard dan laporan keuangan yang dibatasi `DataScope`.
+- Modul pembayaran tidak mengubah keputusan kompetensi atau menerbitkan sertifikat; hanya memengaruhi status tagihan.
+
+Dokumentasi:
+
+- [Pembayaran, Invoice, dan Tarif](docs/payments/README.md)
+- [Pusat Notifikasi](docs/notifications/README.md)
+- [Laporan Sprint 21](docs/sprint-reports/sprint-21-report.md)
+
+## Fitur Sprint 20 - Sertifikat Digital, QR Code, dan Verifikasi Publik
+
+- Penerbitan sertifikat hanya dari keputusan sertifikasi final `competent` yang berlaku dan terotorisasi melalui 12 pemeriksaan kelayakan.
+- Nomor sertifikat unik dibuat dalam transaksi terkunci PostgreSQL dengan format dan kebijakan reset yang dapat diatur Superadmin.
+- Snapshot data dibekukan saat penerbitan; PDF dikunci SHA-256 (`pdf_hash`) dan tidak dibuat ulang diam-diam.
+- QR Code SVG mengarah ke `/verify/{token}` dengan token acak 48 karakter hex; verifikasi publik juga tersedia melalui `/verify` berdasarkan nomor sertifikat.
+- Halaman verifikasi publik tanpa login, dibatasi rate limiter per IP, hanya menampilkan ringkasan minimal tanpa PII/data internal.
+- Siklus hidup `not_issued`, `issued`, `active`, `suspended`, `revoked`, `expired`, `replaced`; penggantian, template berversi, pengaturan, penomoran, riwayat append-only, policy, dan `DataScope`.
+- Command `certificates:expire` berjalan harian pukul 00:10 `Asia/Jakarta`.
+
+Dokumentasi:
+
+- [Sertifikat Digital dan Verifikasi QR](docs/certificates/README.md)
+- [Laporan Sprint 20](docs/sprint-reports/sprint-20-report.md)
+
+## Fitur Sprint 19 - Manajemen Keputusan Sertifikasi
+
+- Keputusan sertifikasi dibuat manual dari laporan hasil asesmen yang layak; tidak pernah otomatis dari K/BK atau rekomendasi asesor.
+- 13 pemeriksaan kelayakan pada `DecisionEligibilityService` disimpan sebagai snapshot `metadata.eligibility`; nomor `KEP-YYYYMMDD-####` dibuat dengan advisory transaction lock dan versi `max + 1`.
+- Pemisahan tegas antara K/BK, rekomendasi asesor, keputusan sertifikasi, dan sertifikat; keputusan tidak menerbitkan sertifikat secara otomatis.
+- Status resmi `draft`, `pending_review`, `under_review`, `returned`, `deferred`, `competent`, `not_yet_competent`, `cancelled`; status `issued` ditolak.
+- Penugasan dan independensi pengambil keputusan/penyetuju, penolakan approval ganda, koreksi berversi, lampiran privat, PDF/cetak, riwayat, audit, permission `certification-decision.*`, policy, dan `DataScope`.
+
+Dokumentasi:
+
+- [Manajemen Keputusan Sertifikasi](docs/certification-decisions/certification-decision-management.md)
+- [Alur Kerja Keputusan](docs/certification-decisions/certification-decision-workflow.md)
+- [Aturan Kelayakan dan Independensi](docs/certification-decisions/eligibility-and-independence-rules.md)
+- [Matriks Permission Keputusan](docs/certification-decisions/certification-decision-permission-matrix.md)
+- [Panduan Koreksi Keputusan](docs/certification-decisions/certification-decision-correction-guide.md)
+- [Laporan Sprint 19](docs/sprint-reports/sprint-19-report.md)
+
+## Fitur Sprint 18 - Hasil Asesmen K/BK dan Rekomendasi Asesor
+
+- Penilaian Kompeten/Belum Kompeten per KUK untuk seluruh unit, elemen, dan KUK dari pelaksanaan; justifikasi minimal 10 karakter, metode asesmen, ringkasan bukti, catatan internal, serta identitas dan waktu asesor.
+- Evaluasi dan penautan bukti `assessment_evidences` ke satu/beberapa KUK tanpa menggandakan berkas.
+- Validasi kelengkapan: seluruh KUK wajib dinilai, justifikasi wajib, ringkasan/rekomendasi/justifikasi profesional wajib sebelum pengajuan, dan konsistensi rekomendasi terhadap hasil KUK.
+- Rekomendasi asesor Kompeten/Belum Kompeten dengan ringkasan, justifikasi profesional, catatan khusus, konfirmasi pengajuan, dan penguncian setelah diajukan.
+- Alur review administratif: terima, kembalikan dengan alasan, ajukan ulang sebagai versi revisi (`version_number` bertambah), dan tutup laporan; reviewer tidak dapat mengubah K/BK.
+- Riwayat `assessment_result_histories`, audit `assessment_result.*`, pratinjau cetak, dan PDF server-side berlabel **DRAFT INTERNAL** dengan hash SHA-256.
+
+Dokumentasi:
+
+- [Manajemen Hasil Asesmen](docs/assessment-results/assessment-result-management.md)
+- [Aturan Penilaian Kompetensi](docs/assessment-results/competency-assessment-rules.md)
+- [Panduan Rekomendasi Asesor](docs/assessment-results/assessor-recommendation-guide.md)
+- [Laporan Sprint 18](docs/sprint-reports/sprint-18-report.md)
 
 ## Fitur Sprint 17 - Pelaksanaan Asesmen dan Instrumen
 
@@ -210,7 +381,9 @@ Dokumentasi:
 | UI | AdminLTE 4.10, Bootstrap 5.3, Bootstrap Icons |
 | Asset build | Vite 7, Node.js 22 |
 | Web server | Nginx 1.27 + PHP-FPM |
-| Container | Docker multi-stage + Docker Compose |
+| Container | Docker multi-stage + Docker Compose (`app`, `scheduler`, `queue`, `nginx`, `postgres`) |
+| Dokumen & ekspor | Dompdf, PhpSpreadsheet, DOCX |
+| Backup | `pg_dump`/`pg_restore`, ZIP, manifest SHA-256, AES-256-GCM opsional |
 | Arsitektur | Modular Monolith |
 | Role | Spatie Laravel Permission 6.25 |
 | Zona waktu | `Asia/Jakarta` |
@@ -399,19 +572,27 @@ Dokumentasi:
    - Dashboard: <http://localhost:8080/dashboard>
    - Health check: <http://localhost:8080/health>
 
-7. Buat Superadmin pertama:
+7. Pastikan migrasi, RBAC, dan cache terbaru (aman untuk database yang sudah berisi data):
+
+   ```bash
+   docker compose exec app php artisan migrate --force
+   docker compose exec app php artisan db:seed --class=RbacSeeder --force
+   docker compose exec app php artisan cache:clear
+   ```
+
+8. Buat Superadmin pertama:
 
    ```bash
    docker compose exec app php artisan app:bootstrap-superadmin
    ```
 
-8. Jalankan test:
+9. Jalankan test:
 
    ```bash
    docker compose exec app php artisan test
    ```
 
-Database test `sim_serti_komsindo_test` dibuat otomatis oleh script inisialisasi PostgreSQL saat volume pertama kali dibuat.
+Database test `sim_serti_komsindo_test` dibuat otomatis oleh script inisialisasi PostgreSQL saat volume pertama kali dibuat. Service `scheduler` dan `queue` sudah termasuk dalam Docker Compose untuk menjalankan backup terjadwal, pengingat, pembersihan log, dan antrean pekerjaan.
 
 ### Perintah Docker yang sering dipakai
 
@@ -454,9 +635,13 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
    php artisan key:generate
    npm install
    npm run build
-   php artisan migrate
-   php artisan db:seed          # opsional: role + data pengembangan
+   php artisan migrate --force
+   php artisan db:seed --class=RbacSeeder --force
+   php artisan cache:clear
+   # Opsional untuk data pengembangan: php artisan db:seed --force
    ```
+
+   Jangan memakai `migrate:fresh` pada database berisi data penting.
 
 4. Buat Superadmin pertama:
 
@@ -464,11 +649,28 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
    php artisan app:bootstrap-superadmin
    ```
 
-5. Jalankan server:
+5. Jalankan scheduler dan queue worker di terminal terpisah (wajib untuk backup terjadwal, pengingat, pembersihan log, dan notifikasi antrean):
+
+   ```bash
+   php artisan schedule:work
+   php artisan queue:work --sleep=3 --tries=1 --timeout=3600
+   ```
+
+   Untuk produksi, gunakan cron `php artisan schedule:run` setiap menit atau service scheduler, serta process manager untuk queue worker.
+
+6. Jalankan server:
 
    ```bash
    php artisan serve
    ```
+
+7. Buka aplikasi:
+
+   - Landing / Portal Publik: <http://127.0.0.1:8000>
+   - Login: <http://127.0.0.1:8000/login>
+   - Dashboard: <http://127.0.0.1:8000/dashboard>
+   - Verifikasi sertifikat publik: <http://127.0.0.1:8000/verify>
+   - Health check: <http://127.0.0.1:8000/health>
 
 ## Konfigurasi Environment
 
@@ -477,7 +679,7 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `APP_NAME` | `SIM-SERTI KOMSINDO` | Nama aplikasi |
 | `APP_ENV` | `local` | Environment Laravel |
 | `APP_DEBUG` | `true` | Harus `false` di production |
-| `APP_VERSION` | `1.0.0-sprint17` | Versi aplikasi |
+| `APP_VERSION` | `1.0.0-sprint21` | Versi aplikasi (sesuai `.env.example`) |
 | `APP_URL` | `http://localhost:8080` | URL aplikasi |
 | `APP_TIMEZONE` | `Asia/Jakarta` | Zona waktu aplikasi |
 | `APP_LOCALE` | `id` | Locale aplikasi |
@@ -492,6 +694,24 @@ Jangan memakai `migrate:fresh` pada database yang berisi data penting.
 | `MAIL_MAILER` | `log` | Gunakan `smtp` di production |
 | `LOGIN_LOG_RETENTION_DAYS` | `180` | Retensi riwayat login |
 | `DASHBOARD_CACHE_TTL` | `300` | TTL cache dashboard (detik) |
+| `BACKUP_DISK` | `backups` | Disk default backup (`backups`, `backup_external`, `backup_object`) |
+| `BACKUP_LOCAL_ROOT` | `storage/app/backups` | Root penyimpanan lokal privat di luar `public` |
+| `BACKUP_ENCRYPTION_KEY` | kosong | Kunci AES-256-GCM 32 byte; wajib untuk backup terenkripsi |
+| `BACKUP_PG_BIN` | kosong | Direktori binary PostgreSQL (`pg_dump`, `pg_restore`, `pg_ctl`) |
+| `BACKUP_RETENTION_DAILY_DAYS` | `7` | Retensi backup harian |
+| `BACKUP_RETENTION_WEEKLY_DAYS` | `28` | Retensi backup mingguan |
+| `BACKUP_RETENTION_MONTHLY_DAYS` | `365` | Retensi backup bulanan |
+| `BACKUP_RETENTION_MANUAL_DAYS` | `0` | Retensi backup manual (`0` = tidak dihapus otomatis) |
+| `BACKUP_RESTORE_ALLOWED_ENVIRONMENTS` | `production` | Environment target restore yang diizinkan (pisah koma) |
+| `BACKUP_RESTORE_TARGET_DATABASE` | kosong | Pin nama database target restore (opsional) |
+| `BACKUP_RESTORE_MAINTENANCE` | `true` | Aktifkan maintenance mode selama restore |
+| `BACKUP_RESTORE_ASYNC` | `false` | Jalankan restore melalui queue worker |
+| `PAYMENT_GATEWAY_DRIVER` | `null` | Driver gateway pembayaran; `null` menonaktifkan gateway |
+| `PAYMENT_GATEWAY_WEBHOOK_SECRET` | kosong | Secret validasi webhook HMAC; jangan commit nilai asli |
+| `WHATSAPP_LOG_RETENTION_DAYS` | `365` | Retensi log notifikasi WhatsApp |
+| `WHATSAPP_MAX_BULK_RECIPIENTS` | `50` | Batas penerima pengiriman massal Click-to-Chat |
+
+> Nilai rahasia (`APP_KEY`, `DB_PASSWORD`, `BACKUP_ENCRYPTION_KEY`, `PAYMENT_GATEWAY_WEBHOOK_SECRET`, kredensial SMTP/S3) wajib diisi di environment server dan tidak boleh ditulis di README, tiket, atau log.
 
 ### Konfigurasi SMTP produksi
 
@@ -591,53 +811,108 @@ MAIL_FROM_NAME="${APP_NAME}"
 
 `/health` sengaja berada di luar middleware `web` agar tetap dapat melaporkan `503` saat database bermasalah. Endpoint tidak menampilkan kredensial atau detail error internal.
 
+### Route Modul Utama (Sprint 18-23B)
+
+| Method | URI | Name | Keterangan |
+| --- | --- | --- | --- |
+| GET | `/register/asesi` | `register.asesi.*` | Pendaftaran mandiri Asesi (Sprint 21A) |
+| GET | `/admin/asesi/impor` | `applicants.import.index` | Import massal data Asesi |
+| GET | `/admin/assessment-results` | `assessment-results.index` | Daftar hasil asesmen K/BK (Sprint 18) |
+| GET | `/asesor/hasil-asesmen` | `assessment-results.my.index` | Hasil asesmen milik Asesor yang ditugaskan |
+| GET | `/certification-decisions` | `certification-decisions.index` | Manajemen keputusan sertifikasi (Sprint 19) |
+| GET | `/certificates` | `certificates.index` | Manajemen sertifikat digital (Sprint 20) |
+| GET | `/verify` | `verify.index` | Verifikasi sertifikat publik berdasarkan nomor |
+| GET | `/verify/{token}` | `verify.show` | Verifikasi sertifikat publik via token/QR |
+| GET | `/admin/certification-fees` | `certification-fees.index` | Tarif sertifikasi (Sprint 21) |
+| GET | `/admin/invoices` | `invoices.index` | Invoice sertifikasi |
+| GET | `/admin/payments` | `payments.index` | Pembayaran dan verifikasi |
+| GET | `/payments/my` | `payments.my.index` | Invoice dan pembayaran milik Asesi |
+| GET | `/notifications` | `notifications.index` | Pusat notifikasi pengguna |
+| GET | `/admin/reports` | `admin.reports.dashboard` | Dashboard laporan dan rekapitulasi (Sprint 22) |
+| GET | `/admin/reports/{slug}` | `admin.reports.{key}.index` | Halaman laporan per modul sesuai permission |
+| GET | `/admin/reports/{slug}/export` | `admin.reports.{key}.export` | Ekspor laporan PDF/XLSX/CSV |
+| GET | `/admin/reports/exports` | `admin.reports.exports.index` | Riwayat ekspor laporan |
+| GET | `/admin/administrasi-asesmen` | `assessment-admin.*` | Administrasi asesmen dan cetak dokumen |
+| GET | `/admin/application-settings` | `admin.application-settings.dashboard` | Pengaturan Aplikasi (Sprint 23A, Superadmin) |
+| GET | `/app-logo` | `app.logo` | Logo aplikasi dari penyimpanan privat terkontrol |
+| GET | `/whatsapp` | `whatsapp.dashboard` | Dashboard WhatsApp Click-to-Chat (Sprint 21C) |
+| GET | `/whatsapp/kirim` | `whatsapp.send.index` | Kirim/pratinjau notifikasi WhatsApp |
+| GET | `/whatsapp/progress` | `whatsapp.progress.index` | Indikator Progress Sertifikasi |
+| GET | `/whatsapp/template` | `whatsapp.templates.index` | Template pesan WhatsApp |
+| GET | `/whatsapp/riwayat` | `whatsapp.history.index` | Riwayat notifikasi WhatsApp |
+| GET | `/admin/backup` | `admin.backup.dashboard` | Dashboard Backup & Restore (Sprint 23B) |
+| GET | `/admin/backup/riwayat` | `admin.backup.history.index` | Riwayat backup |
+| GET | `/admin/backup/jadwal` | `admin.backup.schedules.index` | Jadwal backup otomatis |
+| GET | `/admin/backup/retensi` | `admin.backup.retention.index` | Pengaturan retensi backup |
+| GET | `/admin/backup/penyimpanan` | `admin.backup.storage.index` | Pengelolaan lokasi penyimpanan |
+| GET | `/admin/backup/restore` | `admin.backup.restore.index` | Restore terstaging (Superadmin, re-autentikasi) |
+| GET | `/admin/backup-restore` | `admin.backup-restore.*` | Alias kompatibilitas seluruh route backup |
+| GET | `/profil-lsp`, `/skema-sertifikasi`, `/jadwal-uji`, `/uji-berlangsung` | `public.*` | Halaman Portal Informasi Publik (Sprint 21B) |
+| GET | `/panduan-asesi`, `/pengumuman` | `public.guides.*`, `public.announcements.*` | Panduan dan pengumuman publik |
+| GET | `/cek-sertifikat`, `/cek-sertifikat/{token}` | `public.certificates.*` | Verifikasi sertifikat via Portal Publik |
+| GET/POST dll. | `/admin/portal-publik/*` | `admin.public-portal.*` | Pengelolaan konten dan publikasi portal |
+
+Daftar route lengkap dan status aktual dapat diperiksa dengan `php artisan route:list --except-vendor`.
+
 ## Struktur Singkat
 
 ```text
 app/
-  Console/Commands/          # bootstrap-superadmin, prune-login-logs
+  Console/Commands/          # bootstrap-superadmin, prune-login-logs, reminder, backup-related
   Enums/                     # UserRole, LoginStatus, enum domain
   Http/Controllers/          # Home, Health, Dashboard dispatch
   Http/Controllers/Dashboard/ # Tujuh controller dashboard role
   Models/                    # User, AuditLog, SystemSetting, FileAttachment
   Policies/                  # User, Mitra, TUK, Registration, Assessment, dll.
-  Services/Dashboard/        # DateRange, DashboardCache, tujuh service role
+  Services/Dashboard/        # DateRange, DashboardCache, tujuh service role + quick navigation
   Support/Rbac/              # PermissionCatalog, RolePermissionMatrix, DataScope, MenuBuilder
-  Modules/UserManagement/
-    Http/Controllers/        # Auth, Profile, User, Role, Permission
-    Http/Requests/           # Validasi form dan role/permission
-    Services/                # LoginHistory, UserManagement, RoleManagement, AuditLog
-    Database/Migrations/     # Kolom auth + user_login_logs
-    Models/                  # UserLoginLog, Assessor, AssessorScheme
-    routes/web.php           # Route auth, profil, pengguna, role, permission
-  Modules/PartnerManagement/
-    Http/Controllers/        # Mitra, dokumen, akun Admin Mitra, TUK
-    Http/Requests/           # Validasi mitra, status, dokumen, akun, TUK
-    Services/                # MitraManagement, MitraDocument
-    Database/Migrations/     # Kolom manajemen mitra (Sprint 06)
-    Models/                  # Mitra
-    routes/web.php           # Route manajemen mitra
-  Modules/TUKManagement/
-    Http/Controllers/        # TUK, fasilitas, dokumen
-    Http/Requests/           # Validasi TUK, status, fasilitas, dokumen
-    Services/                # TukManagement, TukDocument
-    Database/Migrations/     # Kolom profil/verifikasi TUK + tuk_facilities
-    Models/                  # Tuk, TukFacility
-    routes/web.php           # Route manajemen TUK
+  Modules/                   # Modular monolith (25 modul)
+    UserManagement/          # Auth, profil, pengguna, role, permission, audit log
+    PartnerManagement/       # Mitra, dokumen, akun Admin Mitra
+    TUKManagement/           # TUK, fasilitas, dokumen
+    SchemeManagement/        # Skema, versi, dokumen
+    ApplicantManagement/     # Master Asesi (legacy)
+    Applicants/              # Master Asesi, import massal, pendaftaran mandiri /register/asesi
+    Registration/            # Pendaftaran, APL-01, APL-02, verifikasi administrasi
+    Assessment/              # Model/domain asesmen
+    Scheduling/              # Penjadwalan asesmen (legacy)
+    AssessmentScheduling/    # Jadwal asesmen, peserta, kalender
+    AssessorAssignment/      # Penugasan, ketersediaan, konfirmasi asesor
+    AssessmentExecution/     # Pelaksanaan asesmen, instrumen, bukti, observasi
+    AssessmentResults/       # Hasil K/BK per KUK, rekomendasi, review, PDF
+    Certification/           # Domain legacy keputusan/sertifikat
+    CertificationDecisions/  # Keputusan sertifikasi berversi, review, approval, koreksi
+    Certificates/            # Sertifikat digital, QR, template, penomoran, verifikasi publik
+    PaymentManagement/       # Model pembayaran warisan
+    Payments/                # Tarif, invoice, pembayaran, gateway, laporan keuangan
+    Notification/            # Notifikasi legacy
+    Notifications/           # Pusat notifikasi dan preferensi pengguna
+    CertificationAdministration/ # Administrasi asesmen, formulir, berita acara, cetak PDF/DOCX
+    Reports/                 # Laporan dan rekapitulasi, ekspor PDF/XLSX/CSV, audit
+    PublicPortal/            # Portal Informasi Publik dan pengelolaan konten
+    WhatsAppNotification/    # WhatsApp Click-to-Chat dan Progress Sertifikasi
+    ApplicationSettings/     # Pengaturan Aplikasi terpusat dan logo
+    BackupRestore/           # Backup database/file/full, jadwal, retensi, restore
   Providers/                 # AppServiceProvider, ModuleServiceProvider
+config/
+  dashboard_modules.php      # Registry modul dashboard, sidebar, dan navigasi cepat
+  sim_serti.php              # Konfigurasi domain (pembayaran, sertifikat, WhatsApp, backup, dll.)
 database/
-  migrations/                # Migration bawaan + Spatie
+  migrations/                # Migration aplikasi + modul + Spatie
   seeders/                   # Role, Permission, RolePermission, Rbac, SystemSetting, DevelopmentData
 docs/
-  sprint-reports/
-  dashboard/
-  security/
-  user-guide/
-  database/
-  mitras/
-  tuks/
-resources/views/             # auth, profile, users, roles, permissions, dashboards, mitras, tuks, components
-tests/Feature/               # Auth, Database, Dashboard, Health, Home, Mitra, Rbac, Tuk
+  sprint-reports/            # Laporan Sprint 02-23A
+  backup-restore/            # Dokumentasi operasional backup/restore Sprint 23B
+  final-audit/               # Audit Sprint 22-24
+  application-settings/      # Dokumentasi Pengaturan Aplikasi 23A
+  reports/                   # Laporan dan ekspor Sprint 22
+  public-portal/             # Portal Informasi Publik 21B
+  whatsapp-notification/     # WhatsApp Click-to-Chat 21C
+  registration-import/       # Pendaftaran mandiri dan import massal 21A
+  payments/, certificates/, certification-decisions/, assessment-results/
+  dashboard/, security/, user-guide/, database/, mitras/, tuks/, dll.
+resources/views/             # auth, profile, users, roles, dashboards, modul, components, layouts
+tests/Feature/               # Auth, Database, Dashboard, BackupRestore, Reports, PublicPortal, dll.
 ```
 
 `App\Providers\ModuleServiceProvider` memuat otomatis `routes/web.php`, `routes/api.php`, dan migration setiap modul. Lihat `app/Modules/README.md` untuk konvensi.
@@ -656,7 +931,28 @@ docker compose exec app php artisan test
 
 Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCase.php` mematikan Vite agar test tidak bergantung pada build frontend.
 
-**Hasil verifikasi Sprint 07 (lokal):**
+Contoh menjalankan suite terarah:
+
+```bash
+php artisan test tests/Feature/BackupRestore
+php artisan test tests/Feature/Dashboard tests/Feature/DashboardTest.php
+php artisan test tests/Feature/ApplicationSettings
+php artisan test tests/Feature/Reports
+```
+
+**Hasil verifikasi Sprint 23B (lokal, PHP 8.2.29 + PostgreSQL):**
+
+- `tests/Feature/BackupRestore`: **37 passed, 722 assertions** (termasuk simulasi restore PostgreSQL terisolasi dan verifikasi keamanan arsip).
+- `tests/Feature/Dashboard` + `tests/Feature/DashboardTest.php`: **25 passed, 592 assertions**; termasuk pengujian tautan Navigasi Cepat untuk seluruh role dan scoping Admin TUK.
+- `php artisan migrate --force`: migration `extend_backup_restore_for_sprint_23b` berhasil pada database lokal yang sudah berisi data; tidak memakai `migrate:fresh`.
+- `php artisan db:seed --class=RbacSeeder --force`: berhasil; Superadmin memiliki `backup.view` dan seluruh 16 permission `backup.*`, menu **Administrasi Sistem → Backup & Restore** tampil, serta alias `/admin/backup` dan `/admin/backup-restore` aktif.
+- `php artisan cache:clear`: berhasil setelah seeding RBAC.
+- Verifikasi menu dan route dilakukan langsung pada runtime lokal; detail lengkap ada di [laporan pengujian Backup & Restore](docs/backup-restore/testing-report.md).
+- `tests/Feature/ApplicationSettings`: **10 passed, 111 assertions** (bukti historis Sprint 23A).
+
+> **Catatan verifikasi Docker Sprint 23B:** Docker CLI tidak tersedia pada mesin pengembangan ini, sehingga `docker compose up`, service `scheduler`/`queue`, dan eksekusi test di container belum dapat diverifikasi runtime. Konfigurasi Docker (PHP 8.3, PostgreSQL client, volume `backup_data`, scheduler, queue) diverifikasi secara statis. Restore penuh ke server staging terpisah, queue async restore, dan object storage S3 juga belum diuji end-to-end. Jangan mengklaim kesiapan produksi penuh sebelum verifikasi tersebut dilakukan.
+
+**Hasil verifikasi Sprint 07 (lokal, bukti historis):**
 
 - `php artisan test`: **165 passed, 786 assertions**.
 - Test modul TUK: **19 passed, 122 assertions**.
@@ -705,6 +1001,14 @@ Test memakai PostgreSQL (`sim_serti_komsindo_test`), bukan SQLite. `tests/TestCa
 - Transisi status TUK dipetakan ke permission `tuks.verify/activate/suspend` dan wajib alasan untuk perbaikan, penolakan, penangguhan, dan penonaktifan; perubahan status tidak menghapus fasilitas, dokumen, atau riwayat.
 - Akun Admin Mitra dibuat dengan password acak ter-hash; password tidak pernah ditampilkan, role diberikan melalui RBAC, dan `mitra_id` berasal dari route yang diperiksa Policy.
 - Role inti tidak dapat diganti nama atau dihapus; Superadmin selalu memegang seluruh permission.
+- Backup disimpan di disk privat di luar `public`; manifest/checksum SHA-256 memverifikasi integritas, enkripsi AES-256-GCM opsional memakai kunci environment terpisah, dan restore tidak pernah dieksekusi melalui `GET`.
+- Restore hanya untuk Superadmin dengan autentikasi ulang, alasan, konfirmasi POST, token sekali pakai ber-TTL, safety backup, maintenance mode, validasi target environment/database, validasi keamanan arsip (batas jumlah/ukuran/rasio kompresi), verifikasi pasca-restore, dan audit log.
+- Ekspor laporan dan dokumen privat memakai header `private, no-store`; audit laporan hanya mencatat metadata tanpa PII, NIK, nama, isi baris, atau istilah pencarian.
+- Portal publik menerapkan minimisasi data (tanpa NIK/email/kontak/alamat/hasil individual/dokumen internal), sanitasi HTML/XSS, CSRF, header keamanan, rate limit verifikasi sertifikat, dan masking nama pemegang sertifikat.
+- WhatsApp hanya Click-to-Chat (`https://wa.me`) tanpa API/gateway/broadcast otomatis; status `confirmed_sent` adalah konfirmasi manual pengirim dan bukan bukti pengiriman/penerimaan WhatsApp. Akses dibatasi permission `whatsapp.*`, role pengirim, policy, dan scoping.
+- Logo aplikasi disimpan di disk privat dan disajikan melalui route terkontrol `/app-logo` dengan validasi MIME dari disk, bukan dari input pengguna.
+- Webhook payment gateway divalidasi dengan HMAC dan idempoten; default driver `null` mencegah transaksi palsu. Kredensial gateway/SMTP/S3 tidak disimpan atau ditampilkan di layar pengaturan.
+- Keputusan sertifikasi memisahkan tugas pembuat, peninjau, dan penyetuju; approval ganda dan pihak tidak independen ditolak; keputusan tidak menerbitkan sertifikat secara otomatis.
 - `.env` diabaikan Git; `.env.example` hanya placeholder.
 - `SecurityHeaders` menambahkan `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, dan `Cross-Origin-Opener-Policy`. HSTS hanya saat production.
 
@@ -740,6 +1044,37 @@ php artisan app:bootstrap-superadmin
 ### Lupa password tetapi email tidak masuk
 
 Pada lokal, periksa `storage/logs/laravel.log` karena `MAIL_MAILER=log`. Untuk produksi, konfigurasikan SMTP dan uji pengiriman.
+
+### Menu Backup & Restore atau Pengaturan Aplikasi tidak muncul
+
+Jalankan migrasi terbaru, seeding RBAC, dan bersihkan cache:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --class=RbacSeeder --force
+php artisan cache:clear
+```
+
+Pastikan akun memakai role yang tepat: Backup & Restore membutuhkan permission `backup.*` (Superadmin memiliki semuanya; Admin LSP/Direktur hanya monitoring), sedangkan Pengaturan Aplikasi khusus Superadmin dengan `settings.view`/`settings.update`. Menu sidebar juga bergantung pada permission dan registry `config/dashboard_modules.php`; setelah mengubah role/permission, logout lalu login kembali atau bersihkan cache.
+
+### Backup gagal karena `pg_dump`/`pg_restore` tidak ditemukan
+
+Pastikan binary PostgreSQL tersedia di `PATH` atau isi `BACKUP_PG_BIN` dengan direktori binary yang benar. Di Docker, image aplikasi sudah memasang PostgreSQL client; di host, gunakan versi client yang kompatibel dengan server PostgreSQL. Periksa juga izin tulis ke `storage/app/backups` dan konfigurasi `BACKUP_LOCAL_ROOT`.
+
+### Backup terjadwal tidak berjalan
+
+Pastikan scheduler dan queue worker aktif:
+
+```bash
+php artisan schedule:work
+php artisan queue:work --sleep=3 --tries=1 --timeout=3600
+```
+
+Di Docker, pastikan service `scheduler` dan `queue` berjalan (`docker compose ps`). Untuk produksi gunakan cron `php artisan schedule:run` setiap menit. Jadwal backup diperiksa oleh `backup:run-due`, sedangkan pembersihan retensi oleh `backup:prune` (03:30 `Asia/Jakarta`).
+
+### Restore ditolak atau gagal
+
+Restore hanya dapat dilakukan Superadmin melalui `POST` setelah autentikasi ulang dan konfirmasi. Periksa `BACKUP_RESTORE_ALLOWED_ENVIRONMENTS`, `BACKUP_RESTORE_TARGET_DATABASE`, integritas checksum, kecocokan versi aplikasi/PostgreSQL, serta ruang penyimpanan untuk safety backup. Jangan menonaktifkan validasi keamanan arsip atau maintenance mode di production.
 
 ## Lisensi
 

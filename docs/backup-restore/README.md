@@ -1,6 +1,6 @@
 # Modul Backup & Restore (Sprint 23B)
 
-Dokumentasi operasional modul **Backup & Restore** pada SIM-SERTI KOMSINDO. Modul berada di menu **Pengaturan Aplikasi → Backup & Restore** dan dapat diakses melalui `/admin/backup` (alias kompatibilitas: `/admin/backup-restore`).
+Dokumentasi operasional modul **Backup & Restore** pada SIM-SERTI KOMSINDO. Modul berada di menu **Administrasi Sistem → Backup & Restore** dan dapat diakses melalui `/admin/backup` (alias kompatibilitas: `/admin/backup-restore`).
 
 ## 1. Ringkasan Fitur
 
